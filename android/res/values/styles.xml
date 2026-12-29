@@ -1,9 +1,9 @@
 <resources>
     <style name="GymQuest" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#10101F</item>
-        <item name="android:statusBarColor">#10101F</item>
-        <item name="android:navigationBarColor">#10101F</item>
-        <item name="android:colorAccent">#FFAD50</item>
+        <item name="android:windowBackground">#416567</item>
+        <item name="android:statusBarColor">#557778</item>
+        <item name="android:navigationBarColor">#224346</item>
+        <item name="android:colorAccent">#1A5659</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

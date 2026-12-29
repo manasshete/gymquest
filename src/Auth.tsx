@@ -81,7 +81,7 @@ export function Auth({ render }: { render: (account: Account) => React.ReactNode
   return (
     <main className="auth">
       <section className="card">
-        <div className="brand"><img src="/barbell.svg" alt="" /><span>Gym<b>Quest</b></span></div>
+        <div className="brand"><span className="mark" aria-hidden="true" /><span>Gym<b>Quest</b></span></div>
         <h2>{mode}</h2>
         <form onSubmit={submit} key={mode}>
           {mode !== 'Set new password' && (

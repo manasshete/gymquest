@@ -6,6 +6,7 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -40,7 +41,7 @@ public final class MainActivity extends Activity {
         cached = new AtomicFile(new File(getFilesDir(), "mobile.html"));
         etag = getPreferences(MODE_PRIVATE).getString("etag", null);
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(14, 14, 27));
+        webView.setBackgroundColor(Color.rgb(65, 101, 103));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -71,16 +72,19 @@ public final class MainActivity extends Activity {
             }
         });
 
+        // WebView padding alone does not resize the page viewport or fixed navigation.
+        FrameLayout container = new FrameLayout(this);
+        container.addView(webView);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
-            webView.setOnApplyWindowInsetsListener((view, insets) -> {
+            container.setOnApplyWindowInsetsListener((view, insets) -> {
                 Insets margins = insets.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 view.setPadding(margins.left, margins.top, margins.right, margins.bottom);
                 return WindowInsets.CONSUMED;
             });
         }
-        setContentView(webView);
+        setContentView(container);
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, Workout } from './model'
 import { dayNames, duration, elapsedMs, planned, showDate, toggle, totalSets } from './model'
-import { Avatar, Pixel } from './Pixel'
+import { Avatar, HabitIcon } from './Icons'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' }
@@ -483,7 +483,7 @@ function EditHabits({ initial, save }: { initial: Habit[]; save: (h: Habit[]) =>
             aria-label="Change icon"
             onClick={() => edit(i, { icon: icons[(icons.indexOf(h.icon) + 1) % icons.length] })}
           >
-            <Pixel id={h.icon} />
+            <HabitIcon id={h.icon} />
           </button>
           <input
             aria-label={'Habit ' + (i + 1)}

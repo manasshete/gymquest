@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  LayoutDashboard,
+  House,
+  UserRound,
+  Flame,
+  Target,
+  Star,
+  Search,
+  X,
   Dumbbell,
   ChartNoAxesColumn,
   History,
-  ChevronDown,
   Play,
   ArrowLeftRight,
   Clock3,
@@ -26,10 +31,8 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
-import '@fontsource/jersey-10/latin.css'
-import '@fontsource/space-mono/latin-700.css'
 import './style.css'
-import { Avatar, Pixel } from './Pixel'
+import { Avatar, HabitIcon } from './Icons'
 import {
   dateKey,
   dayNames,
@@ -49,7 +52,13 @@ import type { Data, Log, Workout } from './model'
 import { Dialogs, type Panel } from './Dialogs'
 import { Auth } from './Auth'
 
-const pages = { Dashboard: LayoutDashboard, Workouts: Dumbbell, Progress: ChartNoAxesColumn, History }
+const pages = {
+  Dashboard: House,
+  Workouts: Dumbbell,
+  Progress: ChartNoAxesColumn,
+  Profile: UserRound,
+  History,
+}
 type Page = keyof typeof pages
 const pageFromHash = () =>
   (Object.keys(pages) as Page[]).find((name) => '#' + name.toLowerCase() === location.hash) ??
@@ -71,7 +80,11 @@ function loadData(key: string, email?: string) {
   if (email) data.name = email.split('@')[0].slice(0, 20)
   return data
 }
-function App({ storageKey, email, signOut }: {
+function App({
+  storageKey,
+  email,
+  signOut,
+}: {
   storageKey: string
   email?: string
   signOut?: () => Promise<void>
@@ -83,7 +96,9 @@ function App({ storageKey, email, signOut }: {
       if (!localStorage.getItem(storageKey) && localStorage.getItem(storeKey)) {
         return loadData(storeKey)
       }
-    } catch { /* Storage may be disabled. */ }
+    } catch {
+      /* Storage may be disabled. */
+    }
     return null
   })
   const [saveFailed, setSaveFailed] = useState(false)
@@ -121,9 +136,21 @@ function App({ storageKey, email, signOut }: {
       <main className="auth">
         <section className="card">
           <h2>Import existing progress?</h2>
-          <p>Copy your saved workouts, habits and plan on this device to {email}.</p>
-          <button className="primary" onClick={() => { setData(previous); setPrevious(null) }}>Import progress</button>
-          <button className="textBtn" onClick={() => setPrevious(null)}>Start fresh</button>
+          <p className="accountEmail">
+            Copy your saved workouts, habits and plan on this device to {email}.
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              setData(previous)
+              setPrevious(null)
+            }}
+          >
+            Import progress
+          </button>
+          <button className="textBtn" onClick={() => setPrevious(null)}>
+            Start fresh
+          </button>
         </section>
       </main>
     )
@@ -134,28 +161,34 @@ function App({ storageKey, email, signOut }: {
       <header>
         <div className="container topbar">
           <a href="#dashboard" className="brand">
-            <img src="/barbell.svg" alt="" />
+            <span className="mark" aria-hidden="true" />
             <span>
               Gym<b>Quest</b>
             </span>
           </a>
           <nav>
-            {Object.entries(pages).map(([name, Icon]) => (
-              <a
-                key={name}
-                href={'#' + name.toLowerCase()}
-                aria-current={page === name ? 'page' : undefined}
-              >
-                <Icon />
-                {name}
-              </a>
-            ))}
+            {Object.entries(pages)
+              .filter(([name]) => name !== 'History')
+              .map(([name, Icon]) => (
+                <a
+                  key={name}
+                  href={'#' + name.toLowerCase()}
+                  aria-label={name === 'Dashboard' ? 'Home' : name}
+                  aria-current={page === name ? 'page' : undefined}
+                >
+                  <Icon />
+                  <span>{name === 'Dashboard' ? 'Home' : name}</span>
+                </a>
+              ))}
           </nav>
-          <button className="profile" onClick={() => open({ kind: 'profile' })}>
-            <Avatar index={data.avatar} />
-            <span className="name">{data.name}</span>
-            <ChevronDown size={16} />
-          </button>
+          <div className="headerActions">
+            <a href="#history" aria-label="Workout history" className="round">
+              <History />
+            </a>
+            <a className="profile" href="#profile" aria-label="My profile">
+              <Avatar index={data.avatar} />
+            </a>
+          </div>
         </div>
       </header>
       <main className="container">
@@ -164,8 +197,27 @@ function App({ storageKey, email, signOut }: {
         )}
         {page === 'Dashboard' && (
           <>
-            <Hero {...controls} />
-            <Stats {...controls} />
+            <div className="overview">
+              <div className="greeting">
+                <h1>
+                  Welcome, <b>{data.name}!</b>
+                </h1>
+                <p>
+                  {showDate(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                </p>
+                <WorkoutSearch {...controls} />
+              </div>
+              <section className="snapshot">
+                <div className="sectionHead">
+                  <h2>Today’s stats</h2>
+                  <a href="#progress">
+                    View progress <ChevronRight />
+                  </a>
+                </div>
+                <Stats {...controls} />
+              </section>
+              <Hero {...controls} />
+            </div>
             <div className="panels">
               <Schedule {...controls} />
               <Habits {...controls} />
@@ -175,12 +227,124 @@ function App({ storageKey, email, signOut }: {
         {page === 'Workouts' && <Library {...controls} />}
         {page === 'Progress' && <Progress {...controls} />}
         {page === 'History' && <HistoryList {...controls} />}
+        {page === 'Profile' && <Profile {...controls} email={email} />}
       </main>
-      {panel && <Dialogs {...controls} email={email} signOut={signOut} panel={panel} close={() => open(null)} />}
+      {panel && (
+        <Dialogs {...controls} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
+      )}
     </>
   )
 }
 
+function WorkoutSearch({ data, open }: Controls) {
+  const [query, setQuery] = useState('')
+  const [expanded, setExpanded] = useState(false)
+  const search = query.trim().toLowerCase()
+  const matches = data.workouts.filter((w) =>
+    [w.name, ...w.moves.map((m) => m.name)].some((name) => name.toLowerCase().includes(search)),
+  )
+  return (
+    <div
+      className="search"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setExpanded(false)
+      }}
+    >
+      <Search />
+      <input
+        type="search"
+        aria-label="Search workouts"
+        placeholder="Search workouts or exercises"
+        value={query}
+        onFocus={() => setExpanded(true)}
+        onChange={(e) => {
+          setQuery(e.target.value)
+          setExpanded(true)
+        }}
+      />
+      {query && (
+        <button
+          aria-label="Clear search"
+          onClick={() => {
+            setQuery('')
+            setExpanded(false)
+          }}
+        >
+          <X />
+        </button>
+      )}
+      {expanded && (
+        <div className="results card">
+          {matches.length === 0 && <p>No matching workouts</p>}
+          {matches.map((workout) => (
+            <button
+              key={workout.id}
+              className="row option"
+              onClick={() => {
+                setExpanded(false)
+                open({ kind: 'preview', workout })
+              }}
+            >
+              <Dumbbell />
+              <div>{workout.name}</div>
+              <ChevronRight />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+function Profile(props: Controls & { email?: string }) {
+  const { data, open, email } = props
+  return (
+    <>
+      <h1>Profile</h1>
+      <section className="card profileCard">
+        <Avatar index={data.avatar} />
+        <div>
+          <h2>{data.name}</h2>
+          {email && <p className="accountEmail">{email}</p>}
+        </div>
+        <button className="round" aria-label="Edit profile" onClick={() => open({ kind: 'profile' })}>
+          <Pencil />
+        </button>
+      </section>
+      <Stats {...props} />
+      <h2>Account & preferences</h2>
+      <section className="card settings">
+        <button className="row" onClick={() => open({ kind: 'profile' })}>
+          <UserRound />
+          Personal information
+          <ChevronRight />
+        </button>
+        <button className="row" onClick={() => open({ kind: 'goal' })}>
+          <Target />
+          Weekly goal
+          <ChevronRight />
+        </button>
+        <button className="row" onClick={() => open({ kind: 'schedule' })}>
+          <CalendarDays />
+          Training plan
+          <ChevronRight />
+        </button>
+        <button className="row" onClick={() => open({ kind: 'habits' })}>
+          <ListChecks />
+          Daily habits
+          <ChevronRight />
+        </button>
+        <a className="row" href="#history">
+          <History />
+          Workout history
+          <ChevronRight />
+        </a>
+      </section>
+    </>
+  )
+}
 function Hero({ data, today, open }: Controls) {
   const session = data.active
   const finished = data.logs.find((log) => log.day === today)
@@ -188,66 +352,71 @@ function Hero({ data, today, open }: Controls) {
   const label = session ? 'Workout in progress' : finished ? 'Workout complete' : 'Today’s workout'
   const choose = () => open({ kind: 'swap', day: today })
   return (
-    <section className="hero">
-      <div className="heroContent">
-        <div className="eyebrow">
-          {finished && !session ? <CircleCheck size={17} /> : <Pixel id="bolt" />}
-          {label}
-        </div>
-        <h1 className={(workout?.name.length ?? 0) > 13 ? 'smallTitle' : ''}>
-          {workout?.name ?? 'Rest Day'}
-        </h1>
-        {workout ? (
-          <div className="details">
-            <span>
-              <Dumbbell />
-              {workout.moves.length} exercise{workout.moves.length === 1 ? '' : 's'}
-            </span>
-            <i />
-            <span>
-              <Clock3 />
-              {finished && !session ? duration(finished.seconds) : workout.minutes + ' min'}
-            </span>
-            <i />
-            <span className="gold">+100 XP</span>
-          </div>
-        ) : (
-          <p>Take a break and recharge.</p>
-        )}
-        <div className="actions">
-          {session ? (
-            <button className="primary" onClick={() => open({ kind: 'session' })}>
-              <Play fill="currentColor" />
-              Resume Workout
-            </button>
-          ) : finished ? (
-            <>
-              <button className="primary" onClick={() => open({ kind: 'log', log: finished })}>
-                <Check />
-                View Summary
-              </button>
-              <a className="secondary" href="#workouts">
-                <Plus />
-                New workout
-              </a>
-            </>
-          ) : workout ? (
-            <>
-              <button className="primary" onClick={() => open({ kind: 'preview', workout })}>
-                <Play fill="currentColor" />
-                Start Workout
-              </button>
-              <button className="secondary" onClick={choose}>
-                <ArrowLeftRight />
-                Swap
-              </button>
-            </>
+    <section className="feature">
+      <div className="sectionHead">
+        <h2>{label}</h2>
+        <a href="#workouts">
+          All workouts <ChevronRight />
+        </a>
+      </div>
+      <div className="hero">
+        <div className="heroContent">
+          <h1 className={(workout?.name.length ?? 0) > 13 ? 'smallTitle' : ''}>
+            {workout?.name ?? 'Rest Day'}
+          </h1>
+          {workout ? (
+            <div className="details">
+              <span>
+                <Dumbbell />
+                {workout.moves.length} exercise{workout.moves.length === 1 ? '' : 's'}
+              </span>
+              <span>
+                <Clock3 />
+                {finished && !session ? duration(finished.seconds) : workout.minutes + ' min'}
+              </span>
+            </div>
           ) : (
-            <button className="primary" onClick={choose}>
-              <Plus />
-              Choose Workout
-            </button>
+            <p>Take a break and recharge.</p>
           )}
+          <div className="actions">
+            {session ? (
+              <button className="primary" onClick={() => open({ kind: 'session' })}>
+                <Play fill="currentColor" />
+                Resume Workout
+              </button>
+            ) : finished ? (
+              <>
+                <button className="primary" onClick={() => open({ kind: 'log', log: finished })}>
+                  <Check />
+                  View Summary
+                </button>
+                <a className="secondary" href="#workouts">
+                  <Plus />
+                  New workout
+                </a>
+              </>
+            ) : workout ? (
+              <>
+                <button
+                  className="primary play"
+                  aria-label="Start Workout"
+                  onClick={() => open({ kind: 'preview', workout })}
+                >
+                  <Play fill="currentColor" />
+                  <span>Start Workout</span>
+                </button>
+                <button className="secondary" onClick={choose}>
+                  <ArrowLeftRight />
+                  Swap
+                </button>
+              </>
+            ) : (
+              <button className="primary" onClick={choose}>
+                <Plus />
+                Choose Workout
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -258,9 +427,11 @@ function Stats({ data, today, open }: Controls) {
   return (
     <section className="stats">
       <div className="card stat">
-        <Pixel id="flame" />
+        <span className="medal flame">
+          <Flame fill="currentColor" />
+        </span>
         <div>
-          <h3>Current Streak</h3>
+          <h3>Streak</h3>
           <strong>
             {streak} <span>{streak === 1 ? 'day' : 'days'}</span>
           </strong>
@@ -271,23 +442,28 @@ function Stats({ data, today, open }: Controls) {
         onClick={() => open({ kind: 'goal' })}
         aria-label={'Weekly goal, ' + weekly + ' of ' + data.goal + ' days. Edit goal'}
       >
-        <Pixel id="target" />
+        <span className="medal target">
+          <Target />
+        </span>
         <div>
-          <h3>Weekly Goal</h3>
+          <h3>Weekly goal</h3>
           <strong>
             {weekly}
             <span className="slash"> / </span>
             {data.goal} <span>days</span>
           </strong>
         </div>
-        <Pencil className="editGoal" size={16} />
       </button>
       <div className="card stat level">
-        <Pixel id="star" />
+        <span className="medal star">
+          <Star fill="currentColor" />
+        </span>
         <div>
           <div className="levelText">
-            <strong>Level {level}</strong>
-            <small>{xp % 500} / 500 XP</small>
+            <h3>Level {level}</h3>
+            <strong>
+              {xp} <span>XP</span>
+            </strong>
           </div>
           <div className="meter">
             <div style={{ width: (xp % 500) / 5 + '%' }} />
@@ -402,7 +578,7 @@ function Habits({ data, today, open, update }: Controls) {
           aria-checked={checks.includes(h.id)}
           onClick={() => update({ checks: { ...data.checks, [today]: toggle(checks, h.id) } })}
         >
-          <Pixel id={h.icon} />
+          <HabitIcon id={h.icon} />
           <span>{h.name}</span>
           <small>+10 XP</small>
           <i>{checks.includes(h.id) && <Check />}</i>
@@ -458,7 +634,15 @@ function Library({ data, open }: Controls) {
 }
 function Progress(props: Controls) {
   const { data, today } = props
-  const weeks = Array.from({ length: 6 }, (_, i) => weekOf(shift(today, (i - 5) * 7)))
+  const [metric, setMetric] = useState<'Workouts' | 'Sets' | 'Minutes'>('Workouts')
+  const [offset, setOffset] = useState(0)
+  const days = weekOf(shift(today, offset * 7))
+  const values = days.map((day) => {
+    const logs = data.logs.filter((log) => log.day === day)
+    if (metric === 'Workouts') return logs.length
+    if (metric === 'Sets') return logs.reduce((total, log) => total + log.done.length, 0)
+    return Math.round(logs.reduce((total, log) => total + log.seconds, 0) / 60)
+  })
   const { xp } = stats(data, today)
   const sets = data.logs.reduce((sum, l) => sum + l.done.length, 0)
   const time = data.logs.reduce((sum, l) => sum + l.seconds, 0)
@@ -468,18 +652,42 @@ function Progress(props: Controls) {
       <Stats {...props} />
       <div className="panels">
         <section className="card">
-          <h2>
-            <CalendarCheck />
-            Training days per week
-          </h2>
+          <div className="metrics">
+            {(['Workouts', 'Sets', 'Minutes'] as const).map((item) => (
+              <button key={item} aria-pressed={item === metric} onClick={() => setMetric(item)}>
+                {item}
+              </button>
+            ))}
+          </div>
+          <div className="sectionHead">
+            <h2>
+              <CalendarCheck />
+              {values.reduce((a, b) => a + b, 0)} {metric.toLowerCase()}
+            </h2>
+            <div className="dateNav">
+              <button aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
+                <ChevronLeft />
+              </button>
+              <button onClick={() => setOffset(0)}>
+                {offset === 0 ? 'This week' : showDate(days[0])}
+              </button>
+              <button
+                disabled={offset === 0}
+                aria-label="Next week"
+                onClick={() => setOffset(offset + 1)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+          </div>
           <div className="chart">
-            {weeks.map((days) => {
-              const count = days.filter((d) => data.logs.some((l) => l.day === d)).length
+            {days.map((day, index) => {
+              const count = values[index]
               return (
-                <div key={days[0]}>
+                <div key={day} className={day === today ? 'today' : ''}>
                   <b>{count}</b>
-                  <i style={{ height: Math.max(2, count * 16) }} />
-                  <small>{showDate(days[0])}</small>
+                  <i style={{ height: Math.max(5, (count / Math.max(1, ...values)) * 140) }} />
+                  <small>{dayNames[index].slice(0, 3)}</small>
                 </div>
               )
             })}
@@ -517,7 +725,7 @@ function HistoryList({ data, open }: Controls) {
       <h1>History</h1>
       {data.logs.length === 0 ? (
         <div className="card empty">
-          <Pixel id="flame" />
+          <Dumbbell size={36} />
           <h2>No workouts yet</h2>
           <p>Your completed workouts will appear here.</p>
           <a className="primary" href="#workouts">
@@ -548,8 +756,10 @@ function HistoryList({ data, open }: Controls) {
   )
 }
 createRoot(document.getElementById('root')!).render(
-  <Auth render={({ user, signOut }) => {
-    const key = user ? storeKey + ':' + user.id : storeKey
-    return <App key={key} storageKey={key} email={user?.email} signOut={signOut} />
-  }} />,
+  <Auth
+    render={({ user, signOut }) => {
+      const key = user ? storeKey + ':' + user.id : storeKey
+      return <App key={key} storageKey={key} email={user?.email} signOut={signOut} />
+    }}
+  />,
 )

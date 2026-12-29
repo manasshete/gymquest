@@ -1,4 +1,8 @@
-The app banner in [public/rooftop.png](public/rooftop.png) was created with the built-in image generation tool.
+The current workout photo in [public/workout.webp](public/workout.webp) was created with the built-in image generation tool and converted to WebP.
+
+Create an original realistic athletic editorial photograph for a mobile fitness workout card, wide 2.2:1 landscape crop. The attached teal mobile app reference is style inspiration only for the workout photography, no UI. Show a single athletic adult woman with medium warm brown skin and dark hair in a high bun, seen from behind, wearing a black racerback training top, lifting a small dark dumbbell at her side, head turned slightly left. Close crop on her shoulders and sculpted upper back, natural skin texture, upper body from head to waist. She occupies the RIGHT 40% of the image, off center at 77% width. Soft bright window light illuminating her shoulders. Pale cool muted sage grey gym wall fills LEFT half of frame, blurred gym equipment very subtle in the distance. Muted colors, soft film grain, elegant airy premium fitness editorial photograph. No text, no logos, no graphics, no phone, no UI, no borders.
+
+The original app banner in [public/rooftop.png](public/rooftop.png) was created with the built-in image generation tool.
 
 ## Generation prompt
 

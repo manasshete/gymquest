@@ -2,13 +2,13 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
-  color: inherit;
-  background: var(--card);
-  border: 1px solid #444462;
+  color: var(--ink);
+  background: #e0ebea;
+  border: 1px solid #ffffffaa;
   max-width: min(94vw, 480px);
   width: 100%;
-  max-height: 90dvh;
-  border-radius: 17px;
+  max-height: min(85dvh, 850px);
+  border-radius: 25px;
   box-shadow: 0 25px 100px #060516bb;
   padding: 0;
   scrollbar-width: thin;
@@ -31,8 +31,8 @@ dialog::backdrop {
   min-width: 0;
 }
 .modal .sectionHead button {
-  background: #2b2a46;
-  border-radius: 8px;
+  background: #ffffff88;
+  border-radius: 14px;
   width: 32px;
   flex: none;
 }
@@ -57,7 +57,7 @@ form > .primary {
 }
 .modal label {
   font-size: 14px;
-  color: #d3cfea;
+  color: #23484b;
   font-weight: 600;
 }
 label:not(.row) {
@@ -71,10 +71,10 @@ label:not(.row) {
 input,
 select {
   padding: 10px 12px;
-  border: 1px solid #474468;
-  border-radius: 8px;
-  background: #121227;
-  color: #fff;
+  border: 1px solid #b7cccc;
+  border-radius: 14px;
+  background: #f5faf9;
+  color: #102f32;
   font-size: 15px;
   min-width: 0;
   width: 100%;
@@ -155,17 +155,17 @@ select {
   margin: 18px 0;
 }
 .numbers button {
-  background: #292948;
-  border: 1px solid #40405f;
+  background: #ffffff86;
+  border: 1px solid #b7cccc;
   font-weight: 650;
   width: calc((100% - 42px) / 7);
   min-height: 42px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 .numbers button[aria-pressed='true'] {
   color: var(--orange);
   border-color: var(--orange);
-  background: #3a2a30;
+  background: #ffffff;
 }
 .inputs {
   display: flex;
@@ -212,7 +212,7 @@ select {
 .clock {
   color: var(--orange);
   font:
-    700 22px 'Space Mono',
+    700 22px 'DM Sans Variable',
     monospace;
 }
 .clock button {
@@ -238,8 +238,8 @@ select {
 }
 .move button[aria-pressed='true'] {
   color: var(--green);
-  background: #143734;
-  border-color: #508173;
+  background: #d0f1df;
+  border-color: #36876b;
 }
 .modal .subtle {
   color: var(--muted);

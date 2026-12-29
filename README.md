@@ -6,7 +6,7 @@ GymQuest tracks workouts, daily habits, streaks and weekly goals. [Open the live
 
 Download [GymQuest.apk](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
 
-Version 1.1 checks for a new web build on launch and when returning to the app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
+Version 1.2 fixes the Android navigation bar overlap. Versions 1.1 and later check for a new web build on launch and when returning to the app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
 
 To rebuild the APK on Windows, install Node.js 24, JDK 24 and Android SDK Platform 36 with Build Tools 36.0.0. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
 

@@ -8,7 +8,7 @@ const html = read('index.html')
   .replace(/<link rel="stylesheet"[^>]+href="\/([^"]+)"[^>]*>/, (_, path) => {
     const css = read(path).replace(
       /url\(["']?\/([^"')]+)["']?\)/g,
-      (_, asset) => 'url(' + dataURI(asset.endsWith('.woff2') ? 'font/woff2' : 'image/png', asset) + ')',
+      (_, asset) => 'url(' + dataURI(asset.endsWith('.woff2') ? 'font/woff2' : 'image/webp', asset) + ')',
     )
     return '<style>' + css + '</style>'
   })
@@ -18,7 +18,7 @@ const html = read('index.html')
       '<script type="module">' + read(path).replace(/<\/script/gi, '<\\/script') + '</script>',
   )
   .replaceAll('/barbell.svg', icon)
-if (/\b(?:src|href)="\/|url\(\/|\/assets\/index-/.test(html) || !html.includes('data:image/png'))
+if (/\b(?:src|href)="\/|url\(\/|\/assets\/index-/.test(html) || !html.includes('data:image/webp'))
   throw Error('Missing bundled assets')
 const licenses = [
   'react',
