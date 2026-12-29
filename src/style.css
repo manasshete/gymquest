@@ -141,7 +141,7 @@ svg {
   width: 34px;
   height: 34px;
   background: radial-gradient(circle, currentColor 2.3px, transparent 2.6px) center / 6.8px 6.8px;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  clip-path: polygon(40% 0, 60% 0, 100% 40%, 100% 60%, 60% 100%, 40% 100%, 0 60%, 0 40%);
 }
 nav {
   display: flex;
