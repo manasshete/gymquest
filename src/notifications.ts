@@ -10,6 +10,7 @@ declare global {
       signIn(userId: string): void
       signOut(): void
       settings(): void
+      testSound?(): void
     }
   }
 }
@@ -97,7 +98,11 @@ export function useNotifications(userId?: string) {
     }
   }, [userId])
   if (!userId) return
-  if (android) return { status, settings: () => android.settings() }
+  if (android) return {
+    status,
+    settings: () => android.settings(),
+    testSound: android.testSound ? () => android.testSound?.() : undefined,
+  }
   if (olderApp || /Android/i.test(navigator.userAgent)) {
     return {
       status: 'Install the latest APK',

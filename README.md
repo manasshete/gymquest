@@ -60,6 +60,8 @@ GymQuest checks for web updates on launch and when you return to the Android app
 
 Android 1.4.0 adds push notifications for friend requests, direct and group messages, and shared workout starts. Sign in and allow notifications on a phone with Google Play services. Use **Profile → Notifications** to manage the three channels. Requests open Friends, and messages and workout alerts open the relevant conversation. Alerts omit message text.
 
+Android 1.4.1 adds a short GymQuest chime for all three notification types. **Profile → Test notification sound** sends a local test through the Messages channel. Android controls notification volume, silent mode and custom channel sounds.
+
 To rebuild the APK on Windows, install Node.js 24, JDK 24, Gradle 8.14.3 and Android SDK Platform 36 with Build Tools 36.0.0. Set `GRADLE_HOME` or extract Gradle under `%LOCALAPPDATA%\GymQuest`. Place the Firebase Android client configuration for `app.gymquest.tracker` in `android/google-services.json` or `%LOCALAPPDATA%\GymQuest\google-services.json`. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
 
 ## Browser

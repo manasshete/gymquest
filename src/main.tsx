@@ -5,6 +5,7 @@ import {
   UserRound,
   Users,
   Bell,
+  Volume2,
   Flame,
   Target,
   Star,
@@ -321,6 +322,12 @@ function Profile(props: Controls & { email?: string; status?: string; notificati
               <Bell />
               Notifications · {props.notifications.status}
               <ChevronRight />
+            </button>
+          )}
+          {props.notifications?.testSound && (
+            <button className="row" onClick={props.notifications.testSound}>
+              <Volume2 />
+              Test notification sound
             </button>
           )}
           {props.notifications?.download && (

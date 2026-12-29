@@ -79,6 +79,12 @@ final class NotificationBridge {
     }
 
     @JavascriptInterface
+    public void testSound() {
+        if (allowed()) PushService.testSound(activity);
+        else settings();
+    }
+
+    @JavascriptInterface
     public void settings() {
         activity.runOnUiThread(() -> activity.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, activity.getPackageName())));
