@@ -4,6 +4,12 @@ GymQuest helps you plan training days, log sets and build daily habits on your p
 
 [Open the web app](https://gymquest-woad.vercel.app/) · [Download the Android APK](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) · [View releases](https://github.com/manasshete/gymquest/releases)
 
+## Screenshots
+
+| Dashboard | Exercise guide | Progress |
+| :---: | :---: | :---: |
+| [<img src="docs/screenshots/dashboard.png" width="250" alt="GymQuest dashboard with today's workout, streak and weekly schedule">](docs/screenshots/dashboard.png) | [<img src="docs/screenshots/exercise-guide.png" width="250" alt="Incline press guide with start and finish photos and instructions">](docs/screenshots/exercise-guide.png) | [<img src="docs/screenshots/progress.png" width="250" alt="Weekly sets chart and all-time training totals">](docs/screenshots/progress.png) |
+
 ## Features
 
 ### Workout planning
