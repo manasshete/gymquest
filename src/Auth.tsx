@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { createClient, type User } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
+import { client } from './client'
+import { disconnectNotifications } from './notifications'
 import './auth.css'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export const client = url && key ? createClient(url, key) : null
 const redirect = 'https://gymquest-woad.vercel.app/'
 type Mode = 'Sign in' | 'Create account' | 'Reset password' | 'Set new password'
 type Account = { user: User | null; signOut?: () => Promise<void> }
@@ -17,6 +16,7 @@ export function Auth({ render }: { render: (account: Account) => React.ReactNode
   useEffect(() => {
     if (!client) return
     const { data } = client.auth.onAuthStateChange((event, session) => {
+      if (!session) window.GymQuestNotifications?.signOut()
       setUser(session?.user ?? null)
       if (event === 'PASSWORD_RECOVERY') setMode('Set new password')
       if (event === 'SIGNED_OUT') setMode('Sign in')
@@ -27,10 +27,12 @@ export function Auth({ render }: { render: (account: Account) => React.ReactNode
   if (!client) return render({ user: null })
   if (user === undefined) return <main className="auth"><p role="status">Checking your session…</p></main>
   if (user && mode !== 'Set new password') {
+    const { auth } = client
     return render({
       user,
       signOut: async () => {
-        const { error } = await client.auth.signOut({ scope: 'local' })
+        await disconnectNotifications()
+        const { error } = await auth.signOut({ scope: 'local' })
         if (error) throw error
         setMessage('')
         setMode('Sign in')

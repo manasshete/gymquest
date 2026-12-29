@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { client } from './Auth'
+import { client } from './client'
 import { dateKey, initial, storeKey, type Data } from './model'
 import { combineProgress, importProgress, recordChanges, type Entry, type Pending } from './progress'
 

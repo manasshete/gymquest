@@ -58,7 +58,9 @@ Download [GymQuest.apk](https://github.com/manasshete/gymquest/releases/latest/d
 
 GymQuest checks for web updates on launch and when you return to the Android app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
 
-To rebuild the APK on Windows, install Node.js 24, JDK 24 and Android SDK Platform 36 with Build Tools 36.0.0. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
+Android 1.4.0 adds push notifications for friend requests, direct and group messages, and shared workout starts. Sign in and allow notifications on a phone with Google Play services. Use **Profile → Notifications** to manage the three channels. Requests open Friends, and messages and workout alerts open the relevant conversation. Alerts omit message text.
+
+To rebuild the APK on Windows, install Node.js 24, JDK 24, Gradle 8.14.3 and Android SDK Platform 36 with Build Tools 36.0.0. Set `GRADLE_HOME` or extract Gradle under `%LOCALAPPDATA%\GymQuest`. Place the Firebase Android client configuration for `app.gymquest.tracker` in `android/google-services.json` or `%LOCALAPPDATA%\GymQuest\google-services.json`. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
 
 ## Browser
 
@@ -78,6 +80,8 @@ Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwo
 Use Node.js 24 and npm. Run `npm ci` to install the locked dependencies and `npm run dev` to start Vite.
 
 Apply the SQL files in `supabase/migrations` in filename order when setting up a new Supabase project. The social migration stores conversations and sessions in a private schema and exposes authenticated actions through `gymquest_social`.
+
+For push delivery, enable Firebase Cloud Messaging HTTP v1 and configure the Vercel production secret `GYMQUEST_FCM_ACCOUNT` with the service account JSON. Set `GYMQUEST_PUSH_SECRET` in Vercel and store the same random value in Supabase Vault as `gymquest_push_secret`. The push migration uses pg_net to call `/api/push` after commit. For a different deployment, update the webhook URL in the migration and the Firebase project ID in `api/push.js`. Keep server credentials outside the repository and Android build.
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to enable login in development. With both variables absent, the local app uses the original offline profile. Vercel provides the public values through the Supabase integration. Push to `main` to deploy the website and the self-contained Android update at `/mobile.html`. The Android WebView permits requests to the configured Supabase host, so switching projects requires updating the host in MainActivity and rebuilding the APK.
 

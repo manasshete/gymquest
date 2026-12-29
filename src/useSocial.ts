@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { client } from './Auth'
+import { client } from './client'
 import type { Data, Workout } from './model'
 
 type Member = { id: string; name: string; accepted: boolean }
@@ -120,10 +120,10 @@ export function useSocial(
     }
   }, [userId, shared, pending, done, request])
 
-  function choose(id?: string) {
+  const choose = useCallback((id?: string) => {
     setError('')
     select(id)
-  }
+  }, [])
   return { userId, directory, busy, error, offline, act, selected, choose }
 }
 

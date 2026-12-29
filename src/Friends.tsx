@@ -256,7 +256,7 @@ export function TrainingTogether({ social, shared, close }: { social: Social; sh
       <button className="textBtn" onClick={() => {
         social.choose(room.id)
         close()
-        location.hash = 'friends'
+        location.hash = 'friends/' + room.id
       }}><MessageCircle /> Chat</button>
     </div>
     <Roster room={room} />

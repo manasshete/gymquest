@@ -39,6 +39,8 @@ public final class MainActivity extends Activity {
     private String etag;
     private boolean reloadPending;
     private WebView webView;
+    private NotificationBridge notifications;
+    private String pendingDestination;
     private static final int PICK_PHOTO = 100;
     private ValueCallback<Uri[]> photoCallback;
 
@@ -48,6 +50,9 @@ public final class MainActivity extends Activity {
         cached = new AtomicFile(new File(getFilesDir(), "mobile.html"));
         etag = getPreferences(MODE_PRIVATE).getString("etag", null);
         webView = new WebView(this);
+        notifications = new NotificationBridge(this);
+        webView.addJavascriptInterface(notifications, "GymQuestNotifications");
+        pendingDestination = PushService.destination(getIntent(), this);
         webView.setBackgroundColor(Color.rgb(65, 101, 103));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -86,7 +91,7 @@ public final class MainActivity extends Activity {
                         throw new IllegalStateException("GymQuest asset missing", error);
                     }
                 }
-                if ("https".equals(request.getUrl().getScheme())
+                if (!request.isForMainFrame() && "https".equals(request.getUrl().getScheme())
                         && "tnmwzzazoqvneoqqxepa.supabase.co".equals(request.getUrl().getHost())) {
                     return null;
                 }
@@ -119,9 +124,47 @@ public final class MainActivity extends Activity {
         updates.execute(() -> {
             downloadUpdate();
             runOnUiThread(() -> {
-                if (!isDestroyed() && !isFinishing()) webView.loadUrl(HOME);
+                if (!isDestroyed() && !isFinishing()) {
+                    webView.loadUrl(HOME + pendingDestination);
+                    pendingDestination = "";
+                }
             });
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String destination = PushService.destination(intent, this);
+        if (destination.isEmpty()) return;
+        if (webView.getUrl() == null) {
+            pendingDestination = destination;
+        } else {
+            webView.evaluateJavascript("location.hash = '" + destination
+                    + "'; window.dispatchEvent(new Event('hashchange'))", null);
+        }
+    }
+
+    void refreshNotifications() {
+        if (!isFinishing() && !isDestroyed()) {
+            webView.evaluateJavascript("window.dispatchEvent(new Event('gymquest-notifications'))", null);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == 101) {
+            notifications.fetchToken();
+            refreshNotifications();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        notifications.fetchToken();
+        refreshNotifications();
     }
 
     @Override

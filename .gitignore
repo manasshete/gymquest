@@ -3,6 +3,10 @@ dist/
 *.log
 .vite/
 android/build/
+android/.gradle/
+android/google-services.json
+android/local.properties
+*firebase-adminsdk*.json
 *.p12
 *.jks
 *.idsig

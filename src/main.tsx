@@ -4,6 +4,7 @@ import {
   House,
   UserRound,
   Users,
+  Bell,
   Flame,
   Target,
   Star,
@@ -54,6 +55,7 @@ import { Auth } from './Auth'
 import { useProgress } from './useProgress'
 import { Friends } from './Friends'
 import { useSocial } from './useSocial'
+import { useNotifications } from './notifications'
 
 const pages = {
   Dashboard: House,
@@ -65,8 +67,9 @@ const pages = {
 }
 type Page = keyof typeof pages
 const pageFromHash = () =>
-  (Object.keys(pages) as Page[]).find((name) => '#' + name.toLowerCase() === location.hash) ??
+  (Object.keys(pages) as Page[]).find((name) => '#' + name.toLowerCase() === location.hash.split('/')[0]) ??
   'Dashboard'
+const notificationRoom = () => location.hash.match(/^#friends\/([0-9a-f-]{36})$/)?.[1]
 type Controls = {
   data: Data
   today: string
@@ -93,12 +96,16 @@ function App({
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
   const social = useSocial(userId, data, update, ready && !previous && page === 'Friends')
+  const notifications = useNotifications(userId)
+  const { choose } = social
   useEffect(() => {
     const navigate = () => {
       setPage(pageFromHash())
+      if (pageFromHash() === 'Friends') choose(notificationRoom())
       open(null)
       window.scrollTo(0, 0)
     }
+    if (notificationRoom()) choose(notificationRoom())
     const refreshDate = () => setToday(dateKey())
     const clock = setInterval(refreshDate, 15000)
     window.addEventListener('focus', refreshDate)
@@ -108,7 +115,7 @@ function App({
       window.removeEventListener('focus', refreshDate)
       window.removeEventListener('hashchange', navigate)
     }
-  }, [])
+  }, [choose])
   if (previous) {
     return (
       <main className="auth">
@@ -216,7 +223,7 @@ function App({
         {page === 'Progress' && <Progress {...controls} />}
         {page === 'History' && <HistoryList {...controls} />}
         {page === 'Profile' && (
-          <Profile {...controls} email={email} status={userId ? status : undefined} />
+          <Profile {...controls} email={email} status={userId ? status : undefined} notifications={notifications} />
         )}
       </main>
       {panel && (
@@ -288,7 +295,7 @@ function WorkoutSearch({ data, open }: Controls) {
     </div>
   )
 }
-function Profile(props: Controls & { email?: string; status?: string }) {
+function Profile(props: Controls & { email?: string; status?: string; notifications: ReturnType<typeof useNotifications> }) {
   const { data, open, email } = props
   return (
     <>
@@ -309,6 +316,13 @@ function Profile(props: Controls & { email?: string; status?: string }) {
       <Stats {...props} />
       <h2>Account & preferences</h2>
       <section className="card settings">
+          {props.notifications && (
+            <button className="row" onClick={props.notifications.settings}>
+              <Bell />
+              Notifications · {props.notifications.status}
+              <ChevronRight />
+            </button>
+          )}
         <button className="row" onClick={() => open({ kind: 'profile' })}>
           <UserRound />
           Personal information
