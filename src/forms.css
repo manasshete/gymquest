@@ -214,6 +214,25 @@ select {
 .fields input {
   padding-inline: 6px;
 }
+.splitPicker select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.exerciseFields .fields label:nth-child(3) {
+  width: 78px;
+}
+.exerciseFields .sideOption {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 6px;
+}
+.sideOption input {
+  width: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
 .inputs button {
   color: var(--muted);
   flex: none;

@@ -1,4 +1,7 @@
-export type Exercise = { name: string; sets: number; reps: number }
+import { prepareSplit, splits } from './splits.ts'
+
+export type Exercise = { name: string; sets: number; reps: number | string; perSide?: boolean }
+export const repLabel = (move: Exercise) => move.reps + ' reps' + (move.perSide ? ' per side' : '')
 export type Workout = { id: string; name: string; minutes: number; moves: Exercise[] }
 export type Active = { workout: Workout; done: string[]; start: number | null; elapsed: number }
 export type Log = { id: string; day: string; workout: Workout; seconds: number; done: string[] }
@@ -70,12 +73,13 @@ function workout(id: string, name: string, minutes: number, moves: [string, numb
   return { id, name, minutes, moves: moves.map(([name, sets, reps]) => ({ name, sets, reps })) }
 }
 export function initial(today: string): Data {
-  const cycle = ['upper', 'lower', '', 'push', '', 'pull', '']
+  const starter = prepareSplit(splits[0], [])
   return {
     name: 'Manas',
     avatar: 0,
-    goal: 4,
+    goal: starter.goal,
     workouts: [
+      ...starter.workouts,
       workout('upper', 'Upper Body', 45, [
         ['Bench Press', 3, 10],
         ['Lat Pulldown', 3, 10],
@@ -116,7 +120,7 @@ export function initial(today: string): Data {
         ['Reverse Crunch', 2, 10],
       ]),
     ],
-    plan: dayNames.map((_, i) => cycle[(i - weekday(today) + 7) % 7]),
+    plan: dayNames.map((_, i) => starter.plan[(i - weekday(today) + 7) % 7]),
     swaps: {},
     habits: [
       { id: 'water', icon: 'water', name: 'Drink 2L of water' },

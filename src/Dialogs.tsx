@@ -13,7 +13,8 @@ import {
   X,
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, Workout } from './model'
-import { dayNames, duration, elapsedMs, planned, showDate, toggle, totalSets } from './model'
+import { dayNames, duration, elapsedMs, planned, repLabel, showDate, toggle, totalSets } from './model'
+import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 
@@ -56,7 +57,8 @@ export function Dialogs(props: Props) {
   const [photo, setPhoto] = useState(data.photo)
   const [readingPhoto, setReadingPhoto] = useState(false)
   const [goal, setGoal] = useState(data.goal)
-  const [plan, setPlan] = useState(data.plan)
+  const [draft, setDraft] = useState({ plan: data.plan, workouts: data.workouts, goal: data.goal })
+  const [split, setSplit] = useState('')
   const save = (change: Partial<Data>) => {
     update(change)
     close()
@@ -104,22 +106,39 @@ export function Dialogs(props: Props) {
               if (name.trim() && !readingPhoto) save({ name: name.trim(), avatar, photo })
             }}
           >
-            <ProfilePicture name={name} avatar={avatar} photo={photo} setAvatar={setAvatar}
-              setPhoto={setPhoto} busy={readingPhoto} setBusy={setReadingPhoto} />
+            <ProfilePicture
+              name={name}
+              avatar={avatar}
+              photo={photo}
+              setAvatar={setAvatar}
+              setPhoto={setPhoto}
+              busy={readingPhoto}
+              setBusy={setReadingPhoto}
+            />
             <label>
               Display name
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} required />
             </label>
             {props.email && <p className="accountEmail">{props.email}</p>}
-            <p>{props.email
-              ? 'Workout history and habits sync with your account. Active workouts and plans stay on this device.'
-              : 'Your workouts and progress are saved on this device.'}</p>
+            <p>
+              {props.email
+                ? 'Workout history and habits sync with your account. Active workouts and plans stay on this device.'
+                : 'Your workouts and progress are saved on this device.'}
+            </p>
             <button className="primary" disabled={!name.trim() || readingPhoto}>
               Save Profile
             </button>
-            {props.signOut && <button className="subtle" type="button" onClick={() => {
-              props.signOut?.().catch(() => setSignOutError(true))
-            }}>Sign out</button>}
+            {props.signOut && (
+              <button
+                className="subtle"
+                type="button"
+                onClick={() => {
+                  props.signOut?.().catch(() => setSignOutError(true))
+                }}
+              >
+                Sign out
+              </button>
+            )}
             {signOutError && <p role="alert">Could not sign out. Please try again.</p>}
           </form>
         )}
@@ -144,16 +163,50 @@ export function Dialogs(props: Props) {
         )}
         {p.kind === 'schedule' && (
           <>
-            <p>This plan repeats every week. Individual date swaps take priority.</p>
+            <label className="splitPicker">
+              Workout split
+              <select
+                value={split}
+                onChange={(event) => {
+                  const value = event.target.value
+                  setSplit(value)
+                  setDraft(
+                    value
+                      ? prepareSplit(splits[Number(value)], data.workouts)
+                      : { plan: data.plan, workouts: data.workouts, goal: data.goal },
+                  )
+                }}
+              >
+                <option value="">Current schedule</option>
+                {splits.map((item, i) => (
+                  <option key={item.label} value={i}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              {split
+                ? 'Saving replaces your weekly schedule and sets your goal to ' + draft.goal + ' days. '
+                : ''}
+              You can change any day below. Date swaps still take priority.
+            </p>
             {dayNames.map((d, i) => (
               <label className="row" key={d}>
                 {d}
                 <select
-                  value={plan[i]}
-                  onChange={(e) => setPlan(plan.map((id, j) => (i === j ? e.target.value : id)))}
+                  value={draft.plan[i]}
+                  onChange={(e) => {
+                    const plan = draft.plan.map((id, j) => (i === j ? e.target.value : id))
+                    setDraft({
+                      ...draft,
+                      plan,
+                      goal: split ? Math.max(1, plan.filter(Boolean).length) : draft.goal,
+                    })
+                  }}
                 >
                   <option value="">Rest day</option>
-                  {data.workouts.map((w) => (
+                  {draft.workouts.map((w) => (
                     <option value={w.id} key={w.id}>
                       {w.name}
                     </option>
@@ -161,7 +214,7 @@ export function Dialogs(props: Props) {
                 </select>
               </label>
             ))}
-            <button className="primary" onClick={() => save({ plan })}>
+            <button className="primary" onClick={() => save(draft)}>
               Save Plan
             </button>
           </>
@@ -293,7 +346,7 @@ function Moves({ workout, done }: { workout: Workout; done?: string[] }) {
           {m.name}
           <small>
             {done ? done.filter((id) => id.startsWith(i + '-')).length + '/' : ''}
-            {m.sets} × {m.reps} reps
+            {m.sets} × {repLabel(m)}
           </small>
         </div>
       ))}
@@ -414,7 +467,10 @@ function Session({ active: s, update, data, today, open, close }: Props & { acti
       {s.workout.moves.map((m, i) => (
         <div key={i} className="move">
           <b>{m.name}</b>
-          <small>{m.reps} reps per set</small>
+          <small>
+            {repLabel(m)}
+            {m.perSide ? '' : ' per set'}
+          </small>
           <div className="numbers">
             {Array.from({ length: m.sets }, (_, j) => {
               const id = i + '-' + j
@@ -537,7 +593,10 @@ function WorkoutEditor({
           moves: moves.map(({ id }) => ({
             name: field(id),
             sets: Number(field(id + 'sets')),
-            reps: Number(field(id + 'reps')),
+            reps: field(id + 'reps').includes('-')
+              ? field(id + 'reps').replace('-', '–')
+              : Number(field(id + 'reps')),
+            perSide: form.has(id + 'side'),
           })),
         })
       }}
@@ -559,28 +618,46 @@ function WorkoutEditor({
           />
         </label>
       </div>
-      {moves.map(({ id, name, sets, reps }) => (
-        <div className="inputs fields" key={id}>
-          <label>
-            Exercise
-            <input name={id} defaultValue={name} maxLength={40} pattern=".*\S.*" required />
+      {moves.map(({ id, name, sets, reps, perSide }) => (
+        <div className="exerciseFields" key={id}>
+          <div className="inputs fields">
+            <label>
+              Exercise
+              <input name={id} defaultValue={name} maxLength={40} pattern=".*\S.*" required />
+            </label>
+            <label>
+              Sets
+              <input name={id + 'sets'} type="number" min="1" max="12" defaultValue={sets} required />
+            </label>
+            <label>
+              Reps
+              <input
+                name={id + 'reps'}
+                pattern="[1-9][0-9]{0,2}(-[1-9][0-9]{0,2})?"
+                title="Enter a number or a range like 8-12"
+                defaultValue={String(reps).replace('–', '-')}
+                required
+                onChange={(event) => {
+                  const [min, max] = event.target.value.split('-').map(Number)
+                  event.target.setCustomValidity(
+                    max && max < min ? 'The upper limit must be at least the lower limit.' : '',
+                  )
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              aria-label="Remove exercise"
+              disabled={moves.length === 1}
+              onClick={() => setMoves(moves.filter((m) => m.id !== id))}
+            >
+              <Trash2 />
+            </button>
+          </div>
+          <label className="sideOption">
+            <input type="checkbox" name={id + 'side'} defaultChecked={perSide} />
+            Per side
           </label>
-          <label>
-            Sets
-            <input name={id + 'sets'} type="number" min="1" max="12" defaultValue={sets} required />
-          </label>
-          <label>
-            Reps
-            <input name={id + 'reps'} type="number" min="1" max="999" defaultValue={reps} required />
-          </label>
-          <button
-            type="button"
-            aria-label="Remove exercise"
-            disabled={moves.length === 1}
-            onClick={() => setMoves(moves.filter((m) => m.id !== id))}
-          >
-            <Trash2 />
-          </button>
         </div>
       ))}
       <button

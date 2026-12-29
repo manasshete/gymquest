@@ -18,6 +18,8 @@ Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwo
 
 - Select **Start Workout** to preview the routine, then **Begin Workout** to start timing. Tap a set number when you complete that set. Pause the timer before leaving if you want time away to be excluded.
 - Use **Swap** for one day or **Edit plan** for a repeating Monday–Sunday schedule. Set your target separately using **Weekly Goal**.
+- Select **Workouts → Choose workout split** to preview and save a four-day upper/lower, three-day full-body, or three- or six-day push/pull/legs schedule. You can adjust individual days before saving. For exercises marked **per side**, complete both sides before checking the set.
+- The schedules adapt ideas from [Jeff Cavaliere](https://youtu.be/E91hwT81nTQ) and [Trainer Winny](https://youtu.be/hr3EHoYt-tM). Exercise choices and rep ranges draw on [Will Tennyson and Jeff Nippard](https://youtu.be/XFpT41748hM) and [the written breakdown](https://fitnessvolt.com/jeff-nippard-best-exercises-every-muscle-group/). GymQuest supplies the set counts, estimated durations and additional hinge, calf and core work.
 - Open **Workouts** to create a routine or select one and choose **Edit workout**. Updates affect future sessions. History keeps the exercises you originally recorded.
 - Open **Profile**, tap the picture, then choose a photo or an initials color and select **Save Profile**. The photo is stored locally for this account. Android photo selection requires version 1.3 or later. Use the sliders beside **Daily Habits** to customize your checklist.
 

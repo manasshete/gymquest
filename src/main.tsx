@@ -594,6 +594,9 @@ function Library({ data, open }: Controls) {
           Resume {data.active.workout.name}
         </button>
       )}
+      <button className="secondary" onClick={() => open({ kind: 'schedule' })}>
+        <CalendarDays /> Choose workout split
+      </button>
       <div className="library">
         {data.workouts.map((w: Workout) => (
           <button

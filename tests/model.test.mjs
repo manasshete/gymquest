@@ -1,6 +1,22 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, planned, stats, toggle, weekOf, shift, elapsedMs, duration } from '../src/model.ts'
+import { prepareSplit, splits } from '../src/splits.ts'
+
+test('each split has a complete week and preserves edited and custom routines', () => {
+  const existing = initial('2026-12-29').workouts
+  const edited = { ...existing[0], name: 'Personal upper body' }
+  const custom = { ...existing[1], id: 'custom', name: 'My routine' }
+  for (const [index, split] of splits.entries()) {
+    const result = prepareSplit(split, [edited, custom])
+    assert.equal(result.goal, [4, 3, 3, 6][index])
+    assert.equal(result.plan.length, 7)
+    assert.ok(result.plan.every((id) => !id || result.workouts.some((w) => w.id === id)))
+    assert.ok(result.workouts.includes(custom))
+    assert.ok(result.workouts.includes(edited))
+    assert.equal(prepareSplit(split, result.workouts).workouts.length, result.workouts.length)
+  }
+})
 
 const today = '2026-12-29'
 test('week crosses year boundary and starts Monday', () => {
@@ -19,10 +35,10 @@ test('weekly default has four planned days and a one-day swap does not repeat', 
   for (const start of weekOf(today)) {
     const d = initial(start)
     assert.equal(weekOf(start).filter((k) => planned(d, k)).length, 4)
-    assert.equal(planned(d, start).id, 'upper')
+    assert.equal(planned(d, start).id, 'split-upper-a')
     d.swaps[start] = ''
     assert.equal(planned(d, start), undefined)
-    assert.equal(planned(d, shift(start, 7)).id, 'upper')
+    assert.equal(planned(d, shift(start, 7)).id, 'split-upper-a')
   }
 })
 test('streak counts distinct training days and expires after a gap', () => {
