@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
+  BookOpen,
   Check,
   CircleCheck,
   Clock3,
@@ -17,6 +18,7 @@ import { dayNames, duration, elapsedMs, planned, repLabel, showDate, toggle, tot
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
+import { exerciseGuide } from './exerciseGuides'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' }
@@ -338,16 +340,48 @@ export function Dialogs(props: Props) {
     </dialog>
   )
 }
+function ExerciseHeading({ name, reps }: { name: string; reps: string }) {
+  const guide = exerciseGuide(name)
+  const title = (
+    <div>
+      <b>{name}</b>
+      <small>{reps}</small>
+    </div>
+  )
+  if (!guide) return title
+  return (
+    <details className="exerciseGuide" name="exercise-guides">
+      <summary>
+        {title}
+        <span><BookOpen /> How to</span>
+      </summary>
+      <div
+        className="exerciseImages"
+        role="img"
+        aria-label={name + ' starting position on the left and finishing position on the right'}
+        style={{
+          backgroundPosition: (guide.index % 4) * (100 / 3) + '% ' + Math.floor(guide.index / 4) * 12.5 + '%',
+        }}
+      />
+      <div className="exerciseLabels" aria-hidden="true">
+        <span>Start</span>
+        <span>Finish</span>
+      </div>
+      <p>{guide.instructions}</p>
+    </details>
+  )
+}
+
 function Moves({ workout, done }: { workout: Workout; done?: string[] }) {
   return (
     <>
       {workout.moves.map((m, i) => (
-        <div className="row" key={i}>
-          {m.name}
-          <small>
-            {done ? done.filter((id) => id.startsWith(i + '-')).length + '/' : ''}
-            {m.sets} × {repLabel(m)}
-          </small>
+        <div className="move" key={i}>
+          <ExerciseHeading
+            name={m.name}
+            reps={(done ? done.filter((id) => id.startsWith(i + '-')).length + '/' : '') +
+              m.sets + ' × ' + repLabel(m)}
+          />
         </div>
       ))}
     </>
@@ -466,11 +500,7 @@ function Session({ active: s, update, data, today, open, close }: Props & { acti
       </p>
       {s.workout.moves.map((m, i) => (
         <div key={i} className="move">
-          <b>{m.name}</b>
-          <small>
-            {repLabel(m)}
-            {m.perSide ? '' : ' per set'}
-          </small>
+          <ExerciseHeading name={m.name} reps={repLabel(m) + (m.perSide ? '' : ' per set')} />
           <div className="numbers">
             {Array.from({ length: m.sets }, (_, j) => {
               const id = i + '-' + j

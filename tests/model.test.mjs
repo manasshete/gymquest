@@ -2,6 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { initial, planned, stats, toggle, weekOf, shift, elapsedMs, duration } from '../src/model.ts'
 import { prepareSplit, splits } from '../src/splits.ts'
+import { exerciseGuide } from '../src/exerciseGuides.ts'
+
+test('every built-in exercise has a guide and unfamiliar names have no fallback image', () => {
+  const routines = initial('2026-12-29').workouts
+  for (const split of splits) routines.push(...prepareSplit(split, []).workouts)
+  for (const { moves } of routines) {
+    for (const { name } of moves) assert.ok(exerciseGuide(name)?.instructions, name)
+  }
+  assert.equal(exerciseGuide('  chest supported ROW  ').index, 1)
+  assert.equal(exerciseGuide('Custom exercise'), undefined)
+})
 
 test('each split has a complete week and preserves edited and custom routines', () => {
   const existing = initial('2026-12-29').workouts

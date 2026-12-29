@@ -273,6 +273,52 @@ select {
   display: block;
   margin: 3px 0;
 }
+.exerciseGuide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+.exerciseGuide summary::-webkit-details-marker {
+  display: none;
+}
+.exerciseGuide summary > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 650;
+  background: #fff;
+  padding: 9px 12px;
+  border-radius: 24px;
+}
+.exerciseGuide[open] summary > span {
+  background: #123c40;
+  color: white;
+}
+.exerciseImages {
+  margin-top: 12px;
+  aspect-ratio: 3 / 1;
+  border-radius: 14px;
+  background: url('/exercise-guide.webp') no-repeat;
+  background-size: 400% 900%;
+}
+.exerciseLabels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  margin-top: 5px;
+}
+.exerciseGuide p {
+  margin: 8px 0 12px;
+  color: var(--ink);
+}
 .move .numbers {
   margin: 8px 0;
 }
