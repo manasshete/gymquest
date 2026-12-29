@@ -1,12 +1,50 @@
 # GymQuest
 
-GymQuest tracks workouts, daily habits, streaks and weekly goals. [Open the live app](https://gymquest-woad.vercel.app/). Sign in with the same account across devices to sync completed workouts, habit lists and daily checkmarks. Open GymQuest on each device with existing records to upload them. Check **Profile** for sync status. Offline changes are saved locally and retried when connected. Active sessions, workout templates, schedules and profile settings stay on the device.
+GymQuest helps you plan training days, log sets and build daily habits on your phone or computer.
+
+[Open the web app](https://gymquest-woad.vercel.app/) · [Download the Android APK](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) · [View releases](https://github.com/manasshete/gymquest/releases)
+
+## Features
+
+### Workout planning
+
+- **Daily dashboard** shows today's workout or rest day, habit checklist, streak and weekly goal. Resume an active session from the home screen.
+- **Workout library** includes Upper Body, Lower Body, Push Day, Pull Day, Full Body and Core routines. Search by workout or exercise name.
+- **Custom routines** let you create, edit and delete workouts. Set an estimated duration, exercises, sets, rep targets or ranges, and per-side instructions.
+- **Weekly calendar** lets you browse weeks, edit your repeating plan or swap a single date for another workout or a rest day.
+
+### Workout splits
+
+Open **Workouts → Choose workout split** to preview a plan and adjust individual days. Saving a split sets your weekly goal to the number of training days. New profiles start with the four-day upper/lower rotation beginning today.
+
+| Split | Default training days |
+| --- | --- |
+| Upper / Lower · 4 days | Mon Upper A, Tue Lower A, Thu Upper B, Fri Lower B |
+| Full body · 3 days | Mon Full A, Wed Full B, Fri Full C |
+| Push / Pull / Legs · 3 days | Mon Push, Wed Pull, Fri Legs |
+| Push / Pull / Legs · 6 days | Mon and Thu Push, Tue and Fri Pull, Wed and Sat Legs |
+
+### Training and progress
+
+- **Workout timer** supports pause and resume. Check off individual sets, save a partially completed session or discard it.
+- **History** shows the date, duration, exercises and completed sets for each saved workout. You can review or delete entries. Editing a routine preserves the original session details.
+- **Statistics** show all-time totals and weekly charts for workouts, sets and minutes. Browse earlier weeks to compare training days.
+- **Weekly goals and streaks** track distinct workout days. Choose a target of one to seven days per week and see how many consecutive days you've trained.
+- **Daily habits** start with water, protein and sleep goals. Add or remove habits, customize names and icons, and check them off each day.
+- **XP and levels** award 100 XP per saved workout and 10 XP per daily habit checkmark. Every 500 XP earns a new level.
+
+### Accounts and sync
+
+- **Supabase Auth** supports email and password registration, sign-in, sign-out and password resets.
+- **Cross-device progress** syncs saved workouts, habit lists and daily checkmarks under your account. Check **Profile** for sync status. Offline changes are saved locally and retried when you reconnect.
+- **Progress import** lets you bring earlier local records into your account. Sign in on each device with existing progress and choose **Import progress** when prompted.
+- **Personal profile** lets you edit your name, pick an initials color or use a cropped JPEG, PNG or WebP photo up to 15 MB. Profile settings, active sessions, workout templates and schedules stay on each device.
 
 ## Android
 
 Download [GymQuest.apk](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
 
-Version 1.2 fixes the Android navigation bar overlap. Versions 1.1 and later check for a new web build on launch and when returning to the app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
+GymQuest checks for web updates on launch and when you return to the Android app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
 
 To rebuild the APK on Windows, install Node.js 24, JDK 24 and Android SDK Platform 36 with Build Tools 36.0.0. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
 
@@ -18,7 +56,7 @@ Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwo
 
 - Select **Start Workout** to preview the routine, then **Begin Workout** to start timing. Tap a set number when you complete that set. Pause the timer before leaving if you want time away to be excluded.
 - Use **Swap** for one day or **Edit plan** for a repeating Monday–Sunday schedule. Set your target separately using **Weekly Goal**.
-- Select **Workouts → Choose workout split** to preview and save a four-day upper/lower, three-day full-body, or three- or six-day push/pull/legs schedule. You can adjust individual days before saving. For exercises marked **per side**, complete both sides before checking the set.
+- For exercises marked **per side**, complete both sides before checking the set.
 - The schedules adapt ideas from [Jeff Cavaliere](https://youtu.be/E91hwT81nTQ) and [Trainer Winny](https://youtu.be/hr3EHoYt-tM). Exercise choices and rep ranges draw on [Will Tennyson and Jeff Nippard](https://youtu.be/XFpT41748hM) and [the written breakdown](https://fitnessvolt.com/jeff-nippard-best-exercises-every-muscle-group/). GymQuest supplies the set counts, estimated durations and additional hinge, calf and core work.
 - Open **Workouts** to create a routine or select one and choose **Edit workout**. Updates affect future sessions. History keeps the exercises you originally recorded.
 - Open **Profile**, tap the picture, then choose a photo or an initials color and select **Save Profile**. The photo is stored locally for this account. Android photo selection requires version 1.3 or later. Use the sliders beside **Daily Habits** to customize your checklist.
