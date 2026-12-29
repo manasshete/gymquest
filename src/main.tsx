@@ -159,7 +159,7 @@ function App({
               <History />
             </a>
             <a className="profile" href="#profile" aria-label="My profile">
-              <Avatar index={data.avatar} />
+              <Avatar index={data.avatar} name={data.name} photo={data.photo} />
             </a>
           </div>
         </div>
@@ -286,7 +286,9 @@ function Profile(props: Controls & { email?: string; status?: string }) {
     <>
       <h1>Profile</h1>
       <section className="card profileCard">
-        <Avatar index={data.avatar} />
+        <button type="button" aria-label="Change profile picture" onClick={() => open({ kind: 'profile' })}>
+          <Avatar index={data.avatar} name={data.name} photo={data.photo} />
+        </button>
         <div>
           <h2>{data.name}</h2>
           {email && <p className="accountEmail">{email}</p>}

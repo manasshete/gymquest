@@ -19,7 +19,7 @@ Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwo
 - Select **Start Workout** to preview the routine, then **Begin Workout** to start timing. Tap a set number when you complete that set. Pause the timer before leaving if you want time away to be excluded.
 - Use **Swap** for one day or **Edit plan** for a repeating Monday–Sunday schedule. Set your target separately using **Weekly Goal**.
 - Open **Workouts** to create a routine or select one and choose **Edit workout**. Updates affect future sessions. History keeps the exercises you originally recorded.
-- Change the sample display name and avatar color from the profile button. Use the sliders beside **Daily Habits** to customize your checklist.
+- Open **Profile**, tap the picture, then choose a photo or an initials color and select **Save Profile**. The photo is stored locally for this account. Android photo selection requires version 1.3 or later. Use the sliders beside **Daily Habits** to customize your checklist.
 
 ## Development
 

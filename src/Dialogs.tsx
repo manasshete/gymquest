@@ -14,7 +14,8 @@ import {
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, Workout } from './model'
 import { dayNames, duration, elapsedMs, planned, showDate, toggle, totalSets } from './model'
-import { Avatar, HabitIcon } from './Icons'
+import { HabitIcon } from './Icons'
+import { ProfilePicture } from './ProfilePicture'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' }
@@ -52,6 +53,8 @@ export function Dialogs(props: Props) {
   const [name, setName] = useState(data.name)
   const [signOutError, setSignOutError] = useState(false)
   const [avatar, setAvatar] = useState(data.avatar)
+  const [photo, setPhoto] = useState(data.photo)
+  const [readingPhoto, setReadingPhoto] = useState(false)
   const [goal, setGoal] = useState(data.goal)
   const [plan, setPlan] = useState(data.plan)
   const save = (change: Partial<Data>) => {
@@ -98,22 +101,11 @@ export function Dialogs(props: Props) {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              if (name.trim()) save({ name: name.trim(), avatar })
+              if (name.trim() && !readingPhoto) save({ name: name.trim(), avatar, photo })
             }}
           >
-            <div className="avatars">
-              {['Violet', 'Orange', 'Blue', 'Green'].map((c, i) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-label={c}
-                  aria-pressed={i === avatar}
-                  onClick={() => setAvatar(i)}
-                >
-                  <Avatar index={i} />
-                </button>
-              ))}
-            </div>
+            <ProfilePicture name={name} avatar={avatar} photo={photo} setAvatar={setAvatar}
+              setPhoto={setPhoto} busy={readingPhoto} setBusy={setReadingPhoto} />
             <label>
               Display name
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} required />
@@ -122,7 +114,7 @@ export function Dialogs(props: Props) {
             <p>{props.email
               ? 'Workout history and habits sync with your account. Active workouts and plans stay on this device.'
               : 'Your workouts and progress are saved on this device.'}</p>
-            <button className="primary" disabled={!name.trim()}>
+            <button className="primary" disabled={!name.trim() || readingPhoto}>
               Save Profile
             </button>
             {props.signOut && <button className="subtle" type="button" onClick={() => {

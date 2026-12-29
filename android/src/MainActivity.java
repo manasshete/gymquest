@@ -1,6 +1,11 @@
 package app.gymquest.tracker;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -34,6 +39,8 @@ public final class MainActivity extends Activity {
     private String etag;
     private boolean reloadPending;
     private WebView webView;
+    private static final int PICK_PHOTO = 100;
+    private ValueCallback<Uri[]> photoCallback;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -49,6 +56,26 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
+                finishPhotoSelection(null);
+                photoCallback = callback;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("image/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                            "image/jpeg", "image/png", "image/webp"
+                        });
+                try {
+                    startActivityForResult(picker, PICK_PHOTO);
+                } catch (ActivityNotFoundException error) {
+                    finishPhotoSelection(null);
+                }
+                return true;
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -95,6 +122,27 @@ public final class MainActivity extends Activity {
                 if (!isDestroyed() && !isFinishing()) webView.loadUrl(HOME);
             });
         });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent result) {
+        super.onActivityResult(requestCode, resultCode, result);
+        if (requestCode != PICK_PHOTO) return;
+        Uri uri = resultCode == RESULT_OK && result != null ? result.getData() : null;
+        if (uri == null || !"content".equals(uri.getScheme())
+                || checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            finishPhotoSelection(null);
+            return;
+        }
+        finishPhotoSelection(new Uri[] { uri });
+    }
+
+    private void finishPhotoSelection(Uri[] selection) {
+        if (photoCallback == null) return;
+        ValueCallback<Uri[]> callback = photoCallback;
+        photoCallback = null;
+        callback.onReceiveValue(selection);
     }
 
     private synchronized InputStream openApp() throws IOException {
@@ -196,6 +244,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        finishPhotoSelection(null);
         updates.shutdownNow();
         setContentView(new android.view.View(this));
         webView.destroy();

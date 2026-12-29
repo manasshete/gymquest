@@ -134,7 +134,33 @@ select {
   display: flex;
   justify-content: center;
   gap: 14px;
-  margin: 26px 0;
+  margin: 14px 0;
+}
+.picturePreview {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 12px 0 18px;
+}
+.picturePreview .avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 28px;
+}
+.picturePreview > div {
+  display: grid;
+  gap: 8px;
+}
+.picturePreview .secondary {
+  padding: 0 14px;
+  font-size: 14px;
+  min-height: 42px;
+}
+.picturePreview .textBtn {
+  min-height: 36px;
+}
+.pictureEditor [role='alert'] {
+  color: #912d24;
 }
 .avatars button {
   padding: 4px;

@@ -7,6 +7,7 @@ export type Data = {
   name: string
   goal: number
   avatar: number
+  photo?: string
   workouts: Workout[]
   plan: string[]
   swaps: Record<string, string>

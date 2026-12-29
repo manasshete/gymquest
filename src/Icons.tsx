@@ -18,6 +18,15 @@ export function HabitIcon({ id }: { id: string }) {
   )
 }
 
-export function Avatar({ index }: { index: number }) {
-  return <span className={'avatar avatar' + index} />
+export function Avatar({ index, name, photo }: { index: number; name: string; photo?: string }) {
+  const words = name.trim().split(/\s+/)
+  const initials = [words[0], words.length > 1 ? words.at(-1) : '']
+    .map((word) => Array.from(word ?? '')[0] ?? '')
+    .join('')
+    .toUpperCase()
+  return (
+    <span className={'avatar avatar' + index} aria-hidden="true">
+      {photo ? <img src={photo} alt="" /> : initials || '?'}
+    </span>
+  )
 }
