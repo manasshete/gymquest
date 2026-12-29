@@ -1,0 +1,6 @@
+android
+GymQuest.apk
+GymQuest.html
+dist
+node_modules
+.env*

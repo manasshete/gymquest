@@ -6,3 +6,6 @@ android/build/
 *.p12
 *.jks
 *.idsig
+
+.vercel
+.env*

@@ -12,16 +12,33 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
+import android.util.AtomicFile;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import javax.net.ssl.HttpsURLConnection;
 
 public final class MainActivity extends Activity {
     // A stable HTTPS origin keeps localStorage available across app updates.
     private static final String HOME = "https://appassets.androidplatform.net/gymquest.html";
+    private static final String UPDATE = "https://gymquest-woad.vercel.app/mobile.html";
+    private final ExecutorService updates = Executors.newSingleThreadExecutor();
+    private AtomicFile cached;
+    private String etag;
+    private boolean reloadPending;
     private WebView webView;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        cached = new AtomicFile(new File(getFilesDir(), "mobile.html"));
+        etag = getPreferences(MODE_PRIVATE).getString("etag", null);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(14, 14, 27));
         WebSettings settings = webView.getSettings();
@@ -29,17 +46,21 @@ public final class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        // Allow the HTTPS request to reach the local asset handler. The app has no internet permission.
         settings.setBlockNetworkLoads(false);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (HOME.equals(request.getUrl().toString())) {
+                if (request.isForMainFrame() && HOME.equals(request.getUrl().buildUpon().fragment(null).build().toString())) {
                     try {
-                        return new WebResourceResponse("text/html", "UTF-8", getAssets().open("GymQuest.html"));
+                        return new WebResourceResponse("text/html", "UTF-8", openApp());
                     } catch (IOException error) {
                         throw new IllegalStateException("GymQuest asset missing", error);
                     }
+                }
+                if ("https".equals(request.getUrl().getScheme())
+                        && "tnmwzzazoqvneoqqxepa.supabase.co".equals(request.getUrl().getHost())) {
+                    return null;
                 }
                 return new WebResourceResponse("text/plain", "UTF-8", null);
             }
@@ -64,7 +85,93 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
-        webView.loadUrl(HOME);
+        updates.execute(() -> {
+            downloadUpdate();
+            runOnUiThread(() -> {
+                if (!isDestroyed() && !isFinishing()) webView.loadUrl(HOME);
+            });
+        });
+    }
+
+    private synchronized InputStream openApp() throws IOException {
+        try {
+            return cached.openRead();
+        } catch (IOException missing) {
+            return getAssets().open("GymQuest.html");
+        }
+    }
+
+    private boolean downloadUpdate() {
+        HttpsURLConnection connection = null;
+        try {
+            connection = (HttpsURLConnection) new URL(UPDATE).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(4000);
+            connection.setReadTimeout(6000);
+            connection.setUseCaches(false);
+            if (etag != null && cached.getBaseFile().exists()) {
+                connection.setRequestProperty("If-None-Match", etag);
+            }
+            if (connection.getResponseCode() != 200) return false;
+            String type = connection.getContentType();
+            if (type == null || !type.startsWith("text/html")) return false;
+            String version = connection.getHeaderField("ETag");
+            if (version != null && version.equals(etag) && cached.getBaseFile().exists()) return false;
+            try (InputStream stream = connection.getInputStream()) {
+                if (!saveUpdate(stream)) return false;
+            }
+            etag = version;
+            getPreferences(MODE_PRIVATE).edit().putString("etag", version).apply();
+            return true;
+        } catch (IOException offline) {
+            return false;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    // Only replace a complete, self-contained GymQuest build. Keep the previous copy on failure.
+    private boolean saveUpdate(InputStream stream) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] buffer = new byte[16384];
+        int count;
+        while ((count = stream.read(buffer)) != -1) {
+            if (bytes.size() + count > 12 * 1024 * 1024) throw new IOException("Update too large");
+            bytes.write(buffer, 0, count);
+        }
+        String html = bytes.toString(StandardCharsets.UTF_8.name());
+        if (!html.contains("<div id=\"root\"></div>") || !html.contains("<script type=\"module\">")
+                || !html.endsWith("<!-- GymQuest build complete -->\n")) {
+            throw new IOException("Invalid update");
+        }
+        FileOutputStream output = cached.startWrite();
+        try {
+            bytes.writeTo(output);
+            cached.finishWrite(output);
+            return true;
+        } catch (IOException error) {
+            cached.failWrite(output);
+            throw error;
+        }
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        updates.execute(() -> {
+            boolean changed = downloadUpdate();
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                reloadPending |= changed;
+                if (!reloadPending) return;
+                webView.evaluateJavascript("!document.querySelector('dialog[open], form')", idle -> {
+                    if ("true".equals(idle) && !isDestroyed() && !isFinishing()) {
+                        reloadPending = false;
+                        webView.reload();
+                    }
+                });
+            });
+        });
     }
 
     @Override
@@ -85,6 +192,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        updates.shutdownNow();
         setContentView(new android.view.View(this));
         webView.destroy();
         super.onDestroy();

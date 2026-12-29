@@ -23,6 +23,8 @@ export type Panel =
   | { kind: 'preview'; workout: Workout }
   | { kind: 'log'; log: Log }
 type Props = {
+  email?: string
+  signOut?: () => Promise<void>
   data: Data
   today: string
   open: (p: Panel) => void
@@ -48,6 +50,7 @@ export function Dialogs(props: Props) {
   const { panel: p, close, open, data, today, update } = props
   const ref = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState(data.name)
+  const [signOutError, setSignOutError] = useState(false)
   const [avatar, setAvatar] = useState(data.avatar)
   const [goal, setGoal] = useState(data.goal)
   const [plan, setPlan] = useState(data.plan)
@@ -115,10 +118,15 @@ export function Dialogs(props: Props) {
               Display name
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} required />
             </label>
-            <p>Your workouts and progress are saved in this browser.</p>
+            {props.email && <p className="accountEmail">{props.email}</p>}
+            <p>Your workouts and progress are saved on this device.</p>
             <button className="primary" disabled={!name.trim()}>
               Save Profile
             </button>
+            {props.signOut && <button className="subtle" type="button" onClick={() => {
+              props.signOut?.().catch(() => setSignOutError(true))
+            }}>Sign out</button>}
+            {signOutError && <p role="alert">Could not sign out. Please try again.</p>}
           </form>
         )}
         {p.kind === 'goal' && (

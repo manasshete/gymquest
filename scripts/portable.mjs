@@ -25,10 +25,14 @@ const licenses = [
   'react-dom',
   'scheduler',
   'lucide-react',
+  '@supabase/supabase-js',
   '@fontsource/jersey-10',
   '@fontsource/space-mono',
   '@fontsource-variable/dm-sans',
 ]
   .map((pkg) => pkg + '\n' + readFileSync('node_modules/' + pkg + '/LICENSE', 'utf8'))
   .join('\n\n')
-writeFileSync('GymQuest.html', html + '\n<!--\n' + licenses.replaceAll('--', '—') + '\n-->\n')
+writeFileSync(
+  process.argv[2] ?? 'GymQuest.html',
+  html + '\n<!--\n' + licenses.replaceAll('--', '—') + '\n-->\n<!-- GymQuest build complete -->\n',
+)

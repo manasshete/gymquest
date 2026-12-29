@@ -1,16 +1,18 @@
 # GymQuest
 
-GymQuest tracks workouts, daily habits, streaks and weekly goals. It stores progress locally.
+GymQuest tracks workouts, daily habits, streaks and weekly goals. [Open the live app](https://gymquest-woad.vercel.app/). Create an account with your email and password, confirm your email, then sign in. Workout history is stored locally for each account on each device.
 
 ## Android
 
-Download [GymQuest.apk](GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. The app works offline and keeps its own workout history.
+Download [GymQuest.apk](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
+
+Version 1.1 checks for a new web build on launch and when returning to the app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
 
 To rebuild the APK on Windows, install Node.js 24, JDK 24 and Android SDK Platform 36 with Build Tools 36.0.0. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
 
 ## Browser
 
-Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwork and works offline. Keep the same file path and browser profile to keep using the same progress. The development server and standalone file have separate browser storage. Clearing site data or ending a private browsing session can erase your progress.
+Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwork. Keep the same file path and browser profile to keep using the same progress. The development server and standalone file have separate browser storage. Clearing site data or ending a private browsing session can erase your progress.
 
 ## Getting started
 
@@ -22,6 +24,8 @@ Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwo
 ## Development
 
 Use Node.js 24 and npm. Run `npm ci` to install the locked dependencies and `npm run dev` to start Vite.
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to enable login in development. With both variables absent, the local app uses the original offline profile. Vercel provides the public values through the Supabase integration. Push to `main` to deploy the website and the self-contained Android update at `/mobile.html`. The Android WebView permits requests to the configured Supabase host, so switching projects requires updating the host in MainActivity and rebuilding the APK.
 
 `npm test` checks date handling, scheduling, streaks, XP and timing. `npm run build` type-checks the project, builds the static web app under `dist` and regenerates the portable file in the project root.
 
