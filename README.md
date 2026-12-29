@@ -1,6 +1,6 @@
 # GymQuest
 
-GymQuest tracks workouts, daily habits, streaks and weekly goals. [Open the live app](https://gymquest-woad.vercel.app/). Create an account with your email and password, confirm your email, then sign in. Workout history is stored locally for each account on each device.
+GymQuest tracks workouts, daily habits, streaks and weekly goals. [Open the live app](https://gymquest-woad.vercel.app/). Create an account with your email and password to sign in immediately. Workout history is stored locally for each account on each device.
 
 ## Android
 
