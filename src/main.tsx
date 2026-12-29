@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   House,
   UserRound,
+  Users,
   Flame,
   Target,
   Star,
@@ -51,10 +52,13 @@ import type { Data, Log, Workout } from './model'
 import { Dialogs, type Panel } from './Dialogs'
 import { Auth } from './Auth'
 import { useProgress } from './useProgress'
+import { Friends } from './Friends'
+import { useSocial } from './useSocial'
 
 const pages = {
   Dashboard: House,
   Workouts: Dumbbell,
+  Friends: Users,
   Progress: ChartNoAxesColumn,
   Profile: UserRound,
   History,
@@ -88,6 +92,7 @@ function App({
   const [today, setToday] = useState(() => dateKey())
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
+  const social = useSocial(userId, data, update, ready && !previous && page === 'Friends')
   useEffect(() => {
     const navigate = () => {
       setPage(pageFromHash())
@@ -205,6 +210,9 @@ function App({
           </>
         )}
         {page === 'Workouts' && <Library {...controls} />}
+        {page === 'Friends' && (
+          <Friends social={social} data={data} update={update} open={open} />
+        )}
         {page === 'Progress' && <Progress {...controls} />}
         {page === 'History' && <HistoryList {...controls} />}
         {page === 'Profile' && (
@@ -212,7 +220,7 @@ function App({
         )}
       </main>
       {panel && (
-        <Dialogs {...controls} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
+        <Dialogs {...controls} social={social} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
       )}
     </>
   )

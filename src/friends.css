@@ -1,0 +1,197 @@
+.social, .socialStack, .chat, .messages, .roster {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.social .panels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.social .card {
+  overflow-wrap: anywhere;
+}
+.social h2, .social .sectionHead {
+  margin-bottom: 0;
+}
+.social .back {
+  font-size: 20px;
+  font-weight: 650;
+  min-height: 44px;
+}
+.social .sectionHead .secondary {
+  padding: 0 14px;
+}
+.socialForm, .friendCode, .socialTabs {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.socialForm input, .socialForm select {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.social .socialForm button {
+  width: auto;
+  margin: 0;
+  flex: none;
+  padding: 0 15px;
+}
+.friendCode {
+  justify-content: space-between;
+  background: #ffffff80;
+  padding: 8px 14px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  font-size: 17px;
+  letter-spacing: 1.4px;
+  user-select: text;
+}
+.social .textBtn {
+  min-height: 40px;
+}
+.socialTabs {
+  background: #12373b14;
+  border-radius: 24px;
+  padding: 4px;
+  margin-bottom: 14px;
+}
+.socialTabs button {
+  flex: 1;
+  font-weight: 650;
+  min-height: 40px;
+  border-radius: 24px;
+}
+.socialTabs button[aria-pressed="true"] {
+  background: #fff;
+}
+.social .socialRoom {
+  width: 100%;
+  text-align: left;
+  min-height: 64px;
+}
+.socialRoom div {
+  flex: 1;
+}
+.socialIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: white;
+  background: #27585c;
+  font-weight: 650;
+}
+.social small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.social .request {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.social .actions {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.social .card > button, .social .card > .socialForm {
+  margin-top: 12px;
+}
+.social .card > button, .social label select {
+  width: 100%;
+}
+.social label input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+}
+.trainingTogether {
+  background: #ffffff80;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-top: 14px;
+}
+.modal .trainingTogether .sectionHead {
+  margin: 0;
+  align-items: center;
+}
+.modal .trainingTogether .sectionHead button {
+  width: auto;
+  padding: 8px 12px;
+  border-radius: 24px;
+}
+.roster {
+  gap: 8px;
+  margin-top: 6px;
+}
+.roster .row {
+  min-height: 0;
+  padding: 4px 0;
+}
+.roster .row b {
+  text-align: left;
+}
+.roster progress {
+  width: 100%;
+  height: 8px;
+  display: block;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  accent-color: var(--green);
+}
+.messages {
+  height: clamp(200px, 42dvh, 500px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  padding: 4px 6px 4px 0;
+}
+.messages > div {
+  align-self: flex-start;
+  max-width: 88%;
+}
+.messages > .mine {
+  align-self: flex-end;
+  text-align: right;
+}
+.messages small {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.messages span {
+  display: inline-block;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: #fff;
+  white-space: pre-wrap;
+}
+.mine span {
+  border-radius: 16px 16px 4px 16px;
+  color: white;
+  background: var(--ink);
+}
+.social .chat > form {
+  margin-top: 0;
+}
+@media (max-width: 820px) {
+  .social .panels { grid-template-columns: 1fr; }
+  .social .sectionHead .secondary { font-size: 13px; }
+}
+@media (max-width: 390px) {
+  .socialForm { gap: 6px; }
+  .socialForm button { padding: 0 11px; font-size: 14px; }
+  .friendCode { font-size: 15px; letter-spacing: 1px; }
+  .social .sectionHead .secondary svg { display: none; }
+}
+@media (max-width: 350px) {
+  nav a { width: 36px; height: 40px; }
+  nav a[aria-current] { padding: 0 10px; }
+  .socialForm { flex-wrap: wrap; }
+}

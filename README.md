@@ -40,6 +40,12 @@ Open **Workouts → Choose workout split** to preview a plan and adjust individu
 - **Progress import** lets you bring earlier local records into your account. Sign in on each device with existing progress and choose **Import progress** when prompted.
 - **Personal profile** lets you edit your name, pick an initials color or use a cropped JPEG, PNG or WebP photo up to 15 MB. Profile settings, active sessions, workout templates and schedules stay on each device.
 
+## Friends and shared workouts
+
+Open **Friends** while signed in. Share your friend code or enter a friend's code and send a request. After they accept, open their conversation to chat. Use **Groups → New group** to invite friends to a private group.
+
+Choose a workout in a conversation and tap **Start session**. Other members can tap **Join session** and track their own sets. Chat and participant counts refresh every few seconds while online. Each person saves their own workout to History. The host can end the shared session at any time. Sessions expire after 12 hours.
+
 ## Android
 
 Download [GymQuest.apk](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
@@ -64,6 +70,8 @@ Open **GymQuest.html** in a modern browser. It includes the app, fonts and artwo
 ## Development
 
 Use Node.js 24 and npm. Run `npm ci` to install the locked dependencies and `npm run dev` to start Vite.
+
+Apply the SQL files in `supabase/migrations` in filename order when setting up a new Supabase project. The social migration stores conversations and sessions in a private schema and exposes authenticated actions through `gymquest_social`.
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to enable login in development. With both variables absent, the local app uses the original offline profile. Vercel provides the public values through the Supabase integration. Push to `main` to deploy the website and the self-contained Android update at `/mobile.html`. The Android WebView permits requests to the configured Supabase host, so switching projects requires updating the host in MainActivity and rebuilding the APK.
 

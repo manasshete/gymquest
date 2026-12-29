@@ -19,6 +19,8 @@ import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 import { exerciseGuide } from './exerciseGuides'
+import { TrainingTogether } from './Friends'
+import type { Social } from './useSocial'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' }
@@ -27,6 +29,7 @@ export type Panel =
   | { kind: 'preview'; workout: Workout }
   | { kind: 'log'; log: Log }
 type Props = {
+  social: Social
   email?: string
   signOut?: () => Promise<void>
   data: Data
@@ -425,7 +428,7 @@ function Summary({ log, close, remove }: { log: Log; close: () => void; remove: 
   )
 }
 
-function Session({ active: s, update, data, today, open, close }: Props & { active: Active }) {
+function Session({ active: s, update, data, today, open, close, social }: Props & { active: Active }) {
   const [now, setNow] = useState(Date.now)
   const [mode, setMode] = useState<'track' | 'finish' | 'discard'>('track')
   useEffect(() => {
@@ -439,7 +442,10 @@ function Session({ active: s, update, data, today, open, close }: Props & { acti
   }
   function finish() {
     const log = { day: today, id: uid(), seconds, done: s.done, workout: s.workout }
-    update({ active: undefined, logs: [log, ...data.logs] })
+    update({
+      active: undefined, logs: [log, ...data.logs],
+      ...(s.shared && { sessionUpdate: { ...s.shared, done: s.done, status: 'finished' } }),
+    })
     open({ kind: 'log', log })
   }
   const total = totalSets(s.workout)
@@ -463,7 +469,10 @@ function Session({ active: s, update, data, today, open, close }: Props & { acti
             <button
               className="danger"
               onClick={() => {
-                update({ active: undefined })
+                update({
+                  active: undefined,
+                  ...(s.shared && { sessionUpdate: { ...s.shared, done: s.done, status: 'left' } }),
+                })
                 close()
               }}
             >
@@ -495,6 +504,7 @@ function Session({ active: s, update, data, today, open, close }: Props & { acti
           )}
         </button>
       </div>
+      {s.shared && <TrainingTogether social={social} shared={s.shared} close={close} />}
       <p>
         Tap each set when you finish it. {s.done.length} of {total} complete.
       </p>

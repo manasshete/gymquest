@@ -1,0 +1,330 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Plus, Send, UserPlus, Users } from 'lucide-react'
+import type { Panel } from './Dialogs'
+import type { Data, Shared } from './model'
+import { readMessages, type Message, type Room, type Social } from './useSocial'
+import './friends.css'
+
+type Props = {
+  social: Social
+  data: Data
+  update: (change: Partial<Data>) => void
+  open: (panel: Panel) => void
+}
+
+function partner(room: Room, me: string) {
+  return room.members.find((person) => person.id !== me)
+}
+
+function roomName(room: Room, me: string) {
+  return room.title ?? partner(room, me)?.name ?? 'Friend'
+}
+
+function ready(room: Room) {
+  return room.accepted && (room.title !== null || room.members.length === 2 && room.members.every((m) => m.accepted))
+}
+
+export function Friends(props: Props) {
+  const { social } = props
+  const { userId, directory, selected, choose, busy, error, offline, act } = social
+  const [groups, setGroups] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [creating, setCreating] = useState(false)
+  if (!userId) return <section className="card"><h2>Sign in to train with friends</h2></section>
+  const rooms = directory?.rooms ?? []
+  const room = rooms.find((r) => r.id === selected && ready(r))
+  const friends = rooms.filter((r) => !r.title && ready(r)).map((r) => partner(r, userId)!)
+  const requests = rooms.filter((r) => !ready(r))
+  const list = rooms.filter((r) => ready(r) && !!r.title === groups)
+
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const code = String(new FormData(form).get('code')).replace(/[\s-]/g, '')
+    if (await act('add', { code })) form.reset()
+  }
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const result = await act('group', { title: form.get('title'), people: form.getAll('people') })
+    if (!result) return
+    setCreating(false)
+    choose(result.rooms.find((r) => !rooms.some((old) => old.id === r.id))?.id)
+  }
+  return (
+    <div className="social">
+      <div className="sectionHead">
+        {room ? <button className="back" onClick={() => {
+          setGroups(!!room.title)
+          choose()
+        }}><ArrowLeft /> Friends</button> : <h1>Friends</h1>}
+        {props.data.active && <button className="secondary" onClick={() => props.open({ kind: 'session' })}>
+          <Dumbbell /> Resume workout
+        </button>}
+      </div>
+      {error && <p className="card" role="alert">{error}</p>}
+      {offline && <p className="card" role="status">Reconnecting to friends…</p>}
+      {!directory ? <p role="status">Loading friends…</p> : room ? (
+        <Conversation key={room.id} {...props} room={room} friends={friends} />
+      ) : (
+        <div className="panels">
+          <div className="socialStack">
+            <section className="card">
+              <h2><UserPlus /> Add friends</h2>
+              <p>Share your code with a friend or enter theirs.</p>
+              <div className="friendCode">
+                <b>{directory.code}</b>
+                <button className="textBtn" onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(directory.code)
+                    setCopied(true)
+                  } catch {
+                    window.getSelection()?.selectAllChildren(document.querySelector('.friendCode b')!)
+                  }
+                }}>{copied ? <Check /> : <Copy />} {copied ? 'Copied' : 'Copy'}</button>
+              </div>
+              <form className="socialForm" onSubmit={add}>
+                <input aria-label="Friend code" placeholder="Friend code" name="code" required maxLength={16}
+                  autoComplete="off" autoCapitalize="characters" />
+                <button className="primary" disabled={busy}>Send request</button>
+              </form>
+            </section>
+            {requests.length > 0 && <section className="card">
+              <h2>Requests</h2>
+              {requests.map((r) => (
+                <div className="request" key={r.id}>
+                  <b>{roomName(r, userId)}</b>
+                  <small>{r.accepted ? 'Request sent' : r.title ? 'Group invitation from ' + r.members.find((m) => m.id === r.owner)?.name : 'Friend request'}</small>
+                  <div className="actions">
+                    {!r.accepted && <button className="primary" disabled={busy} onClick={async () => {
+                      if (await act('accept', { room: r.id })) {
+                        setGroups(!!r.title)
+                        choose(r.id)
+                      }
+                    }}>Accept</button>}
+                    <button className="secondary" disabled={busy} onClick={() => act('leave', { room: r.id })}>
+                      {r.accepted ? 'Cancel request' : 'Decline'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </section>}
+          </div>
+          <section className="card">
+            <div className="socialTabs">
+              <button aria-pressed={!groups} onClick={() => setGroups(false)}>Friends</button>
+              <button aria-pressed={groups} onClick={() => setGroups(true)}>Groups</button>
+            </div>
+            {groups && (creating ? (
+              <form onSubmit={create}>
+                <label>Group name<input name="title" maxLength={40} required pattern=".*\S.*" /></label>
+                {friends.map((friend) => <label className="row" key={friend.id}>
+                  {friend.name}<input type="checkbox" name="people" value={friend.id} />
+                </label>)}
+                <div className="actions">
+                  <button type="button" className="secondary" onClick={() => setCreating(false)}>Cancel</button>
+                  <button className="primary" disabled={busy}>Create group</button>
+                </div>
+              </form>
+            ) : <button className="secondary" onClick={() => setCreating(true)}><Plus /> New group</button>)}
+            {!list.length && !creating && <p>{groups ? 'Create a group and invite friends to train together.' : 'Accepted friends will appear here.'}</p>}
+            {list.map((r) => (
+              <button className="row socialRoom" key={r.id} onClick={() => choose(r.id)}>
+                <span className="socialIcon">{r.title ? <Users /> : roomName(r, userId).charAt(0).toUpperCase()}</span>
+                <div>
+                  <b>{roomName(r, userId)}</b>
+                  <small>{r.session ? 'Training now · ' + r.session.workout.name :
+                    r.title ? r.members.filter((m) => m.accepted).length + ' members' : 'Chat and train'}</small>
+                </div>
+                <ChevronRight />
+              </button>
+            ))}
+          </section>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Conversation({ room, friends, social, data, open, update }: Props & {
+  room: Room
+  friends: Room['members']
+}) {
+  const { userId, busy, act, choose } = social
+  const [workout, setWorkout] = useState(data.workouts[0]?.id ?? '')
+  const [confirm, setConfirm] = useState('')
+  const session = room.session
+  const host = room.owner === userId
+  const training = session?.people.find((p) => p.id === userId)
+  const available = friends.filter((f) => !room.members.some((m) => m.id === f.id))
+  const selected = data.workouts.find((w) => w.id === workout)
+  const leave = room.title ? host ? 'Delete group' : 'Leave group' : 'Remove friend'
+  async function join() {
+    if (data.active || data.sessionUpdate) return
+    const result = training ? social.directory : session
+      ? await act('join', { room: room.id, session: session.id })
+      : await act('start', { room: room.id, workout: selected })
+    const current = result?.rooms.find((r) => r.id === room.id)?.session
+    if (!current) return
+    const done = current.people.find((p) => p.id === userId)?.done ?? []
+    update({ active: {
+      workout: current.workout, done, start: Date.now(), elapsed: 0,
+      shared: { room: room.id, session: current.id },
+    } })
+    open({ kind: 'session' })
+  }
+  return (
+    <div className="panels">
+      <div className="socialStack">
+        <section className="card">
+          <h2><Dumbbell /> {session?.workout.name ?? 'Train together'}</h2>
+          {session ? <Roster room={room} /> : (
+            <label>Choose a workout
+              <select value={workout} onChange={(e) => setWorkout(e.target.value)}>
+                {data.workouts.map((w) => <option value={w.id} key={w.id}>{w.name}</option>)}
+              </select>
+            </label>
+          )}
+          {training?.status === 'finished' ? <p>You finished this workout.</p> :
+            data.active ? <p>{data.active.shared?.session === session?.id && session
+              ? 'You’re in this session.' : 'Finish or discard your current workout before joining.'}</p> :
+            <button className="primary" disabled={busy || !!data.sessionUpdate || (!session && !selected)} onClick={join}>
+              {training ? 'Resume together' : session ? 'Join session' : 'Start session'}
+            </button>}
+          {data.sessionUpdate && <p role="status">Sending your final set count…</p>}
+          {session?.host === userId && !confirm && <button className="textBtn" onClick={() => setConfirm('End session')}>End session</button>}
+        </section>
+        <section className="card">
+          <h2><Users /> {roomName(room, userId!)}</h2>
+          {room.title && <>
+            {room.members.map((member) => <div className="row" key={member.id}>
+              {member.name}<small>{member.id === room.owner ? 'Owner' : member.accepted ? 'Member' : 'Invited'}</small>
+            </div>)}
+            {host && available.length > 0 && <form className="socialForm" onSubmit={(e) => {
+              e.preventDefault()
+              void act('invite', { room: room.id, person: new FormData(e.currentTarget).get('person') })
+            }}>
+              <select name="person" aria-label="Friend to invite">
+                {available.map((friend) => <option key={friend.id} value={friend.id}>{friend.name}</option>)}
+              </select>
+              <button className="secondary" disabled={busy}>Invite</button>
+            </form>}
+          </>}
+          {!confirm && <button className="textBtn" onClick={() => setConfirm(leave)}>{leave}</button>}
+        </section>
+        {confirm && <section className="card">
+          <h2>{confirm}?</h2>
+          <p>{confirm === 'End session' ? 'Everyone can still save their workout individually.' :
+            confirm === 'Leave group' ? 'You’ll lose access to this group chat.' : 'This permanently deletes the conversation for everyone.'}</p>
+          <div className="actions">
+            <button className="secondary" onClick={() => setConfirm('')}>Cancel</button>
+            <button className="danger" disabled={busy} onClick={async () => {
+              const ending = confirm === 'End session'
+              if (await act(ending ? 'end' : 'leave', { room: room.id, session: session?.id })) {
+                setConfirm('')
+                if (!ending) choose()
+              }
+            }}>{confirm}</button>
+          </div>
+        </section>}
+      </div>
+      <Chat room={room} social={social} />
+    </div>
+  )
+}
+
+function Roster({ room }: { room: Room }) {
+  const session = room.session!
+  return <div className="roster">
+    {session.people.map((person) => <div key={person.id}>
+      <div className="row">
+        <b>{room.members.find((m) => m.id === person.id)?.name}</b>
+        <small>{person.completed}/{session.sets} sets {person.status === 'finished' && '· Finished'}</small>
+      </div>
+      <progress value={person.completed} max={session.sets} />
+    </div>)}
+  </div>
+}
+
+export function TrainingTogether({ social, shared, close }: { social: Social; shared: Shared; close: () => void }) {
+  const room = social.directory?.rooms.find((r) => r.id === shared.room)
+  if (!social.directory || social.offline) return <p role="status">Connecting to your session…</p>
+  if (!room || room.session?.id !== shared.session) return <p>Shared session ended. You can finish your workout here.</p>
+  return <div className="trainingTogether">
+    <div className="sectionHead">
+      <h3>Training together</h3>
+      <button className="textBtn" onClick={() => {
+        social.choose(room.id)
+        close()
+        location.hash = 'friends'
+      }}><MessageCircle /> Chat</button>
+    </div>
+    <Roster room={room} />
+  </div>
+}
+
+function Chat({ room, social }: { room: Room; social: Social }) {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [draft, setDraft] = useState('')
+  const [older, setOlder] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const list = useRef<HTMLDivElement>(null)
+  const latest = messages.at(-1)?.id
+  useEffect(() => {
+    let stopped = false
+    let timer: number
+    async function refresh() {
+      if (!document.hidden) {
+        try {
+          const batch = await readMessages(room.id)
+          if (stopped) return
+          setMessages((previous) => {
+            if (!previous.length || previous.at(-1)!.id < (batch[0]?.id ?? 0)) return batch
+            return [...previous.filter((m) => m.id < batch[0]?.id), ...batch]
+          })
+          if (!messages.length) setOlder(batch.length === 50)
+          setFailed(false)
+        } catch {
+          setFailed(true)
+        }
+      }
+      if (!stopped) timer = window.setTimeout(refresh, 2000)
+    }
+    void refresh()
+    return () => { stopped = true; window.clearTimeout(timer) }
+  }, [room.id, messages.length === 0])
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight
+  }, [latest])
+  async function loadOlder() {
+    try {
+      const batch = await readMessages(room.id, messages[0].id)
+      setOlder(batch.length === 50)
+      setMessages((current) => [...batch.filter((m) => m.id < current[0].id), ...current])
+    } catch {
+      setFailed(true)
+    }
+  }
+  return <section className="card chat">
+    <h2><MessageCircle /> Chat</h2>
+    <div ref={list} className="messages" role="log" aria-label="Conversation">
+      {older && <button className="textBtn" onClick={loadOlder}>Earlier messages</button>}
+      {!messages.length && <p>Send the first message.</p>}
+      {messages.map((message) => <div key={message.id} className={message.sender === social.userId ? 'mine' : ''}>
+        <small>{message.sender === social.userId ? 'You' : room.members.find((m) => m.id === message.sender)?.name ?? 'Former member'}
+          {' · '}{new Date(message.sent).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</small>
+        <span>{message.body}</span>
+      </div>)}
+    </div>
+    {failed && <p role="status">Reconnecting to chat…</p>}
+    <form className="socialForm" onSubmit={async (e) => {
+      e.preventDefault()
+      if (await social.act('send', { room: room.id, body: draft.trim() })) {
+        setDraft((value) => value === draft ? '' : value)
+      }
+    }}>
+      <input aria-label="Message" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message" maxLength={1000} />
+      <button className="primary" aria-label="Send message" disabled={social.busy || !draft.trim()}><Send /></button>
+    </form>
+  </section>
+}

@@ -3,7 +3,8 @@ import { prepareSplit, splits } from './splits.ts'
 export type Exercise = { name: string; sets: number; reps: number | string; perSide?: boolean }
 export const repLabel = (move: Exercise) => move.reps + ' reps' + (move.perSide ? ' per side' : '')
 export type Workout = { id: string; name: string; minutes: number; moves: Exercise[] }
-export type Active = { workout: Workout; done: string[]; start: number | null; elapsed: number }
+export type Shared = { room: string; session: string }
+export type Active = { workout: Workout; done: string[]; start: number | null; elapsed: number; shared?: Shared }
 export type Log = { id: string; day: string; workout: Workout; seconds: number; done: string[] }
 export type Habit = { id: string; name: string; icon: string }
 export type Data = {
@@ -18,6 +19,7 @@ export type Data = {
   checks: Record<string, string[]>
   logs: Log[]
   active?: Active
+  sessionUpdate?: Shared & { done: string[]; status: 'finished' | 'left' }
 }
 export const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 export function dateKey(d = new Date()) {
