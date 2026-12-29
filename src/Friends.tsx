@@ -174,7 +174,7 @@ function Conversation({ room, friends, social, data, open, update }: Props & {
     open({ kind: 'session' })
   }
   return (
-    <div className="panels">
+    <div className="panels conversation">
       <div className="socialStack">
         <section className="card">
           <h2><Dumbbell /> {session?.workout.name ?? 'Train together'}</h2>
@@ -268,6 +268,9 @@ function Chat({ room, social }: { room: Room; social: Social }) {
   const [draft, setDraft] = useState('')
   const [older, setOlder] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [sending, setSending] = useState(false)
+  const [sendFailed, setSendFailed] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   const latest = messages.at(-1)?.id
   useEffect(() => {
@@ -285,14 +288,14 @@ function Chat({ room, social }: { room: Room; social: Social }) {
           if (!messages.length) setOlder(batch.length === 50)
           setFailed(false)
         } catch {
-          setFailed(true)
+          if (!stopped) setFailed(true)
         }
       }
       if (!stopped) timer = window.setTimeout(refresh, 2000)
     }
     void refresh()
     return () => { stopped = true; window.clearTimeout(timer) }
-  }, [room.id, messages.length === 0])
+  }, [room.id, messages.length === 0, refreshKey])
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight
   }, [latest])
@@ -306,10 +309,10 @@ function Chat({ room, social }: { room: Room; social: Social }) {
     }
   }
   return <section className="card chat">
-    <h2><MessageCircle /> Chat</h2>
+    <h2><MessageCircle /> {roomName(room, social.userId!)}</h2>
     <div ref={list} className="messages" role="log" aria-label="Conversation">
       {older && <button className="textBtn" onClick={loadOlder}>Earlier messages</button>}
-      {!messages.length && <p>Send the first message.</p>}
+      {!messages.length && !failed && <p>Send the first message.</p>}
       {messages.map((message) => <div key={message.id} className={message.sender === social.userId ? 'mine' : ''}>
         <small>{message.sender === social.userId ? 'You' : room.members.find((m) => m.id === message.sender)?.name ?? 'Former member'}
           {' · '}{new Date(message.sent).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</small>
@@ -317,14 +320,25 @@ function Chat({ room, social }: { room: Room; social: Social }) {
       </div>)}
     </div>
     {failed && <p role="status">Reconnecting to chat…</p>}
+    {sendFailed && <p role="alert">Message could not be confirmed. Check the conversation before retrying.</p>}
     <form className="socialForm" onSubmit={async (e) => {
       e.preventDefault()
-      if (await social.act('send', { room: room.id, body: draft.trim() })) {
+      if (social.busy || !draft.trim()) return
+      setSendFailed(false)
+      setSending(true)
+      const sent = await social.act('send', { room: room.id, body: draft.trim() })
+      setSending(false)
+      setRefreshKey((key) => key + 1)
+      if (sent) {
         setDraft((value) => value === draft ? '' : value)
+      } else {
+        setSendFailed(true)
       }
     }}>
       <input aria-label="Message" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message" maxLength={1000} />
-      <button className="primary" aria-label="Send message" disabled={social.busy || !draft.trim()}><Send /></button>
+      <button className="primary" aria-label={sending ? 'Sending message' : 'Send message'} disabled={social.busy || !draft.trim()}>
+        {sending ? 'Sending…' : <Send />}
+      </button>
     </form>
   </section>
 }

@@ -180,8 +180,14 @@
 .social .chat > form {
   margin-top: 0;
 }
+.chat p {
+  margin: 0;
+}
 @media (max-width: 820px) {
   .social .panels { grid-template-columns: 1fr; }
+  .conversation .chat { grid-row: 1; }
+  .conversation .messages { height: clamp(140px, 100dvh - 380px, 420px); }
+  .conversation .socialForm input { scroll-margin-bottom: 100px; }
   .social .sectionHead .secondary { font-size: 13px; }
 }
 @media (max-width: 390px) {
