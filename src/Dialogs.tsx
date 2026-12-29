@@ -119,7 +119,9 @@ export function Dialogs(props: Props) {
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} required />
             </label>
             {props.email && <p className="accountEmail">{props.email}</p>}
-            <p>Your workouts and progress are saved on this device.</p>
+            <p>{props.email
+              ? 'Workout history and habits sync with your account. Active workouts and plans stay on this device.'
+              : 'Your workouts and progress are saved on this device.'}</p>
             <button className="primary" disabled={!name.trim()}>
               Save Profile
             </button>

@@ -4,7 +4,7 @@ import './auth.css'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-const client = url && key ? createClient(url, key) : null
+export const client = url && key ? createClient(url, key) : null
 const redirect = 'https://gymquest-woad.vercel.app/'
 type Mode = 'Sign in' | 'Create account' | 'Reset password' | 'Set new password'
 type Account = { user: User | null; signOut?: () => Promise<void> }

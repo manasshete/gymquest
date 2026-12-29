@@ -38,7 +38,6 @@ import {
   dayNames,
   dateOf,
   duration,
-  initial,
   planned,
   shift,
   showDate,
@@ -51,6 +50,7 @@ import {
 import type { Data, Log, Workout } from './model'
 import { Dialogs, type Panel } from './Dialogs'
 import { Auth } from './Auth'
+import { useProgress } from './useProgress'
 
 const pages = {
   Dashboard: House,
@@ -69,52 +69,25 @@ type Controls = {
   open: (panel: Panel) => void
   update: (change: Partial<Data>) => void
 }
-function loadData(key: string, email?: string) {
-  try {
-    const saved = localStorage.getItem(key)
-    if (saved) return JSON.parse(saved) as Data
-  } catch {
-    /* Storage may be disabled. */
-  }
-  const data = initial(dateKey())
-  if (email) data.name = email.split('@')[0].slice(0, 20)
-  return data
-}
 function App({
   storageKey,
+  userId,
   email,
   signOut,
 }: {
   storageKey: string
+  userId?: string
   email?: string
   signOut?: () => Promise<void>
 }) {
-  const [data, setData] = useState(() => loadData(storageKey, email))
-  const [previous, setPrevious] = useState<Data | null>(() => {
-    if (!email) return null
-    try {
-      if (!localStorage.getItem(storageKey) && localStorage.getItem(storeKey)) {
-        return loadData(storeKey)
-      }
-    } catch {
-      /* Storage may be disabled. */
-    }
-    return null
-  })
-  const [saveFailed, setSaveFailed] = useState(false)
+  const { data, update, previous, finishImport, saveFailed, ready, status, sync } = useProgress(
+    storageKey,
+    userId,
+    email,
+  )
   const [today, setToday] = useState(() => dateKey())
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
-  const update = (values: Partial<Data>) => setData((old) => ({ ...old, ...values }))
-  useEffect(() => {
-    if (previous) return
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(data))
-      setSaveFailed(false)
-    } catch {
-      setSaveFailed(true)
-    }
-  }, [data, storageKey, previous])
   useEffect(() => {
     const navigate = () => {
       setPage(pageFromHash())
@@ -139,22 +112,22 @@ function App({
           <p className="accountEmail">
             Copy your saved workouts, habits and plan on this device to {email}.
           </p>
-          <button
-            className="primary"
-            onClick={() => {
-              setData(previous)
-              setPrevious(null)
-            }}
-          >
+          <button className="primary" onClick={() => finishImport(true)}>
             Import progress
           </button>
-          <button className="textBtn" onClick={() => setPrevious(null)}>
-            Start fresh
+          <button className="textBtn" onClick={() => finishImport(false)}>
+            Skip import
           </button>
         </section>
       </main>
     )
   }
+  if (!ready)
+    return (
+      <main className="auth">
+        <p role="status">Loading your progress…</p>
+      </main>
+    )
   const controls = { data, today, open, update }
   return (
     <>
@@ -193,7 +166,14 @@ function App({
       </header>
       <main className="container">
         {saveFailed && (
-          <p role="alert">Browser storage is unavailable. Changes will be lost when you leave.</p>
+          <p className="note" role="alert">
+            Local storage is unavailable. Keep the app open until syncing finishes.
+          </p>
+        )}
+        {userId && status === 'Waiting to sync' && (
+          <button className="secondary" role="status" onClick={sync}>
+            Waiting to sync · Retry
+          </button>
         )}
         {page === 'Dashboard' && (
           <>
@@ -227,7 +207,9 @@ function App({
         {page === 'Workouts' && <Library {...controls} />}
         {page === 'Progress' && <Progress {...controls} />}
         {page === 'History' && <HistoryList {...controls} />}
-        {page === 'Profile' && <Profile {...controls} email={email} />}
+        {page === 'Profile' && (
+          <Profile {...controls} email={email} status={userId ? status : undefined} />
+        )}
       </main>
       {panel && (
         <Dialogs {...controls} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
@@ -298,7 +280,7 @@ function WorkoutSearch({ data, open }: Controls) {
     </div>
   )
 }
-function Profile(props: Controls & { email?: string }) {
+function Profile(props: Controls & { email?: string; status?: string }) {
   const { data, open, email } = props
   return (
     <>
@@ -308,6 +290,7 @@ function Profile(props: Controls & { email?: string }) {
         <div>
           <h2>{data.name}</h2>
           {email && <p className="accountEmail">{email}</p>}
+          {props.status && <p role="status">{props.status}</p>}
         </div>
         <button className="round" aria-label="Edit profile" onClick={() => open({ kind: 'profile' })}>
           <Pencil />
@@ -759,7 +742,7 @@ createRoot(document.getElementById('root')!).render(
   <Auth
     render={({ user, signOut }) => {
       const key = user ? storeKey + ':' + user.id : storeKey
-      return <App key={key} storageKey={key} email={user?.email} signOut={signOut} />
+      return <App key={key} storageKey={key} userId={user?.id} email={user?.email} signOut={signOut} />
     }}
   />,
 )
