@@ -1,0 +1,47 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { initial, planned, stats, toggle, weekOf, shift, elapsedMs, duration } from '../src/model.ts'
+
+const today = '2026-12-29'
+test('week crosses year boundary and starts Monday', () => {
+  assert.deepEqual(weekOf(today), [
+    '2026-12-28',
+    '2026-12-29',
+    '2026-12-30',
+    '2026-12-31',
+    '2027-01-01',
+    '2027-01-02',
+    '2027-01-03',
+  ])
+  assert.equal(shift('2024-02-28', 1), '2024-02-29')
+})
+test('weekly default has four planned days and a one-day swap does not repeat', () => {
+  for (const start of weekOf(today)) {
+    const d = initial(start)
+    assert.equal(weekOf(start).filter((k) => planned(d, k)).length, 4)
+    assert.equal(planned(d, start).id, 'upper')
+    d.swaps[start] = ''
+    assert.equal(planned(d, start), undefined)
+    assert.equal(planned(d, shift(start, 7)).id, 'upper')
+  }
+})
+test('streak counts distinct training days and expires after a gap', () => {
+  const d = initial(today)
+  d.logs = [today, today, shift(today, -1), shift(today, -2), shift(today, -4)].map((day) => ({ day }))
+  assert.deepEqual(stats(d, today), { weekly: 2, streak: 3, xp: 500, level: 2 })
+  assert.equal(stats(d, shift(today, 1)).streak, 3)
+  assert.equal(stats(d, shift(today, 2)).streak, 0)
+})
+test('undoing a habit removes the XP', () => {
+  const d = initial(today)
+  d.checks[today] = toggle([], 'water')
+  assert.equal(stats(d, today).xp, 10)
+  d.checks[today] = toggle(d.checks[today], 'water')
+  assert.equal(stats(d, today).xp, 0)
+})
+test('paused time is excluded and long durations display hours', () => {
+  assert.equal(elapsedMs({ start: null, elapsed: 65000 }, 70000), 65000)
+  assert.equal(elapsedMs({ start: 70000, elapsed: 65000 }, 71000), 66000)
+  assert.equal(duration(65), '01:05')
+  assert.equal(duration(3665), '01:01:05')
+})

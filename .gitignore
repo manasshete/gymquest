@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.vite/
+android/build/
+*.p12
+*.jks
+*.idsig

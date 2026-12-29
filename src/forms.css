@@ -1,0 +1,339 @@
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  color: inherit;
+  background: var(--card);
+  border: 1px solid #444462;
+  max-width: min(94vw, 480px);
+  width: 100%;
+  max-height: 90dvh;
+  border-radius: 17px;
+  box-shadow: 0 25px 100px #060516bb;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #514c74 var(--card);
+}
+dialog::backdrop {
+  background: #050510c9;
+  backdrop-filter: blur(5px);
+}
+.modal {
+  padding: 26px;
+}
+.modal .sectionHead {
+  margin-bottom: 20px;
+  align-items: start;
+  flex-wrap: nowrap;
+}
+.modal h2 {
+  font-size: 25px;
+  min-width: 0;
+}
+.modal .sectionHead button {
+  background: #2b2a46;
+  border-radius: 8px;
+  width: 32px;
+  flex: none;
+}
+.modal svg:not(.pixel svg) {
+  width: 19px;
+  height: 19px;
+}
+p {
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 15px;
+  margin: 12px 0;
+}
+.modal > .primary,
+.modal > .secondary,
+form > .primary {
+  width: 100%;
+  margin-top: 18px;
+}
+.modal > .secondary {
+  min-height: 44px;
+}
+.modal label {
+  font-size: 14px;
+  color: #d3cfea;
+  font-weight: 600;
+}
+label:not(.row) {
+  display: block;
+  margin: 12px 0;
+}
+.modal label > input {
+  display: block;
+  margin-top: 5px;
+}
+input,
+select {
+  padding: 10px 12px;
+  border: 1px solid #474468;
+  border-radius: 8px;
+  background: #121227;
+  color: #fff;
+  font-size: 15px;
+  min-width: 0;
+  width: 100%;
+}
+select {
+  width: 54%;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+.row small,
+.move small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  flex: none;
+}
+.row > b {
+  text-align: right;
+}
+.option,
+.history {
+  text-align: left;
+  width: 100%;
+  font-weight: 650;
+  padding: 13px 0;
+}
+.option small,
+.history small {
+  display: block;
+  margin-top: 5px;
+}
+.option > svg:first-child,
+.history span {
+  color: var(--purple);
+}
+.option > svg:last-child,
+.success svg {
+  color: var(--green);
+}
+.history span {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.history svg {
+  width: 18px;
+}
+.avatars {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 26px 0;
+}
+.avatars button {
+  padding: 4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.avatars .avatar {
+  width: 50px;
+  height: 50px;
+}
+.avatars button[aria-pressed='true'] {
+  border-color: var(--orange);
+}
+.numbers {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.numbers button {
+  background: #292948;
+  border: 1px solid #40405f;
+  font-weight: 650;
+  width: calc((100% - 42px) / 7);
+  min-height: 42px;
+  border-radius: 8px;
+}
+.numbers button[aria-pressed='true'] {
+  color: var(--orange);
+  border-color: var(--orange);
+  background: #3a2a30;
+}
+.inputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inputs label:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.inputs label:not(:first-child) {
+  width: 80px;
+}
+.fields label:not(:first-child) {
+  width: 60px;
+}
+.fields button {
+  margin-top: 22px;
+}
+.fields input {
+  padding-inline: 6px;
+}
+.inputs button {
+  color: var(--muted);
+  flex: none;
+}
+.modal .add {
+  margin: 13px 0;
+}
+.success,
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.success span,
+.clock button {
+  margin-left: auto;
+  flex: none;
+}
+.clock {
+  color: var(--orange);
+  font:
+    700 22px 'Space Mono',
+    monospace;
+}
+.clock button {
+  font-family: 'DM Sans Variable', sans-serif;
+}
+.move {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  overflow-wrap: anywhere;
+}
+.move small {
+  display: block;
+  margin: 3px 0;
+}
+.move .numbers {
+  margin: 8px 0;
+}
+.move button {
+  min-width: 40px;
+  flex: 1;
+  max-width: 95px;
+}
+.move button[aria-pressed='true'] {
+  color: var(--green);
+  background: #143734;
+  border-color: #508173;
+}
+.modal .subtle {
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  margin: 22px auto 0;
+}
+.danger {
+  background: #f27185;
+  color: #250b1b;
+}
+.library .routine {
+  display: block;
+  text-align: left;
+}
+.routine h2 svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  width: 18px;
+}
+.routine p {
+  color: var(--purple);
+  font-weight: 600;
+}
+.routine span,
+.note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.chart {
+  display: flex;
+  gap: 5px;
+  min-height: 222px;
+  align-items: end;
+}
+.chart div {
+  flex: 1;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chart i {
+  background: var(--purple);
+  width: 65%;
+  border-radius: 6px 6px 0 0;
+}
+.chart div:last-child i {
+  background: var(--orange);
+}
+.chart small {
+  color: var(--muted);
+  font-size: clamp(10px, 2vw, 13px);
+}
+.empty {
+  text-align: center;
+}
+.empty h2 {
+  justify-content: center;
+}
+.empty .pixel {
+  width: 60px;
+  margin: 16px;
+}
+.empty .primary {
+  margin: 15px 0;
+}
+@media (max-width: 500px) {
+  .modal {
+    padding: 19px;
+  }
+  .modal h2 {
+    font-size: 21px;
+  }
+  .numbers button {
+    min-height: 38px;
+  }
+  .avatars {
+    gap: 6px;
+  }
+  .avatars .avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .inputs {
+    gap: 6px;
+  }
+  .fields label:not(:first-child) {
+    width: 49px;
+  }
+  .modal .actions > * {
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+}

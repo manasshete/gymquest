@@ -1,0 +1,128 @@
+export type Exercise = { name: string; sets: number; reps: number }
+export type Workout = { id: string; name: string; minutes: number; moves: Exercise[] }
+export type Active = { workout: Workout; done: string[]; start: number | null; elapsed: number }
+export type Log = { id: string; day: string; workout: Workout; seconds: number; done: string[] }
+export type Habit = { id: string; name: string; icon: string }
+export type Data = {
+  name: string
+  goal: number
+  avatar: number
+  workouts: Workout[]
+  plan: string[]
+  swaps: Record<string, string>
+  habits: Habit[]
+  checks: Record<string, string[]>
+  logs: Log[]
+  active?: Active
+}
+export const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+export function dateKey(d = new Date()) {
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+export const dateOf = (key: string) => new Date(key + 'T12:00:00')
+export function shift(key: string, n: number) {
+  const d = dateOf(key)
+  d.setDate(d.getDate() + n)
+  return dateKey(d)
+}
+export const weekday = (key: string) => (dateOf(key).getDay() + 6) % 7
+export const weekOf = (key: string) => Array.from({ length: 7 }, (_, i) => shift(key, i - weekday(key)))
+export const showDate = (
+  key: string,
+  options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' },
+) => dateOf(key).toLocaleDateString('en-US', options)
+export function duration(seconds: number) {
+  const mins = Math.floor(seconds / 60)
+  return [...(mins >= 60 ? [Math.floor(mins / 60)] : []), mins % 60, seconds % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+}
+export const totalSets = (w: Workout) => w.moves.reduce((s, m) => s + m.sets, 0)
+export const elapsedMs = (s: Active, now = Date.now()) =>
+  s.elapsed + (s.start === null ? 0 : Math.max(0, now - s.start))
+export const findWorkout = (data: Data, id: string) => data.workouts.find((w) => w.id === id)
+export function planned(data: Data, key: string) {
+  return findWorkout(data, data.swaps[key] ?? data.plan[weekday(key)])
+}
+export function stats(data: Data, today: string) {
+  const dates = new Set(data.logs.map((l) => l.day))
+  const weekly = weekOf(today).filter((day) => dates.has(day)).length
+  let streak = 0
+  let cursor = dates.has(today) ? today : shift(today, -1)
+  while (dates.has(cursor)) {
+    streak++
+    cursor = shift(cursor, -1)
+  }
+  const xp =
+    data.logs.length * 100 + Object.values(data.checks).reduce((n, list) => n + list.length * 10, 0)
+  return { weekly, streak, xp, level: Math.floor(xp / 500) + 1 }
+}
+export function toggle(list: string[], id: string) {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+}
+export const storeKey = 'gymquest-v1'
+function workout(id: string, name: string, minutes: number, moves: [string, number, number][]): Workout {
+  return { id, name, minutes, moves: moves.map(([name, sets, reps]) => ({ name, sets, reps })) }
+}
+export function initial(today: string): Data {
+  const cycle = ['upper', 'lower', '', 'push', '', 'pull', '']
+  return {
+    name: 'Manas',
+    avatar: 0,
+    goal: 4,
+    workouts: [
+      workout('upper', 'Upper Body', 45, [
+        ['Bench Press', 3, 10],
+        ['Lat Pulldown', 3, 10],
+        ['Shoulder Press', 3, 10],
+        ['Seated Cable Row', 3, 12],
+        ['Bicep Curl', 3, 12],
+        ['Tricep Pushdown', 3, 12],
+      ]),
+      workout('lower', 'Lower Body', 40, [
+        ['Squat', 3, 10],
+        ['Romanian Deadlift', 3, 10],
+        ['Leg Press', 3, 12],
+        ['Leg Curl', 3, 12],
+        ['Calf Raise', 3, 15],
+      ]),
+      workout('push', 'Push Day', 35, [
+        ['Incline Dumbbell Press', 3, 10],
+        ['Chest Fly', 3, 12],
+        ['Overhead Press', 3, 10],
+        ['Lateral Raise', 3, 12],
+        ['Tricep Extension', 3, 12],
+      ]),
+      workout('pull', 'Pull Day', 35, [
+        ['Pull-up', 3, 8],
+        ['Dumbbell Row', 3, 10],
+        ['Face Pull', 3, 12],
+        ['Hammer Curl', 3, 12],
+      ]),
+      workout('full', 'Full Body', 30, [
+        ['Goblet Squat', 3, 10],
+        ['Push-up', 3, 10],
+        ['Dumbbell Row', 3, 10],
+        ['Glute Bridge', 3, 12],
+      ]),
+      workout('core', 'Core', 15, [
+        ['Dead Bug', 2, 10],
+        ['Bicycle Crunch', 2, 12],
+        ['Reverse Crunch', 2, 10],
+      ]),
+    ],
+    plan: dayNames.map((_, i) => cycle[(i - weekday(today) + 7) % 7]),
+    swaps: {},
+    habits: [
+      { id: 'water', icon: 'water', name: 'Drink 2L of water' },
+      { id: 'protein', icon: 'protein', name: 'Hit protein goal' },
+      { id: 'sleep', icon: 'moon', name: 'Sleep 8 hours' },
+    ],
+    checks: {},
+    logs: [],
+  }
+}
