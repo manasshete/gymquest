@@ -675,6 +675,14 @@ main.container {
 .settings .row svg:last-child {
   margin-left: auto;
 }
+.notificationSetup {
+  min-width: 0;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.notificationSetup input {
+  font-size: 14px;
+}
 .metrics {
   display: flex;
   gap: 6px;

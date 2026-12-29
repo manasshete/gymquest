@@ -316,12 +316,30 @@ function Profile(props: Controls & { email?: string; status?: string; notificati
       <Stats {...props} />
       <h2>Account & preferences</h2>
       <section className="card settings">
-          {props.notifications && (
+          {props.notifications?.settings && (
             <button className="row" onClick={props.notifications.settings}>
               <Bell />
               Notifications · {props.notifications.status}
               <ChevronRight />
             </button>
+          )}
+          {props.notifications?.download && (
+            <div className="notificationSetup">
+              <h3>Android notifications</h3>
+              <p>Install the latest GymQuest APK over your current version, then allow notifications.</p>
+              {props.notifications.olderApp ? (
+                <>
+                  <button className="secondary" onClick={props.notifications.copy}>
+                    {props.notifications.copied ? 'Link copied' : 'Copy download link'}
+                  </button>
+                  <p>Open the link in Chrome.</p>
+                  <input readOnly aria-label="APK download link" value={props.notifications.download}
+                    onFocus={(event) => event.currentTarget.select()} />
+                </>
+              ) : (
+                <a className="secondary" href={props.notifications.download}>Download GymQuest APK</a>
+              )}
+            </div>
           )}
         <button className="row" onClick={() => open({ kind: 'profile' })}>
           <UserRound />
