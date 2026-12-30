@@ -14,11 +14,6 @@
 .social h2, .social .sectionHead {
   margin-bottom: 0;
 }
-.social .back {
-  font-size: 20px;
-  font-weight: 650;
-  min-height: 44px;
-}
 .social .sectionHead .secondary {
   padding: 0 14px;
 }
@@ -145,11 +140,30 @@
   overflow: hidden;
   accent-color: var(--green);
 }
-.conversation {
+body:has(.conversation) {
+  overflow: hidden;
+}
+body:has(.conversation) #root > header,
+body:has(.conversation) main.container > :not(.conversation) {
+  display: none;
+}
+.social.conversation {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  height: 100dvh;
+  background: #202c35;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: grid;
-  gap: 16px;
+  gap: 0;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  grid-template-rows: minmax(0, 1fr);
+}
+.conversation > .socialStack {
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
 .conversation:not(.showDetails) > .socialStack {
   display: none;
@@ -157,12 +171,12 @@
 .chat {
   background: #202c35;
   color: #f3f7fa;
-  border: 1px solid #ffffff30;
-  border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 10px 32px #102f3230;
-  height: clamp(320px, 100dvh - 234px, 820px);
+  min-height: 0;
   gap: 0;
+}
+.chatHeader, .chatComposer {
+  flex-shrink: 0;
 }
 .chatHeader, .chatComposer, .chatMeta, .chatDate {
   display: flex;
@@ -293,7 +307,6 @@
   padding: 6px 8px 6px 14px;
   background: #303f4b;
   border-radius: 15px;
-  scroll-margin-bottom: 96px;
 }
 .chatComposer:focus-within {
   box-shadow: inset 0 0 0 1px #83e0ce;
@@ -324,10 +337,9 @@
 }
 @media (max-width: 820px) {
   .social .panels { grid-template-columns: 1fr; }
-  .chat { height: clamp(280px, 100dvh - 248px - env(safe-area-inset-bottom), 820px); }
-  .showDetails .chat { height: auto; }
+  .conversation.showDetails { grid-template-rows: auto minmax(0, 1fr); }
   .showDetails .chat > :not(.chatHeader) { display: none; }
-  .chatHeader { padding: 10px 12px; gap: 5px; }
+  .chatHeader { padding: 10px 8px; gap: 5px; }
   .chatHeader button { width: 36px; }
   .chatEntry { padding-inline: 12px; column-gap: 10px; }
   .chatComposer { margin: 6px 10px 10px; }
@@ -340,6 +352,8 @@
   .social .sectionHead .secondary svg { display: none; }
 }
 @media (max-width: 350px) {
+  .chatHeader { gap: 2px; padding-inline: 4px; }
+  .chatHeader .avatar { width: 30px; height: 30px; }
   nav a { width: 36px; height: 40px; }
   nav a[aria-current] { padding: 0 10px; }
   .socialForm { flex-wrap: wrap; }

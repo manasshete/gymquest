@@ -43,6 +43,20 @@ export function Friends(props: Props) {
   const requests = rooms.filter((r) => !ready(r))
   const list = rooms.filter((r) => ready(r) && !!r.title === groups)
 
+  function openRoom(id?: string) {
+    if (!id) return
+    if (location.hash !== '#friends') history.replaceState(null, '', '#friends')
+    location.hash = 'friends/' + id
+  }
+
+  if (room) {
+    return <Conversation key={room.id} {...props} room={room} friends={friends} back={() => {
+      setGroups(!!room.title)
+      choose()
+      history.replaceState(null, '', '#friends')
+    }} />
+  }
+
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
@@ -55,15 +69,12 @@ export function Friends(props: Props) {
     const result = await act('group', { title: form.get('title'), people: form.getAll('people') })
     if (!result) return
     setCreating(false)
-    choose(result.rooms.find((r) => !rooms.some((old) => old.id === r.id))?.id)
+    openRoom(result.rooms.find((r) => !rooms.some((old) => old.id === r.id))?.id)
   }
   return (
     <div className="social">
       <div className="sectionHead">
-        {room ? <button className="back" onClick={() => {
-          setGroups(!!room.title)
-          choose()
-        }}><ArrowLeft /> Friends</button> : <h1>Friends</h1>}
+        <h1>Friends</h1>
         {props.data.active && <button className="secondary" onClick={() => props.open({ kind: 'session' })}>
           <Dumbbell /> Resume workout
         </button>}
@@ -73,9 +84,7 @@ export function Friends(props: Props) {
         <p role="status">Could not refresh friends. Check your connection and try again.</p>
         <button type="button" className="secondary" onClick={social.retry}>Retry</button>
       </div>}
-      {!directory ? !offline && <p role="status">Loading friends…</p> : room ? (
-        <Conversation key={room.id} {...props} room={room} friends={friends} />
-      ) : (
+      {!directory ? !offline && <p role="status">Loading friends…</p> : (
         <div className="panels">
           <div className="socialStack">
             <ChallengeButton challenges={props.challenges} open={() => props.open({ kind: 'challenges' })} />
@@ -110,7 +119,7 @@ export function Friends(props: Props) {
                     {!r.accepted && <button className="primary" disabled={busy} onClick={async () => {
                       if (await act('accept', { room: r.id })) {
                         setGroups(!!r.title)
-                        choose(r.id)
+                        openRoom(r.id)
                       }
                     }}>Accept</button>}
                     <button className="secondary" disabled={busy} onClick={() => act('leave', { room: r.id })}>
@@ -143,7 +152,7 @@ export function Friends(props: Props) {
               const friend = partner(r, userId)
               const picture = friend && social.photos[friend.id]
               return (
-              <button className="row socialRoom" key={r.id} onClick={() => choose(r.id)}>
+              <button className="row socialRoom" key={r.id} onClick={() => openRoom(r.id)}>
                 {r.title ? <span className="socialIcon"><Users /></span> :
                   <Avatar name={roomName(r, userId)} index={picture?.avatar ?? 0} photo={picture?.photo ?? undefined} />}
                 <div>
@@ -162,14 +171,32 @@ export function Friends(props: Props) {
   )
 }
 
-function Conversation({ room, friends, social, calls, data, open, update }: Props & {
+function Conversation({ room, friends, social, calls, data, open, update, back }: Props & {
   room: Room
   friends: Room['members']
+  back: () => void
 }) {
-  const { userId, busy, act, choose } = social
+  const { userId, busy, act } = social
+  const screen = useRef<HTMLDivElement>(null)
   const [workout, setWorkout] = useState(data.workouts[0]?.id ?? '')
   const [confirm, setConfirm] = useState('')
   const [details, setDetails] = useState(false)
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport
+    const element = screen.current
+    if (!viewport || !element) return
+    const fit = () => {
+      element.style.height = viewport.height + 'px'
+      element.style.top = viewport.offsetTop + 'px'
+    }
+    fit()
+    viewport.addEventListener('resize', fit)
+    viewport.addEventListener('scroll', fit)
+    return () => {
+      viewport.removeEventListener('resize', fit)
+      viewport.removeEventListener('scroll', fit)
+    }
+  }, [])
   const session = room.session
   const host = room.owner === userId
   const training = session?.people.find((p) => p.id === userId)
@@ -191,10 +218,14 @@ function Conversation({ room, friends, social, calls, data, open, update }: Prop
     open({ kind: 'session' })
   }
   return (
-    <div className={details ? 'conversation showDetails' : 'conversation'}>
+    <div ref={screen} className={details ? 'social conversation showDetails' : 'social conversation'}>
       <Chat room={room} social={social} calls={calls} data={data} details={details}
+        back={details ? () => setDetails(false) : back}
         toggleDetails={() => setDetails(!details)} />
       <div className="socialStack" id="conversation-details">
+        {data.active && <button className="secondary" onClick={() => open({ kind: 'session' })}>
+          <Dumbbell /> Resume workout
+        </button>}
         <section className="card">
           <h2><Dumbbell /> {session?.workout.name ?? 'Train together'}</h2>
           {session ? <Roster room={room} /> : (
@@ -242,7 +273,7 @@ function Conversation({ room, friends, social, calls, data, open, update }: Prop
               const ending = confirm === 'End session'
               if (await act(ending ? 'end' : 'leave', { room: room.id, session: session?.id })) {
                 setConfirm('')
-                if (!ending) choose()
+                if (!ending) back()
               }
             }}>{confirm}</button>
           </div>
@@ -282,13 +313,14 @@ export function TrainingTogether({ social, shared, close }: { social: Social; sh
   </div>
 }
 
-function Chat({ room, social, calls, data, details, toggleDetails }: {
+function Chat({ room, social, calls, data, details, toggleDetails, back }: {
   room: Room
   social: Social
   calls: Calling
   data: Data
   details: boolean
   toggleDetails: () => void
+  back: () => void
 }) {
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -341,6 +373,15 @@ function Chat({ room, social, calls, data, details, toggleDetails }: {
     if (atBottom.current) scrollToLatest()
     else setUnread(true)
   }, [latest, details])
+  useLayoutEffect(() => {
+    const feed = list.current
+    if (!feed) return
+    const observer = new ResizeObserver(() => {
+      if (atBottom.current && feed.clientHeight) feed.scrollTop = feed.scrollHeight
+    })
+    observer.observe(feed)
+    return () => observer.disconnect()
+  }, [])
   async function loadOlder() {
     if (loadingOlder) return
     setLoadingOlder(true)
@@ -356,6 +397,7 @@ function Chat({ room, social, calls, data, details, toggleDetails }: {
   }
   return <section className="chat">
     <div className="chatHeader">
+      <button aria-label={details ? 'Back to chat' : 'Back to Friends'} onClick={back}><ArrowLeft /></button>
       {room.title ? <Users /> : <Avatar name={title} index={picture?.avatar ?? 0} photo={picture?.photo ?? undefined} />}
       <h2>{title}</h2>
       {!room.title && <>
@@ -401,7 +443,8 @@ function Chat({ room, social, calls, data, details, toggleDetails }: {
       </div>
       {unread && <button className="chatLatest" onClick={scrollToLatest}>Jump to latest</button>}
     </div>
-    {failed && <p role="status">Reconnecting to chat…</p>}
+    {social.error && <p role="alert">{social.error}</p>}
+    {(failed || social.offline) && <p role="status">Reconnecting to chat…</p>}
     {sendFailed && <p role="alert">Message could not be confirmed. Check the conversation before retrying.</p>}
     <form className="chatComposer" onSubmit={async (e) => {
       e.preventDefault()
