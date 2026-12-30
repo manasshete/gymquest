@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { JWT } from 'google-auth-library'
 
-const kinds = new Set(['request', 'message', 'workout', 'call'])
+const kinds = new Set(['request', 'message', 'workout', 'call', 'call_stop'])
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 let auth
 
@@ -27,10 +27,18 @@ async function claim(eventId) {
 }
 
 async function send(accessToken, event, target) {
+  const isCall = event.kind === 'call' || event.kind === 'call_stop'
+  const call = isCall && uuid.test(event.call) ? event.call : undefined
+  // Limit ringing to the original invitation's deadline, not push delivery time.
+  const remaining = event.kind === 'call' && call ? Math.floor((Number(event.expires) - Date.now()) / 1000) : 45
+  if (event.kind === 'call' && call && (!Number.isFinite(remaining) || remaining <= 0)) return false
+  const data = { kind: event.kind, event: event.event, room: event.room, recipient: target.recipient }
+  if (call) data.call = call
+  if (event.kind === 'call' && call) data.expires = String(event.expires)
   const message = {
     token: target.token,
-    data: { kind: event.kind, event: event.event, room: event.room, recipient: target.recipient },
-    android: { priority: 'high', ttl: event.kind === 'call' ? '45s' : event.kind === 'workout' ? '3600s' : '86400s' },
+    data,
+    android: { priority: 'high', ttl: isCall ? (event.kind === 'call_stop' ? '60s' : Math.min(45, remaining) + 's') : event.kind === 'workout' ? '3600s' : '86400s' },
   }
   const endpoint = 'https://fcm.googleapis.com/v1/projects/gymquest-85efa/messages:send'
   for (let attempt = 0; attempt < 2; attempt++) {

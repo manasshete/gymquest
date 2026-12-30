@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { client } from './client'
 import type { Data, Workout } from './model'
+import { useFriendActivity } from './useFriendActivity'
 
 type Member = { id: string; name: string; accepted: boolean }
 type Photo = { id: string; avatar: number; photo: string | null }
@@ -175,11 +176,12 @@ export function useSocial(
     }
   }, [userId, shared, pending, done, request])
 
+  const activity = useFriendActivity(registered ? userId : undefined, visible, data.active)
   const choose = useCallback((id?: string) => {
     setError('')
     select(id)
   }, [])
-  return { userId, directory, busy, error, offline, act, selected, choose, photos, saveProfile,
+  return { userId, directory, busy, error, offline, act, selected, choose, photos, saveProfile, activity,
     retry: () => retry((count) => count + 1) }
 }
 

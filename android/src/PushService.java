@@ -36,7 +36,7 @@ public final class PushService extends FirebaseMessagingService {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         createChannel(context, manager, "request", "Friend requests", NotificationManager.IMPORTANCE_DEFAULT);
         createChannel(context, manager, "message", "Messages", NotificationManager.IMPORTANCE_DEFAULT);
-        createChannel(context, manager, "call", "Incoming calls", NotificationManager.IMPORTANCE_HIGH);
+        createCallChannel(context, manager);
         createChannel(context, manager, "workout", "Shared workouts", NotificationManager.IMPORTANCE_HIGH);
         createChannel(context, manager, "reminders", "Workout and habit reminders", NotificationManager.IMPORTANCE_DEFAULT);
     }
@@ -64,7 +64,91 @@ public final class PushService extends FirebaseMessagingService {
         if (old != null) manager.deleteNotificationChannel(kind);
     }
 
+    private static final String RING_CHANNEL = "call_ringtone_v2";
+    private static final String RING_PREFIX = "ring:";
+    private static final long RING_MAX_MS = 60000L;
+
+    private static void createCallChannel(Context context, NotificationManager manager) {
+        if (manager.getNotificationChannel(RING_CHANNEL) != null) return;
+        NotificationChannel old = manager.getNotificationChannel("call_chime");
+        Uri chime = Uri.parse("android.resource://" + context.getPackageName() + "/raw/gymquest_chime");
+        if (old == null) {
+            old = manager.getNotificationChannel("call");
+            chime = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        }
+        // Respect a muted, customized or blocked channel instead of circumventing user settings.
+        if (old != null && (old.getImportance() != NotificationManager.IMPORTANCE_HIGH
+                || !chime.equals(old.getSound())
+                || (Build.VERSION.SDK_INT >= 29 && old.hasUserSetImportance())
+                || (Build.VERSION.SDK_INT >= 30 && old.hasUserSetSound()))) return;
+        NotificationChannel channel = new NotificationChannel(RING_CHANNEL,
+                "Incoming calls (ringtone)", NotificationManager.IMPORTANCE_HIGH);
+        channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        manager.createNotificationChannel(channel);
+    }
+
+    // Record the invitation once, even if push and the foreground poll arrive in either order.
+    // A stop message also records a tombstone so a late ringing push cannot restart the sound.
+    private static synchronized boolean rememberRing(Context context, String id) {
+        SharedPreferences prefs = preferences(context);
+        long now = System.currentTimeMillis();
+        SharedPreferences.Editor edit = prefs.edit();
+        for (Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
+            if (e.getKey().startsWith(RING_PREFIX) && e.getValue() instanceof Long
+                    && (Long)e.getValue() <= now) edit.remove(e.getKey());
+        }
+        boolean fresh = prefs.getLong(RING_PREFIX + id, 0) <= now;
+        edit.putLong(RING_PREFIX + id, now + 120000L).apply();
+        return fresh;
+    }
+
+    static synchronized void stopCall(Context context, String account, String call) {
+        if (!validCall(context, account, call)) return;
+        rememberRing(context, call);
+        context.getSystemService(NotificationManager.class).cancel(call, 1);
+    }
+
+    private static boolean validCall(Context context, String account, String call) {
+        return account != null && account.equals(preferences(context).getString("account", null))
+                && call != null && UUID.matcher(call).matches();
+    }
+
+    static synchronized void ringCall(Context context, String account, String call, String room,
+            long expires) {
+        if (!validCall(context, account, call) || room == null || !UUID.matcher(room).matches()
+                || !allowed(context)) return;
+        long remaining = Math.min(RING_MAX_MS, expires - System.currentTimeMillis());
+        if (remaining <= 0 || !rememberRing(context, call)) return;
+        channels(context);
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        NotificationChannel ringChannel = manager.getNotificationChannel(RING_CHANNEL);
+        String channel = ringChannel != null ? RING_CHANNEL : channelId(manager, "call");
+        Intent intent = new Intent(context, MainActivity.class).setAction(OPEN)
+                .setData(Uri.parse("gymquest://notification/" + call))
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra("recipient", account).putExtra("room", room);
+        PendingIntent tap = PendingIntent.getActivity(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification ringing = new Notification.Builder(context, channel)
+                .setSmallIcon(R.drawable.notification)
+                .setContentTitle("Incoming GymQuest call")
+                .setContentText("Tap to answer or decline.")
+                .setContentIntent(tap)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setCategory(Notification.CATEGORY_CALL)
+                .setTimeoutAfter(remaining)
+                .setAutoCancel(true)
+                .build();
+        // The platform owns ringtone playback, DND, silent mode and user channel settings.
+        // On customized legacy channels keep the user's existing notification behavior.
+        if (ringChannel != null) ringing.flags |= Notification.FLAG_INSISTENT;
+        post(manager, call, ringing);
+    }
+
     private static String channelId(NotificationManager manager, String kind) {
+        if ("call".equals(kind) && manager.getNotificationChannel(RING_CHANNEL) != null) return RING_CHANNEL;
         String id = kind + "_chime";
         return manager.getNotificationChannel(id) != null ? id : kind;
     }
@@ -116,7 +200,19 @@ public final class PushService extends FirebaseMessagingService {
         String kind = data.get("kind");
         if (recipient == null || !recipient.equals(preferences(this).getString("account", null))
                 || event == null || !UUID.matcher(event).matches()
-                || room == null || !UUID.matcher(room).matches() || kind == null || !allowed(this)) return;
+                || room == null || !UUID.matcher(room).matches() || kind == null) return;
+        String call = data.get("call");
+        if ("call_stop".equals(kind)) {
+            stopCall(this, recipient, call);
+            return;
+        }
+        if (!allowed(this)) return;
+        if ("call".equals(kind) && call != null) {
+            try {
+                ringCall(this, recipient, call, room, Long.parseLong(data.get("expires")));
+            } catch (NumberFormatException ignored) { }
+            return;
+        }
 
         String title;
         String text;

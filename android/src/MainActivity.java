@@ -80,6 +80,24 @@ public final class MainActivity extends Activity {
 
     private final class CallBridge {
         @JavascriptInterface public boolean supported() { return true; }
+
+        @JavascriptInterface public void ring(String userId, String call, String room, String expires) {
+            runOnUiThread(() -> {
+                if (isDestroyed() || webView.getUrl() == null
+                        || !HOME.equals(webView.getUrl().split("#", 2)[0])) return;
+                try {
+                    PushService.ringCall(MainActivity.this, userId, call, room, Long.parseLong(expires));
+                } catch (NumberFormatException ignored) {}
+            });
+        }
+
+        @JavascriptInterface public void stopRing(String userId, String call) {
+            runOnUiThread(() -> {
+                if (isDestroyed() || webView.getUrl() == null
+                        || !HOME.equals(webView.getUrl().split("#", 2)[0])) return;
+                PushService.stopCall(MainActivity.this, userId, call);
+            });
+        }
     }
 
     @Override

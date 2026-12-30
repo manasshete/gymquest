@@ -33,7 +33,7 @@ Open **Workouts → Choose workout split** to preview a plan and adjust individu
 
 ### Training and progress
 
-- **Workout timer** supports pause and resume. Check off individual sets, save a partially completed session or discard it.
+- **Workout timer** supports pause and resume. Check off individual sets, add or remove unfinished sets for individual exercises, and save a partially completed session or discard it. Completed sets are protected; shared sessions keep their original set counts.
 - **History** shows the date, duration, exercises and completed sets for each saved workout. You can review or delete entries. Editing a routine preserves the original session details.
 - **Statistics** show all-time totals and weekly charts for workouts, sets and minutes. Browse earlier weeks to compare training days.
 - **Weekly goals and streaks** track distinct workout days. Choose a target of one to seven days per week and see how many consecutive days you've trained.
@@ -51,6 +51,9 @@ Open **Workouts → Choose workout split** to preview a plan and adjust individu
 
 Open **Friends** while signed in. Share your friend code or enter a friend's code and send a request. After they accept, open their conversation to chat. Use **Groups → New group** to invite friends to a private group.
 
+**Friends XP leaderboard and profiles:** enable *Share my workout activity* to rank by synced XP (100 per logged workout, 10 per daily habit check). Accepted friends can see your level, current workout and recent exercise summaries; sharing is off by default and can be turned off at any time. Notes, weights, habit names and other private data are never included. Current workout status expires automatically if your device stops refreshing it.
+
+**Incoming calls:** Android uses the system ringtone on the new call-specific notification channel, with a bounded ring and stop events. OS notification permissions, existing channel preferences and Do Not Disturb are respected. Both updated clients and the new push migration support call IDs and remote cancellation. Real-device delivery and audible ring behavior should be checked on a pair of phones; browser and disposable database tests do not establish FCM delivery.
 Choose a workout in a conversation and tap **Start session**. Other members can tap **Join session** and track their own sets. Chat and participant counts refresh every few seconds while online. Each person saves their own workout to History. The host can end the shared session at any time. Sessions expire after 12 hours.
 
 ### Voice and video calls (1.8.0)
