@@ -75,6 +75,19 @@ export const findWorkout = (data: Data, id: string) => data.workouts.find((w) =>
 export function planned(data: Data, key: string) {
   return findWorkout(data, data.swaps[key] ?? data.plan[weekday(key)])
 }
+// Android needs only dates and flags to decide whether to remind the user.
+export function reminderPlan(data: Data, today: string) {
+  const focus = data.focus?.find((habit) => !habit.finished)
+  return {
+    week: data.plan.map((id) => !!findWorkout(data, id)),
+    swaps: Object.fromEntries(Object.keys(data.swaps)
+      .filter((day) => day >= today)
+      .map((day) => [day, !!planned(data, day)])),
+    workoutDone: data.logs.some((log) => log.day === today) ? today : '',
+    habitActive: !!focus,
+    habitDone: focus?.days[today] !== undefined ? today : '',
+  }
+}
 export function stats(data: Data, today: string) {
   const dates = new Set(data.logs.map((l) => l.day))
   const weekly = weekOf(today).filter((day) => dates.has(day)).length

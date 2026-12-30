@@ -46,6 +46,7 @@ final class NotificationBridge {
             if (activity.isDestroyed() || userId == null || !userId.matches("[0-9a-f-]{36}")) return;
             if (!userId.equals(prefs.getString("account", ""))) {
                 activity.getSystemService(NotificationManager.class).cancelAll();
+                ReminderReceiver.clear(activity);
                 prefs.edit().putString("account", userId).apply();
             }
             if (allowed()) {
@@ -74,8 +75,34 @@ final class NotificationBridge {
     @JavascriptInterface
     public void signOut() {
         prefs.edit().remove("account").apply();
+        ReminderReceiver.clear(activity);
         FirebaseMessaging.getInstance().setAutoInitEnabled(false);
         activity.getSystemService(NotificationManager.class).cancelAll();
+    }
+
+    @JavascriptInterface
+    public boolean reminderEnabled(String kind) {
+        return prefs.getBoolean(kind + "Reminder", true);
+    }
+
+    @JavascriptInterface
+    public void setReminder(String kind, boolean enabled) {
+        if (!"gym".equals(kind) && !"habit".equals(kind)) return;
+        activity.runOnUiThread(() -> {
+            prefs.edit().putBoolean(kind + "Reminder", enabled).apply();
+            ReminderReceiver.schedule(activity);
+            if (enabled && !allowed()) settings();
+        });
+    }
+
+    @JavascriptInterface
+    public void setReminderPlan(String userId, String plan) {
+        activity.runOnUiThread(() -> {
+            if (userId == null || !userId.equals(prefs.getString("account", ""))) return;
+            if (plan == null || plan.equals(prefs.getString("plan", ""))) return;
+            prefs.edit().putString("plan", plan).apply();
+            ReminderReceiver.schedule(activity);
+        });
     }
 
     @JavascriptInterface

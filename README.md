@@ -62,6 +62,8 @@ Android 1.4.0 adds push notifications for friend requests, direct and group mess
 
 Android 1.4.1 adds a short GymQuest chime for all three notification types. **Profile → Test notification sound** sends a local test through the Messages channel. Android controls notification volume, silent mode and custom channel sounds.
 
+Android 1.5.0 adds on-device reminders at roughly 8 AM, noon, 4 PM and 8 PM local time. Use **Profile → Daily reminders** to switch planned workouts and habit check-ins on or off independently. GymQuest skips rest days, completed workouts and habits already checked in for the day. Reminders use the last plan saved on the phone and work offline. Android may delay delivery to conserve battery.
+
 To rebuild the APK on Windows, install Node.js 24, JDK 24, Gradle 8.14.3 and Android SDK Platform 36 with Build Tools 36.0.0. Set `GRADLE_HOME` or extract Gradle under `%LOCALAPPDATA%\GymQuest`. Place the Firebase Android client configuration for `app.gymquest.tracker` in `android/google-services.json` or `%LOCALAPPDATA%\GymQuest\google-services.json`. Run `npm ci` and then `./android/build.ps1` in PowerShell. The script signs the APK and checks its signature and alignment. Keep the signing files in `%LOCALAPPDATA%\GymQuest\signing` available for updates.
 
 ## Browser

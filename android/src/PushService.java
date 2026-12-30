@@ -37,6 +37,7 @@ public final class PushService extends FirebaseMessagingService {
         createChannel(context, manager, "request", "Friend requests", NotificationManager.IMPORTANCE_DEFAULT);
         createChannel(context, manager, "message", "Messages", NotificationManager.IMPORTANCE_DEFAULT);
         createChannel(context, manager, "workout", "Shared workouts", NotificationManager.IMPORTANCE_HIGH);
+        createChannel(context, manager, "reminders", "Workout and habit reminders", NotificationManager.IMPORTANCE_DEFAULT);
     }
 
     private static void createChannel(Context context, NotificationManager manager, String kind,
@@ -81,7 +82,7 @@ public final class PushService extends FirebaseMessagingService {
         post(manager, "sound-test", test);
     }
 
-    private static void post(NotificationManager manager, String tag, Notification notification) {
+    static void post(NotificationManager manager, String tag, Notification notification) {
         try {
             manager.notify(tag, 1, notification);
         } catch (SecurityException ignored) {
@@ -93,6 +94,9 @@ public final class PushService extends FirebaseMessagingService {
         if (intent == null || !OPEN.equals(intent.getAction())) return "";
         String account = intent.getStringExtra("recipient");
         if (account == null || !account.equals(preferences(context).getString("account", null))) return "";
+        String reminder = intent.getStringExtra("reminder");
+        if ("focus".equals(reminder)) return "#focus";
+        if ("dashboard".equals(reminder)) return "#dashboard";
         String room = intent.getStringExtra("room");
         return room != null && UUID.matcher(room).matches() ? "#friends/" + room : "#friends";
     }

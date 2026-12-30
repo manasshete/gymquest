@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { initial, planned, stats, toggle, weekOf, shift, elapsedMs, duration } from '../src/model.ts'
+import { initial, planned, reminderPlan, stats, toggle, weekOf, shift, elapsedMs, duration } from '../src/model.ts'
 import { prepareSplit, splits } from '../src/splits.ts'
 import { exerciseGuide } from '../src/exerciseGuides.ts'
 
@@ -30,6 +30,25 @@ test('each split has a complete week and preserves edited and custom routines', 
 })
 
 const today = '2026-12-29'
+test('reminder flags respect swaps, completed workouts and both kinds of check-in', () => {
+  const data = initial(today)
+  const tomorrow = shift(today, 1)
+  data.swaps[today] = ''
+  data.swaps[tomorrow] = data.workouts[0].id
+  data.logs = [{ day: today }]
+  data.focus = [{ name: 'Private habit', alternative: 'Private note', days: { [today]: false } }]
+  const plan = reminderPlan(data, today)
+  assert.deepEqual(plan.swaps, { [today]: false, [tomorrow]: true })
+  assert.equal(plan.workoutDone, today)
+  assert.equal(plan.habitDone, today)
+  assert.equal(plan.habitActive, true)
+  assert.ok(!JSON.stringify(plan).includes('Private'))
+  data.focus[0].days[today] = true
+  assert.equal(reminderPlan(data, today).habitDone, today)
+  assert.equal(reminderPlan(data, tomorrow).habitDone, '')
+  data.focus[0].finished = today
+  assert.equal(reminderPlan(data, tomorrow).habitActive, false)
+})
 test('week crosses year boundary and starts Monday', () => {
   assert.deepEqual(weekOf(today), [
     '2026-12-28',

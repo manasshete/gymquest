@@ -156,6 +156,7 @@ public final class MainActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, results);
         if (code == 101) {
             notifications.fetchToken();
+            ReminderReceiver.schedule(this);
             refreshNotifications();
         }
     }
@@ -164,6 +165,7 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         notifications.fetchToken();
+        ReminderReceiver.schedule(this);
         refreshNotifications();
     }
 

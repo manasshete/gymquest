@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { client } from './client'
+import { reminderPlan, type Data } from './model'
+
+type Reminder = 'gym' | 'habit'
 
 declare global {
   interface Window {
@@ -11,6 +14,9 @@ declare global {
       signOut(): void
       settings(): void
       testSound?(): void
+      reminderEnabled?(kind: Reminder): boolean
+      setReminder?(kind: Reminder, enabled: boolean): void
+      setReminderPlan?(userId: string, plan: string): void
     }
   }
 }
@@ -41,9 +47,14 @@ export async function disconnectNotifications() {
   await register(null).catch(() => {})
 }
 
-export function useNotifications(userId?: string) {
+export function useNotifications(userId: string | undefined, data: Data, today: string, ready: boolean) {
   const [status, setStatus] = useState('Connecting…')
   const [copied, setCopied] = useState(false)
+  const [reminders, setReminders] = useState(() => ({
+    gym: android?.reminderEnabled?.('gym') ?? false,
+    habit: android?.reminderEnabled?.('habit') ?? false,
+  }))
+  const plan = ready && userId && android?.setReminderPlan ? JSON.stringify(reminderPlan(data, today)) : ''
   useEffect(() => {
     if (!android || !userId) return
     let stopped = false
@@ -97,11 +108,19 @@ export function useNotifications(userId?: string) {
       document.removeEventListener('visibilitychange', sync)
     }
   }, [userId])
+  useEffect(() => {
+    if (userId && plan) android?.setReminderPlan?.(userId, plan)
+  }, [userId, plan])
   if (!userId) return
   if (android) return {
     status,
     settings: () => android.settings(),
     testSound: android.testSound ? () => android.testSound?.() : undefined,
+    reminders: android.setReminder ? reminders : undefined,
+    setReminder: (kind: Reminder, enabled: boolean) => {
+      android.setReminder?.(kind, enabled)
+      setReminders((current) => ({ ...current, [kind]: enabled }))
+    },
   }
   if (olderApp || /Android/i.test(navigator.userAgent)) {
     return {

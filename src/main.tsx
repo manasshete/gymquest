@@ -101,16 +101,17 @@ function App({
   const social = useSocial(userId, data, update, ready && !previous && page === 'Friends')
   const challenges = useChallenges(userId, ready && !previous &&
     (page === 'Friends' || panel?.kind === 'focus' || panel?.kind === 'challenges'))
-  const notifications = useNotifications(userId)
+  const notifications = useNotifications(userId, data, today, ready && !previous)
   const { choose } = social
   useEffect(() => {
     const navigate = () => {
       setPage(pageFromHash())
       if (pageFromHash() === 'Friends') choose(notificationRoom())
-      open(null)
+      open(location.hash === '#focus' ? { kind: 'focus' } : null)
       window.scrollTo(0, 0)
     }
     if (notificationRoom()) choose(notificationRoom())
+    if (location.hash === '#focus') open({ kind: 'focus' })
     const refreshDate = () => setToday(dateKey())
     const clock = setInterval(refreshDate, 15000)
     window.addEventListener('focus', refreshDate)
@@ -232,7 +233,11 @@ function App({
         )}
       </main>
       {panel && (
-        <Dialogs {...controls} social={social} challenges={challenges} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
+        <Dialogs {...controls} social={social} challenges={challenges} email={email} signOut={signOut} panel={panel}
+          close={() => {
+            if (location.hash === '#focus') history.replaceState(null, '', '#dashboard')
+            open(null)
+          }} />
       )}
     </>
   )
@@ -333,6 +338,22 @@ function Profile(props: Controls & { email?: string; status?: string; notificati
               <Volume2 />
               Test notification sound
             </button>
+          )}
+          {props.notifications?.reminders && (
+            <div className="notificationSetup">
+              <h3>Daily reminders</h3>
+              <p>Every 4 hours from 8 AM to 8 PM, until you finish your workout or check in.</p>
+              <label className="row">
+                <Dumbbell /> Planned workouts
+                <input type="checkbox" checked={props.notifications.reminders.gym}
+                  onChange={(event) => props.notifications?.setReminder?.('gym', event.target.checked)} />
+              </label>
+              <label className="row">
+                <Target /> Break a habit
+                <input type="checkbox" checked={props.notifications.reminders.habit}
+                  onChange={(event) => props.notifications?.setReminder?.('habit', event.target.checked)} />
+              </label>
+            </div>
           )}
           {props.notifications?.download && (
             <div className="notificationSetup">
