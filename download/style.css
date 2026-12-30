@@ -120,7 +120,7 @@ footer {padding:32px 0}
 .chapter h2,.extras h2 {font-size:clamp(44px,5vw,75px);line-height:1.03;letter-spacing:-.07em;margin:22px 0}
 .chapter h2 em {display:block}
 .chapter h3 {margin:20px 0 4px;letter-spacing:-.035em;font-size:20px}
-.scene {position:relative;isolation:isolate;display:grid;place-items:center;min-height:520px;border-radius:38px;background:radial-gradient(ellipse at 80% 10%,#e3f8ee,transparent 55%),linear-gradient(135deg,#bee6dc,#5da59f);overflow:hidden;padding:34px 0}
+.scene {position:relative;isolation:isolate;display:grid;place-items:center;min-height:520px;border-radius:38px;background:radial-gradient(ellipse at 80% 10%,#e3f8ee,transparent 55%),linear-gradient(135deg,#bee6dc,#5da59f);overflow:clip;padding:34px 0}
 .scene:before,.scene:after {content:"";position:absolute;width:155%;height:50%;border-radius:50%;border:1px solid #ffffff80;transform:rotate(-38deg);z-index:-1}
 .scene:after {height:60%}
 .chapter:nth-child(even) .scene {background:radial-gradient(ellipse at top right,#69aaa4,transparent 70%),#0c4041}
