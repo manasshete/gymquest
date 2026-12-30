@@ -10,6 +10,8 @@ create table gq_social.calls (
   offer text, answer text,
   expires timestamptz not null,
   created timestamptz not null default now(),
+  caller_seen timestamptz not null default now(),
+  callee_seen timestamptz not null default now(),
   check (caller <> callee)
 );
 create index on gq_social.calls(caller, expires);
@@ -30,7 +32,8 @@ declare
 begin
   if me is null then raise exception 'Sign in first.'; end if;
   -- Scrub abandoned signaling data without retaining a call transcript.
-  delete from gq_social.calls where expires <= now();
+  delete from gq_social.calls where expires <= now() or
+    (state='accepted' and (caller_seen<now()-interval '45 seconds' or callee_seen<now()-interval '45 seconds'));
   if op = 'list' then
     select to_jsonb(x) || jsonb_build_object('name',p.name) into result
       from gq_social.calls x join gq_social.profiles p on p.id=case when x.caller=me then x.callee else x.caller end
@@ -61,13 +64,17 @@ begin
     if c.id is null or not gq_social.friends(c.caller,c.callee) then raise exception 'Call unavailable.'; end if;
     if op='accept' and c.callee=me and c.state='ringing' then
       if coalesce(length(sdp),0) not between 1 and 65536 then raise exception 'Invalid answer.'; end if;
-      update gq_social.calls set state='accepted',answer=sdp,expires=now()+interval '2 hours'
+      update gq_social.calls set state='accepted',answer=sdp,callee_seen=now(),expires=now()+interval '2 hours'
         where id=cid returning * into c;
     elsif op='decline' and c.callee=me and c.state='ringing' then
       update gq_social.calls set state='declined',offer=null,answer=null,expires=now()+interval '1 minute'
         where id=cid returning * into c;
     elsif op='end' and c.state in ('ringing','accepted') then
       update gq_social.calls set state='ended',offer=null,answer=null,expires=now()+interval '1 minute'
+        where id=cid returning * into c;
+    elsif op='get' and c.state in ('ringing','accepted') then
+      update gq_social.calls set caller_seen=case when caller=me then now() else caller_seen end,
+        callee_seen=case when callee=me then now() else callee_seen end
         where id=cid returning * into c;
     elsif op <> 'get' then raise exception 'Invalid call action.';
     end if;

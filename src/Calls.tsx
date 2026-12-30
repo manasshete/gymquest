@@ -168,8 +168,17 @@ export function useCalls(userId:string|undefined) {
 export type Calling=ReturnType<typeof useCalls>
 function Media({stream,muted=false,video}:{stream:MediaStream|null;muted?:boolean;video:boolean}){
   const ref=useRef<HTMLVideoElement>(null)
-  useEffect(()=>{if(ref.current)ref.current.srcObject=stream},[stream])
-  return <video ref={ref} className={video?'callVideo':'callAudio'} autoPlay playsInline muted={muted} />
+  const [blocked,setBlocked]=useState(false)
+  useEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    el.srcObject=stream;setBlocked(false)
+    if(stream)void el.play().catch(()=>setBlocked(true))
+    return ()=>{el.srcObject=null}
+  },[stream])
+  return <><video ref={ref} className={video?'callVideo':'callAudio'} autoPlay playsInline muted={muted} />
+    {blocked&&<button className="secondary" onClick={()=>void ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Enable playback</button>}
+  </>
 }
 export function CallOverlay({calls,userId}:{calls:Calling;userId?:string}){
   const c=calls.call
