@@ -4,8 +4,8 @@ import { client } from './client'
 import './calls.css'
 
 type CallMode = 'voice' | 'video'
-type Call = {id:string; room:string; caller:string; callee:string; name:string; mode:CallMode; state:'ringing'|'accepted'|'ended'|'declined'; offer:string|null; answer:string|null}
-declare global { interface Window { GymQuestCalls?: { supported():boolean } } }
+type Call = {id:string; room:string; caller:string; callee:string; name:string; mode:CallMode; state:'ringing'|'accepted'|'ended'|'declined'; offer:string|null; answer:string|null; expires:string}
+declare global { interface Window { GymQuestCalls?: { supported():boolean; ring?(userId:string, call:string, room:string, expires:string):void; stopRing?(userId:string, call:string):void } } }
 const supported = () => Boolean(window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === 'function' &&
   window.RTCPeerConnection && (location.hostname !== 'appassets.androidplatform.net' || window.GymQuestCalls?.supported()))
 
@@ -61,7 +61,18 @@ export function useCalls(userId:string|undefined) {
   const disconnectTimer=useRef<number|undefined>(undefined)
   const connectTimer=useRef<number|undefined>(undefined)
   const available=!!userId&&!!client&&supported()
-  function assign(c:Call|null){current.current=c;setCall(c)}
+  function stopRinging(c: Call | null) {
+    if (userId && c?.callee === userId) window.GymQuestCalls?.stopRing?.(userId, c.id)
+  }
+  function assign(c:Call|null){
+    const previous = current.current
+    if (previous?.state === 'ringing' && (!c || c.id !== previous.id || c.state !== 'ringing')) stopRinging(previous)
+    if (c?.callee === userId && c?.state === 'ringing' && userId && !busy.current) {
+      const deadline = Date.parse(c.expires)
+      if (Number.isFinite(deadline)) window.GymQuestCalls?.ring?.(userId, c.id, c.room, String(deadline))
+    }
+    current.current=c;setCall(c)
+  }
   function clean(){
     generation.current++
     clearTimeout(disconnectTimer.current)
@@ -144,6 +155,7 @@ export function useCalls(userId:string|undefined) {
   async function accept() {
     const c=current.current
     if(!c||c.callee!==userId||busy.current||!c.offer)return
+    stopRinging(c)
     busy.current=true;setWorking(true);setError('')
     const token=++generation.current
     try {
@@ -207,6 +219,7 @@ export function useCalls(userId:string|undefined) {
       clearTimeout(connectTimer.current)
       document.removeEventListener('visibilitychange',hide)
       generation.current++;clearTimeout(disconnectTimer.current);peer.current?.close();stream.current?.getTracks().forEach(t=>t.stop())
+      stopRinging(current.current)
       const id=current.current?.id;if(id)void rpc('end',{call:id}).catch(()=>{})
     }
   // User identity is the lifetime boundary for call media.

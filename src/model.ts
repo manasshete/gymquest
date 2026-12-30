@@ -12,6 +12,38 @@ export type Active = WorkoutDetails & {
 }
 export type Log = WorkoutDetails & { id: string; day: string; workout: Workout; seconds: number; done: string[] }
 
+export const MAX_EXERCISE_SETS = 12
+export function remapSetIdAfterRemoval(id: string, exerciseIndex: number, setIndex: number) {
+  const prefix = exerciseIndex + '-'
+  if (!id.startsWith(prefix)) return id
+  const index = Number(id.slice(prefix.length))
+  if (!Number.isInteger(index) || index < setIndex) return id
+  return index === setIndex ? undefined : prefix + (index - 1)
+}
+
+export function addWorkoutSet(active: Active, exerciseIndex: number): Active {
+  const exercise = active.workout.moves[exerciseIndex]
+  if (active.shared || !exercise || exercise.sets >= MAX_EXERCISE_SETS) return active
+  const moves = active.workout.moves.map((move, index) => index === exerciseIndex
+    ? { ...move, sets: move.sets + 1 } : move)
+  return { ...active, workout: { ...active.workout, moves } }
+}
+
+export function removeWorkoutSet(active: Active, exerciseIndex: number, setIndex: number): Active {
+  const exercise = active.workout.moves[exerciseIndex]
+  if (active.shared || !exercise || exercise.sets <= 1 || !Number.isInteger(setIndex) ||
+    setIndex < 0 || setIndex >= exercise.sets || active.done.includes(exerciseIndex + '-' + setIndex)) return active
+  const moves = active.workout.moves.map((move, index) => index === exerciseIndex
+    ? { ...move, sets: move.sets - 1 } : move)
+  const remap = (id: string) => remapSetIdAfterRemoval(id, exerciseIndex, setIndex)
+  const done = active.done.flatMap((id) => { const next = remap(id); return next === undefined ? [] : [next] })
+  const sets = active.sets && Object.fromEntries(Object.entries(active.sets).flatMap(([id, record]) => {
+    const next = remap(id)
+    return next === undefined ? [] : [[next, record]]
+  }))
+  return { ...active, workout: { ...active.workout, moves }, done, sets }
+}
+
 export function trainingVolume(log: Log) {
   return log.workout.moves.reduce((total, move, i) =>
     total + Array.from({ length: move.sets }, (_, j) => i + '-' + j).reduce((sum, id) => {

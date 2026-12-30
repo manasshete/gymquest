@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, Workout } from './model'
-import { dayNames, duration, elapsedMs, planned, previousExercise, repLabel, showDate, toggle, totalSets, trainingVolume, uid } from './model'
+import { addWorkoutSet, dayNames, duration, elapsedMs, MAX_EXERCISE_SETS, planned, previousExercise, remapSetIdAfterRemoval, removeWorkoutSet, repLabel, showDate, toggle, totalSets, trainingVolume, uid } from './model'
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
@@ -482,6 +482,21 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
   const [picker, setPicker] = useState(!s.workout.moves.length)
   const [restSeconds, setRestSeconds] = useState(90)
   const [interval, setIntervalTarget] = useState<{ id: string; until: number }>()
+  // Recreate a changed row group after removal to keep uncontrolled inputs aligned with set IDs.
+  const [setRevision, setSetRevision] = useState<Record<number, number>>({})
+  function removeSet(exerciseIndex: number, setIndex: number) {
+    const id = exerciseIndex + '-' + setIndex
+    const next = removeWorkoutSet(s, exerciseIndex, setIndex)
+    if (next === s) return
+    const hasDraft = s.sets?.[id]?.kg != null || s.sets?.[id]?.reps != null
+    if ((hasDraft || interval?.id === id) && !window.confirm('Remove this unfinished set and its entered values?')) return
+    if (interval) {
+      const target = remapSetIdAfterRemoval(interval.id, exerciseIndex, setIndex)
+      setIntervalTarget(target === undefined ? undefined : { ...interval, id: target })
+    }
+    setSetRevision((before) => ({ ...before, [exerciseIndex]: (before[exerciseIndex] ?? 0) + 1 }))
+    update({ active: next })
+  }
   useEffect(() => {
     if (s.start === null && !s.restUntil && !interval) return
     const id = setInterval(() => setNow(Date.now()), 500)
@@ -574,6 +589,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
       <p>
         Tap each set when you finish it. {s.done.length} of {total} complete.
       </p>
+      {s.shared && <small>Set counts are fixed during a shared workout so friends stay in sync.</small>}
       {s.workout.moves.map((m, i) => {
         const previous = previousExercise(data.logs, m.name)
         return (
@@ -583,7 +599,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
             <input maxLength={240} value={s.notes?.[i] ?? ''}
               onChange={(event) => update({ active: { ...s, notes: { ...s.notes, [i]: event.target.value } } })} />
           </label>
-          <div className="setRows">
+          <div className="setRows" key={setRevision[i] ?? 0}>
             {Array.from({ length: m.sets }, (_, j) => {
               const id = i + '-' + j
               const done = s.done.includes(id)
@@ -592,7 +608,12 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               const set = s.sets?.[id]
               return (
                 <div className="setRow" key={id}>
-                  <span>Set {j + 1}</span>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    Set {j + 1}
+                    {!s.shared && m.sets > 1 && !done && <button type="button" className="textBtn"
+                      aria-label={'Remove ' + m.name + ' set ' + (j + 1)} title={'Remove set ' + (j + 1)}
+                      style={{ minHeight: 44, padding: 0 }} onClick={() => removeSet(i, j)}><Trash2 size={16} /></button>}
+                  </span>
                   {m.seconds ? <button type="button" className="secondary" style={{ gridColumn: 'span 2' }}
                     onClick={() => {
                       const start = Date.now()
@@ -632,6 +653,11 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               )
             })}
           </div>
+          {!s.shared && <button type="button" className="textBtn" style={{ maxWidth: 'none', minHeight: 44 }}
+            aria-label={'Add set to ' + m.name} disabled={m.sets >= MAX_EXERCISE_SETS}
+            onClick={() => update({ active: addWorkoutSet(s, i) })}>
+            <Plus /> {m.sets >= MAX_EXERCISE_SETS ? '12-set limit reached' : 'Add set'}
+          </button>}
         </div>
       )})}
       {!s.shared && (picker ? <ExercisePicker room={50 - s.workout.moves.length} close={() => setPicker(false)}
