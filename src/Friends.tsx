@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Phone, Video, Plus, Send, UserPlus, Users } from 'lucide-react'
 import type { Panel } from './Dialogs'
 import { ChallengeButton, type Challenges } from './Challenges'
@@ -169,6 +169,7 @@ function Conversation({ room, friends, social, calls, data, open, update }: Prop
   const { userId, busy, act, choose } = social
   const [workout, setWorkout] = useState(data.workouts[0]?.id ?? '')
   const [confirm, setConfirm] = useState('')
+  const [details, setDetails] = useState(false)
   const session = room.session
   const host = room.owner === userId
   const training = session?.people.find((p) => p.id === userId)
@@ -190,8 +191,10 @@ function Conversation({ room, friends, social, calls, data, open, update }: Prop
     open({ kind: 'session' })
   }
   return (
-    <div className="panels conversation">
-      <div className="socialStack">
+    <div className={details ? 'conversation showDetails' : 'conversation'}>
+      <Chat room={room} social={social} calls={calls} data={data} details={details}
+        toggleDetails={() => setDetails(!details)} />
+      <div className="socialStack" id="conversation-details">
         <section className="card">
           <h2><Dumbbell /> {session?.workout.name ?? 'Train together'}</h2>
           {session ? <Roster room={room} /> : (
@@ -212,10 +215,6 @@ function Conversation({ room, friends, social, calls, data, open, update }: Prop
         </section>
         <section className="card">
           <h2><Users /> {roomName(room, userId!)}</h2>
-          {!room.title && <div className="actions">
-            <button className="secondary" disabled={!calls.available || calls.working || !!calls.call || social.offline} onClick={() => void calls.start(room.id, 'voice')}><Phone /> Voice call</button>
-            <button className="secondary" disabled={!calls.available || calls.working || !!calls.call || social.offline} onClick={() => void calls.start(room.id, 'video')}><Video /> Video call</button>
-          </div>}
           {!room.title && !calls.available && <p>Calls require a supported browser or updated Android app.</p>}
           {room.title && <>
             {room.members.map((member) => <div className="row" key={member.id}>
@@ -249,7 +248,6 @@ function Conversation({ room, friends, social, calls, data, open, update }: Prop
           </div>
         </section>}
       </div>
-      <Chat room={room} social={social} />
     </div>
   )
 }
@@ -284,7 +282,14 @@ export function TrainingTogether({ social, shared, close }: { social: Social; sh
   </div>
 }
 
-function Chat({ room, social }: { room: Room; social: Social }) {
+function Chat({ room, social, calls, data, details, toggleDetails }: {
+  room: Room
+  social: Social
+  calls: Calling
+  data: Data
+  details: boolean
+  toggleDetails: () => void
+}) {
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [older, setOlder] = useState(false)
@@ -293,6 +298,14 @@ function Chat({ room, social }: { room: Room; social: Social }) {
   const [sending, setSending] = useState(false)
   const [sendFailed, setSendFailed] = useState(false)
   const list = useRef<HTMLDivElement>(null)
+  const atBottom = useRef(true)
+  const [unread, setUnread] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const title = roomName(room, social.userId!)
+  const friend = partner(room, social.userId!)
+  const picture = friend && social.photos[friend.id]
+  const callsDisabled = !calls.available || calls.working || !!calls.call || social.offline
   const latest = messages.at(-1)?.id
   useEffect(() => {
     let stopped = false
@@ -307,6 +320,7 @@ function Chat({ room, social }: { room: Room; social: Social }) {
             return [...previous.filter((m) => m.id < batch[0]?.id), ...batch]
           })
           if (!messages.length) setOlder(batch.length === 50)
+          setLoading(false)
           setFailed(false)
         } catch {
           if (!stopped) setFailed(true)
@@ -317,48 +331,102 @@ function Chat({ room, social }: { room: Room; social: Social }) {
     void refresh()
     return () => { stopped = true; window.clearTimeout(timer) }
   }, [room.id, messages.length === 0, refreshKey])
-  useEffect(() => {
+  function scrollToLatest() {
     if (list.current) list.current.scrollTop = list.current.scrollHeight
-  }, [latest])
+    atBottom.current = true
+    setUnread(false)
+  }
+  useLayoutEffect(() => {
+    if (latest === undefined || !list.current?.clientHeight) return
+    if (atBottom.current) scrollToLatest()
+    else setUnread(true)
+  }, [latest, details])
   async function loadOlder() {
+    if (loadingOlder) return
+    setLoadingOlder(true)
     try {
       const batch = await readMessages(room.id, messages[0].id)
       setOlder(batch.length === 50)
       setMessages((current) => [...batch.filter((m) => m.id < current[0].id), ...current])
     } catch {
       setFailed(true)
+    } finally {
+      setLoadingOlder(false)
     }
   }
-  return <section className="card chat">
-    <h2><MessageCircle /> {roomName(room, social.userId!)}</h2>
-    <div ref={list} className="messages" role="log" aria-label="Conversation">
-      {older && <button className="textBtn" onClick={loadOlder}>Earlier messages</button>}
-      {!messages.length && !failed && <p>Send the first message.</p>}
-      {messages.map((message) => <div key={message.id} className={message.sender === social.userId ? 'mine' : ''}>
-        <small>{message.sender === social.userId ? 'You' : room.members.find((m) => m.id === message.sender)?.name ?? 'Former member'}
-          {' · '}{new Date(message.sent).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</small>
-        <span>{message.body}</span>
-      </div>)}
+  return <section className="chat">
+    <div className="chatHeader">
+      {room.title ? <Users /> : <Avatar name={title} index={picture?.avatar ?? 0} photo={picture?.photo ?? undefined} />}
+      <h2>{title}</h2>
+      {!room.title && <>
+        <button aria-label="Voice call" title="Voice call" disabled={callsDisabled}
+          onClick={() => void calls.start(room.id, 'voice')}><Phone /></button>
+        <button aria-label="Video call" title="Video call" disabled={callsDisabled}
+          onClick={() => void calls.start(room.id, 'video')}><Video /></button>
+      </>}
+      <button aria-label="Workout and chat details" title="Workout and chat details" aria-expanded={details}
+        aria-controls="conversation-details" onClick={toggleDetails}><Dumbbell /></button>
+    </div>
+    <div className="chatBody">
+      <div ref={list} className="messages" role="log" aria-label="Conversation" onScroll={(event) => {
+        const feed = event.currentTarget
+        atBottom.current = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 48
+        if (atBottom.current) setUnread(false)
+      }}>
+        {older && <button className="chatHistory" disabled={loadingOlder} onClick={loadOlder}>
+          {loadingOlder ? 'Loading…' : 'Earlier messages'}
+        </button>}
+        {!messages.length && !failed && <p className="chatEmpty">{loading ? 'Loading messages…' : 'Send the first message.'}</p>}
+        {messages.map((message, index) => {
+          const previous = messages[index - 1]
+          const sent = new Date(message.sent)
+          const newDay = !previous || sent.toDateString() !== new Date(previous.sent).toDateString()
+          const grouped = !newDay && previous.sender === message.sender && sent.getTime() - Date.parse(previous.sent) < 300000
+          const mine = message.sender === social.userId
+          const name = mine ? 'You' : room.members.find((m) => m.id === message.sender)?.name ?? 'Former member'
+          const avatar = mine ? data : social.photos[message.sender]
+          const time = sent.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          return <div key={message.id} className={grouped ? 'chatEntry grouped' : 'chatEntry'}>
+            {newDay && <div className="chatDate">{sent.toLocaleDateString([], { dateStyle: 'long' })}</div>}
+            {!grouped && <Avatar name={name} index={avatar?.avatar ?? 0} photo={avatar?.photo ?? undefined} />}
+            <div className="chatText">
+              <div className="chatMeta">
+                <b className={mine ? 'chatSelf' : ''}>{name}</b>
+                <time dateTime={message.sent}>{time}</time>
+              </div>
+              <p>{message.body}</p>
+            </div>
+          </div>
+        })}
+      </div>
+      {unread && <button className="chatLatest" onClick={scrollToLatest}>Jump to latest</button>}
     </div>
     {failed && <p role="status">Reconnecting to chat…</p>}
     {sendFailed && <p role="alert">Message could not be confirmed. Check the conversation before retrying.</p>}
-    <form className="socialForm" onSubmit={async (e) => {
+    <form className="chatComposer" onSubmit={async (e) => {
       e.preventDefault()
-      if (social.busy || !draft.trim()) return
+      if (sending || social.busy || !draft.trim()) return
       setSendFailed(false)
       setSending(true)
       const sent = await social.act('send', { room: room.id, body: draft.trim() })
       setSending(false)
       setRefreshKey((key) => key + 1)
       if (sent) {
+        scrollToLatest()
         setDraft((value) => value === draft ? '' : value)
       } else {
         setSendFailed(true)
       }
     }}>
-      <input aria-label="Message" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message" maxLength={1000} />
-      <button className="primary" aria-label={sending ? 'Sending message' : 'Send message'} disabled={social.busy || !draft.trim()}>
-        {sending ? 'Sending…' : <Send />}
+      <textarea aria-label="Message" rows={1} value={draft} onChange={(e) => setDraft(e.target.value)}
+        placeholder={'Message ' + title} maxLength={1000} onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+            event.preventDefault()
+            event.currentTarget.form?.requestSubmit()
+          }
+        }} />
+      <button aria-label={sending ? 'Sending message' : 'Send message'} disabled={sending || social.busy || !draft.trim()}>
+        <Send />
       </button>
     </form>
   </section>

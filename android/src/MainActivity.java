@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
     private String pendingDestination;
     private static final int PICK_PHOTO = 100;
     private ValueCallback<Uri[]> photoCallback;
-    private static final int CALL_PERMISSION = 102;
+    private static final int CALL_PERMISSION = 103;
     private PermissionRequest callPermission;
 
     private boolean trustedCallOrigin(PermissionRequest request) {
@@ -325,7 +325,7 @@ public final class MainActivity extends Activity {
                 if (isDestroyed() || isFinishing()) return;
                 reloadPending |= changed;
                 if (!reloadPending) return;
-                webView.evaluateJavascript("!document.querySelector('dialog[open], form')", idle -> {
+                webView.evaluateJavascript("!document.querySelector('dialog[open], form, .callOverlay')", idle -> {
                     if ("true".equals(idle) && !isDestroyed() && !isFinishing()) {
                         reloadPending = false;
                         webView.reload();

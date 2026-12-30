@@ -14,18 +14,32 @@ async function rpc(op:string, args:object = {}):Promise<Call|null> {
   if(error) throw new Error(error.code==='P0001' ? error.message : 'Calling is unavailable. Check your connection.')
   return data as Call|null
 }
-// Exchange complete SDP so signaling does not depend on ordered or reliable ICE broadcasts.
+// A slow STUN server should not block signaling if a usable route is already available.
 async function localDescription(peer:RTCPeerConnection, description:RTCSessionDescriptionInit) {
   await peer.setLocalDescription(description)
   if(peer.iceGatheringState !== 'complete') await new Promise<void>((resolve,reject)=>{
     let timeout:number
     const cleanup=()=>{clearTimeout(timeout);peer.removeEventListener('icegatheringstatechange',check)}
     const check=()=>{if(peer.iceGatheringState==='complete'){cleanup();resolve()}}
-    timeout=window.setTimeout(()=>{cleanup();reject(new Error('Could not establish a network route. Try again.'))},15000)
+    timeout=window.setTimeout(()=>{
+      cleanup()
+      if (peer.localDescription?.sdp.includes('a=candidate:')) resolve()
+      else reject(new Error('Could not establish a network route. Try again.'))
+    },12000)
     peer.addEventListener('icegatheringstatechange',check);check()
   })
-  if(!peer.localDescription?.sdp) throw new Error('Could not prepare call.')
+  if(!peer.localDescription?.sdp.includes('a=candidate:')) throw new Error('No network route available. Try another network.')
   return peer.localDescription.sdp
+}
+
+function callError(error: unknown, mode: CallMode) {
+  const devices = mode === 'video' ? 'microphone and camera' : 'microphone'
+  if (error instanceof DOMException) {
+    if (error.name === 'NotAllowedError') return 'Allow access to your ' + devices + ' in app settings and try again.'
+    if (error.name === 'NotFoundError') return 'No ' + devices + ' available on this device.'
+    if (error.name === 'NotReadableError') return 'Close other apps using your ' + devices + ' and try again.'
+  }
+  return error instanceof Error ? error.message : 'Could not connect the call.'
 }
 export function useCalls(userId:string|undefined) {
   const [call,setCall]=useState<Call|null>(null)
@@ -45,11 +59,13 @@ export function useCalls(userId:string|undefined) {
   const pollInProgress=useRef(false)
   const lastSeen=useRef(Date.now())
   const disconnectTimer=useRef<number|undefined>(undefined)
+  const connectTimer=useRef<number|undefined>(undefined)
   const available=!!userId&&!!client&&supported()
   function assign(c:Call|null){current.current=c;setCall(c)}
   function clean(){
     generation.current++
     clearTimeout(disconnectTimer.current)
+    clearTimeout(connectTimer.current)
     peer.current?.close();peer.current=null
     stream.current?.getTracks().forEach(t=>t.stop());stream.current=null
     setLocal(null);setRemote(null);setMuted(false);setCameraOff(false);setState('')
@@ -58,6 +74,14 @@ export function useCalls(userId:string|undefined) {
     const id=current.current?.id
     assign(null);clean(); if(reason)setError(reason)
     if(notify&&id) await rpc('end',{call:id}).catch(()=>{})
+  }
+  function connecting(connection: RTCPeerConnection) {
+    if (connection.connectionState === 'connected') return
+    setState('Connecting…')
+    connectTimer.current = window.setTimeout(() => {
+      if (peer.current === connection && connection.connectionState !== 'connected')
+        void stop('Could not connect. Try a different network.')
+    }, 25000)
   }
   async function prepare(mode:CallMode,token:number,room:string) {
     const {data:ice,error:iceError}=await client!.rpc('gymquest_call_ice',{room_id:room}).abortSignal(AbortSignal.timeout(12000))
@@ -73,7 +97,11 @@ export function useCalls(userId:string|undefined) {
     connection.ontrack=e=>{if(peer.current!==connection)return;received.addTrack(e.track);setRemote(new MediaStream(received.getTracks()))}
     connection.onconnectionstatechange=()=>{
       if(peer.current!==connection)return
-      if(connection.connectionState==='connected'){clearTimeout(disconnectTimer.current);setState('Connected')}
+      if(connection.connectionState==='connected'){
+        clearTimeout(connectTimer.current)
+        clearTimeout(disconnectTimer.current)
+        setState('Connected')
+      }
       if(connection.connectionState==='disconnected'){
         setState('Reconnecting…');clearTimeout(disconnectTimer.current)
         disconnectTimer.current=window.setTimeout(()=>{if(peer.current===connection&&connection.connectionState==='disconnected')void stop('Connection lost.')},20000)
@@ -94,7 +122,7 @@ export function useCalls(userId:string|undefined) {
       if(token!==generation.current||!active.current){if(next)void rpc('end',{call:next.id}).catch(()=>{});return}
       if(!next)throw new Error('Call unavailable.')
       assign(next);setState('Ringing…');lastSeen.current=Date.now()
-    } catch(e){if(token===generation.current){clean();setError(e instanceof DOMException&&e.name==='NotAllowedError'?'Allow microphone/camera access to make a call.':e instanceof Error?e.message:'Could not start call.')}}
+    } catch(e){if(token===generation.current){clean();setError(callError(e,mode))}}
     finally{busy.current=false;setWorking(false)}
   }
   async function accept() {
@@ -108,8 +136,9 @@ export function useCalls(userId:string|undefined) {
       if(token!==generation.current)return
       const next=await rpc('accept',{call:c.id,sdp})
       if(token!==generation.current||!active.current){void rpc('end',{call:c.id}).catch(()=>{});return}
-      assign(next);setState('Connecting…')
-    } catch(e){if(token===generation.current)await stop(e instanceof Error?e.message:'Could not answer.')}
+      assign(next)
+      connecting(p)
+    } catch(e){if(token===generation.current)await stop(callError(e,c.mode))}
     finally{busy.current=false;setWorking(false)}
   }
   async function decline(){
@@ -140,7 +169,13 @@ export function useCalls(userId:string|undefined) {
         if(next.state==='accepted'&&!peer.current){assign(null);return}
         assign(next)
         if(next.caller===userId&&next.state==='accepted'&&peer.current?.signalingState==='have-local-offer'&&next.answer){
-          setState('Connecting…');await peer.current.setRemoteDescription({type:'answer',sdp:next.answer})
+          const connection = peer.current
+          connecting(connection)
+          try {
+            await connection.setRemoteDescription({type:'answer',sdp:next.answer})
+          } catch {
+            if (peer.current === connection) await stop('Could not connect to your friend. Try calling again.')
+          }
         }
       }catch(e){
         if(current.current&&(e instanceof Error&&e.message==='Call unavailable.'||Date.now()-lastSeen.current>25000))
@@ -153,6 +188,7 @@ export function useCalls(userId:string|undefined) {
     document.addEventListener('visibilitychange',hide)
     return ()=>{
       cancelled=true;active.current=false;clearInterval(timer)
+      clearTimeout(connectTimer.current)
       document.removeEventListener('visibilitychange',hide)
       generation.current++;clearTimeout(disconnectTimer.current);peer.current?.close();stream.current?.getTracks().forEach(t=>t.stop())
       const id=current.current?.id;if(id)void rpc('end',{call:id}).catch(()=>{})
