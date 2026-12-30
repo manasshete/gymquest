@@ -1,7 +1,8 @@
 import { prepareSplit, splits } from './splits.ts'
 
-export type Exercise = { name: string; sets: number; reps: number | string; perSide?: boolean }
-export const repLabel = (move: Exercise) => move.reps + ' reps' + (move.perSide ? ' per side' : '')
+export type Exercise = { name: string; sets: number; reps: number | string; perSide?: boolean; seconds?: number }
+export const repLabel = (move: Exercise) =>
+  (move.seconds ? move.seconds + ' sec' : move.reps + ' reps') + (move.perSide ? ' per side' : '')
 export type Workout = { id: string; name: string; minutes: number; moves: Exercise[] }
 export type Shared = { room: string; session: string }
 export type SetRecord = { reps?: number; kg?: number }

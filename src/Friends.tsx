@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Plus, Send, UserPlus, Users } from 'lucide-react'
 import type { Panel } from './Dialogs'
 import { ChallengeButton, type Challenges } from './Challenges'
+import { Athletes } from './Athletes'
 import type { Data, Shared } from './model'
 import { readMessages, type Message, type Room, type Social } from './useSocial'
 import './friends.css'
@@ -76,6 +77,7 @@ export function Friends(props: Props) {
               <h2><UserPlus /> Add friends</h2>
               <p>Share your code with a friend or enter theirs.</p>
               <div className="friendCode">
+            <Athletes />
                 <b>{directory.code}</b>
                 <button className="textBtn" onClick={async () => {
                   try {

@@ -61,6 +61,7 @@ import { useNotifications } from './notifications'
 import { FocusButton } from './FocusHabit'
 import { useChallenges } from './Challenges'
 import { AppUpdate } from './AppUpdate'
+import { Explore } from './Explore'
 
 const pages = {
   Dashboard: House,
@@ -658,6 +659,7 @@ function Library({ data, open, update }: Controls) {
       <button className="secondary" onClick={() => open({ kind: 'schedule' })}>
         <CalendarDays /> Choose workout split
       </button>
+      <Explore data={data} update={update} />
       <div className="library">
         {data.workouts.map((w: Workout) => (
           <button

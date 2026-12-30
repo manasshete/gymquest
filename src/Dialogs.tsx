@@ -20,6 +20,7 @@ import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 import { exerciseGuide } from './exerciseGuides'
 import { ExercisePicker } from './ExercisePicker'
+import { ShareWorkout } from './Athletes'
 import { TrainingTogether } from './Friends'
 import { privateName } from './privateCache'
 import type { Social } from './useSocial'
@@ -354,6 +355,7 @@ export function Dialogs(props: Props) {
         {p.kind === 'log' && (
           <Summary
             log={p.log}
+            signedIn={!!props.social.userId}
             close={close}
             remove={() => save({ logs: data.logs.filter((l) => l.id !== p.log.id) })}
           />
@@ -409,7 +411,7 @@ function Moves({ workout, done }: { workout: Workout; done?: string[] }) {
     </>
   )
 }
-function Summary({ log, close, remove }: { log: Log; close: () => void; remove: () => void }) {
+function Summary({ log, close, remove, signedIn }: { log: Log; close: () => void; remove: () => void; signedIn: boolean }) {
   const [confirm, setConfirm] = useState(false)
   return (
     <>
@@ -439,6 +441,7 @@ function Summary({ log, close, remove }: { log: Log; close: () => void; remove: 
           })}
         </section>
       })}
+      {signedIn && <ShareWorkout key={log.id} id={log.id} />}
       <button className="primary" onClick={close}>
         Done
       </button>
@@ -468,13 +471,15 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
   const [mode, setMode] = useState<'track' | 'finish' | 'discard'>('track')
   const [picker, setPicker] = useState(!s.workout.moves.length)
   const [restSeconds, setRestSeconds] = useState(90)
+  const [interval, setIntervalTarget] = useState<{ id: string; until: number }>()
   useEffect(() => {
-    if (s.start === null && !s.restUntil) return
+    if (s.start === null && !s.restUntil && !interval) return
     const id = setInterval(() => setNow(Date.now()), 500)
     return () => clearInterval(id)
-  }, [s.start, s.restUntil])
+  }, [s.start, s.restUntil, interval])
   const seconds = Math.floor(elapsedMs(s, now) / 1000)
   const rest = Math.max(0, Math.ceil(((s.restUntil ?? 0) - now) / 1000))
+  const intervalLeft = interval ? Math.max(0, Math.ceil((interval.until - now) / 1000)) : 0
   function pause() {
     update({ active: { ...s, elapsed: elapsedMs(s), start: null } })
   }
@@ -578,7 +583,14 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               return (
                 <div className="setRow" key={id}>
                   <span>Set {j + 1}</span>
-                  {(['kg', 'reps'] as const).map((field) => <label key={field}>
+                  {m.seconds ? <button type="button" className="secondary" style={{ gridColumn: 'span 2' }}
+                    onClick={() => {
+                      const start = Date.now()
+                      setNow(start)
+                      setIntervalTarget({ id, until: start + Math.min(600, m.seconds!) * 1000 })
+                    }}>
+                    {interval?.id === id ? intervalLeft ? duration(intervalLeft) : 'Repeat interval' : 'Start ' + m.seconds + ' sec'}
+                  </button> : (['kg', 'reps'] as const).map((field) => <label key={field}>
                     {field === 'kg' ? 'Weight (kg)' : 'Reps'}
                     <input type="number" min={field === 'kg' ? 0 : 1} max={999}
                       step={field === 'kg' ? 'any' : 1} defaultValue={set?.[field]}
@@ -597,6 +609,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
                   onClick={(event) => {
                     const inputs = event.currentTarget.parentElement?.querySelectorAll('input')
                     if (!done && inputs && [...inputs].some((input) => !input.reportValidity())) return
+                    if (interval?.id === id) setIntervalTarget(undefined)
                     update({ active: { ...s, done: toggle(s.done, id),
                       restUntil: !done && restSeconds ? Date.now() + restSeconds * 1000 : s.restUntil } })
                   }}
@@ -722,13 +735,14 @@ function WorkoutEditor({
           id: existing?.id ?? uid(),
           name: field('name'),
           minutes: Number(field('minutes')),
-          moves: moves.map(({ id }) => ({
+          moves: moves.map(({ id, seconds }) => ({
             name: field(id),
             sets: Number(field(id + 'sets')),
-            reps: field(id + 'reps').includes('-')
+            reps: seconds ? 1 : field(id + 'reps').includes('-')
               ? field(id + 'reps').replace('-', '–')
               : Number(field(id + 'reps')),
             perSide: form.has(id + 'side'),
+            ...(seconds && { seconds: Number(field(id + 'seconds')) }),
           })),
         })
       }}
@@ -750,7 +764,7 @@ function WorkoutEditor({
           />
         </label>
       </div>
-      {moves.map(({ id, name, sets, reps, perSide }) => (
+      {moves.map(({ id, name, sets, reps, perSide, seconds }) => (
         <div className="exerciseFields" key={id}>
           <div className="inputs fields">
             <label>
@@ -761,7 +775,9 @@ function WorkoutEditor({
               Sets
               <input name={id + 'sets'} type="number" min="1" max="12" defaultValue={sets} required />
             </label>
-            <label>
+            {seconds ? <label>Seconds
+              <input name={id + 'seconds'} type="number" min="1" max="600" defaultValue={seconds} required />
+            </label> : <label>
               Reps
               <input
                 name={id + 'reps'}
@@ -776,7 +792,7 @@ function WorkoutEditor({
                   )
                 }}
               />
-            </label>
+            </label>}
             <button
               type="button"
               aria-label="Remove exercise"

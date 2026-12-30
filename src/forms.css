@@ -246,6 +246,28 @@ select {
 .previousSet {
   grid-column: 2 / -1;
 }
+.explore {
+  display: grid;
+  gap: .75rem;
+}
+.exploreFilters, .exploreCategories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .5rem;
+}
+.exploreResults {
+  max-height: 18rem;
+  overflow: auto;
+}
+.athleteList {
+  display: grid;
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+}
+.athleteList small {
+  display: block;
+}
 .inputs label:first-child {
   flex: 1;
   min-width: 0;
