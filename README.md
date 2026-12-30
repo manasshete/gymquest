@@ -53,6 +53,12 @@ Open **Friends** while signed in. Share your friend code or enter a friend's cod
 
 Choose a workout in a conversation and tap **Start session**. Other members can tap **Join session** and track their own sets. Chat and participant counts refresh every few seconds while online. Each person saves their own workout to History. The host can end the shared session at any time. Sessions expire after 12 hours.
 
+### Voice and video calls (1.8.0)
+
+Open an accepted friend's conversation and choose Voice call or Video call. The recipient may accept or decline; camera and microphone are only opened after an explicit action. Calls use WebRTC with authenticated, short-lived signaling via Supabase. Media is not recorded or stored by GymQuest. Calls can be ended, muted, or have the camera switched off. Calls require an online connection and a supported browser or Android 1.8.0+. The Android notification opens the app to answer; it is not a persistent background call service. Calls end when the app leaves the foreground. Ringing expires after 60 seconds.
+
+Apply the calls migration before publishing the new web build. Direct connections can work via STUN; for reliable calls across different networks, configure your own TURN relay with time-limited credentials: set Supabase Vault secrets `gymquest_turn_urls` (comma-separated TURN/TURNS URLs) and `gymquest_turn_secret` (coturn static-auth-secret). Do not put the secret into browser variables or the APK. Incoming Android notifications use the existing Firebase push service and expire quickly. Verify a voice and video call on separate devices and networks, including permissions denied, decline, timeout and mutual hang-up, before publishing a signed APK.
+
 ## Android
 
 Download [GymQuest.apk](https://gymquest-woad.vercel.app/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. Open it online once for each account to migrate its local cache.

@@ -56,6 +56,7 @@ import { Auth } from './Auth'
 import type { ProgressCache } from './privateCache'
 import { useProgress } from './useProgress'
 import { Friends } from './Friends'
+import { CallOverlay, useCalls } from './Calls'
 import { useSocial } from './useSocial'
 import { useNotifications } from './notifications'
 import { FocusButton } from './FocusHabit'
@@ -98,6 +99,7 @@ function App({
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
   const social = useSocial(userId, data, update, ready && page === 'Friends')
+  const calls = useCalls(ready ? userId : undefined)
   const challenges = useChallenges(userId, ready &&
     (page === 'Friends' || panel?.kind === 'focus' || panel?.kind === 'challenges'))
   const notifications = useNotifications(userId, data, today, ready)
@@ -206,7 +208,7 @@ function App({
         )}
         {page === 'Workouts' && <Library {...controls} />}
         {page === 'Friends' && (
-          <Friends social={social} challenges={challenges} data={data} update={update} open={open} />
+          <Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} />
         )}
         {page === 'Progress' && <Progress {...controls} />}
         {page === 'History' && <HistoryList {...controls} />}
@@ -214,6 +216,7 @@ function App({
           <Profile {...controls} email={email} status={userId ? status : undefined} notifications={notifications} />
         )}
       </main>
+      <CallOverlay calls={calls} userId={userId} />
       {panel && (
         <Dialogs {...controls} social={social} challenges={challenges} email={email} signOut={signOut} panel={panel}
           close={() => {

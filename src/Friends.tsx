@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Plus, Send, UserPlus, Users } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Phone, Video, Plus, Send, UserPlus, Users } from 'lucide-react'
 import type { Panel } from './Dialogs'
 import { ChallengeButton, type Challenges } from './Challenges'
 import { Athletes } from './Athletes'
@@ -7,9 +7,11 @@ import type { Data, Shared } from './model'
 import { Avatar } from './Icons'
 import { readMessages, type Message, type Room, type Social } from './useSocial'
 import './friends.css'
+import type { Calling } from './Calls'
 
 type Props = {
   social: Social
+  calls: Calling
   challenges: Challenges
   data: Data
   update: (change: Partial<Data>) => void
@@ -160,7 +162,7 @@ export function Friends(props: Props) {
   )
 }
 
-function Conversation({ room, friends, social, data, open, update }: Props & {
+function Conversation({ room, friends, social, calls, data, open, update }: Props & {
   room: Room
   friends: Room['members']
 }) {
@@ -210,6 +212,11 @@ function Conversation({ room, friends, social, data, open, update }: Props & {
         </section>
         <section className="card">
           <h2><Users /> {roomName(room, userId!)}</h2>
+          {!room.title && <div className="actions">
+            <button className="secondary" disabled={!calls.available || calls.working || !!calls.call || social.offline} onClick={() => void calls.start(room.id, 'voice')}><Phone /> Voice call</button>
+            <button className="secondary" disabled={!calls.available || calls.working || !!calls.call || social.offline} onClick={() => void calls.start(room.id, 'video')}><Video /> Video call</button>
+          </div>}
+          {!room.title && !calls.available && <p>Calls require a supported browser or updated Android app.</p>}
           {room.title && <>
             {room.members.map((member) => <div className="row" key={member.id}>
               {member.name}<small>{member.id === room.owner ? 'Owner' : member.accepted ? 'Member' : 'Invited'}</small>

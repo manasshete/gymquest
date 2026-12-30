@@ -36,6 +36,7 @@ public final class PushService extends FirebaseMessagingService {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         createChannel(context, manager, "request", "Friend requests", NotificationManager.IMPORTANCE_DEFAULT);
         createChannel(context, manager, "message", "Messages", NotificationManager.IMPORTANCE_DEFAULT);
+        createChannel(context, manager, "call", "Incoming calls", NotificationManager.IMPORTANCE_HIGH);
         createChannel(context, manager, "workout", "Shared workouts", NotificationManager.IMPORTANCE_HIGH);
         createChannel(context, manager, "reminders", "Workout and habit reminders", NotificationManager.IMPORTANCE_DEFAULT);
     }
@@ -128,6 +129,10 @@ public final class PushService extends FirebaseMessagingService {
                 title = "New message";
                 text = "Open the conversation to read it.";
                 break;
+            case "call":
+                title = "Incoming GymQuest call";
+                text = "Tap to answer or decline.";
+                break;
             case "workout":
                 title = "Workout started";
                 text = "Tap to join your friends.";
@@ -144,14 +149,14 @@ public final class PushService extends FirebaseMessagingService {
         PendingIntent tap = PendingIntent.getActivity(this, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationManager manager = getSystemService(NotificationManager.class);
-        Notification notification = new Notification.Builder(this, channelId(manager, kind))
+        Notification.Builder builder = new Notification.Builder(this, channelId(manager, kind))
                 .setSmallIcon(R.drawable.notification)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(tap)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setAutoCancel(true)
-                .build();
-        post(manager, event, notification);
+                .setAutoCancel(true);
+        if ("call".equals(kind)) builder.setCategory(Notification.CATEGORY_CALL).setTimeoutAfter(45000);
+        post(manager, event, builder.build());
     }
 }

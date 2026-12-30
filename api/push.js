@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { JWT } from 'google-auth-library'
 
-const kinds = new Set(['request', 'message', 'workout'])
+const kinds = new Set(['request', 'message', 'workout', 'call'])
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 let auth
 
@@ -30,7 +30,7 @@ async function send(accessToken, event, target) {
   const message = {
     token: target.token,
     data: { kind: event.kind, event: event.event, room: event.room, recipient: target.recipient },
-    android: { priority: 'high', ttl: event.kind === 'workout' ? '3600s' : '86400s' },
+    android: { priority: 'high', ttl: event.kind === 'call' ? '45s' : event.kind === 'workout' ? '3600s' : '86400s' },
   }
   const endpoint = 'https://fcm.googleapis.com/v1/projects/gymquest-85efa/messages:send'
   for (let attempt = 0; attempt < 2; attempt++) {

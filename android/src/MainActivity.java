@@ -1,6 +1,11 @@
 package app.gymquest.tracker;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.PermissionRequest;
+import android.webkit.JavascriptInterface;
+import java.util.ArrayList;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -42,6 +47,40 @@ public final class MainActivity extends Activity {
     private String pendingDestination;
     private static final int PICK_PHOTO = 100;
     private ValueCallback<Uri[]> photoCallback;
+    private static final int CALL_PERMISSION = 102;
+    private PermissionRequest callPermission;
+
+    private boolean trustedCallOrigin(PermissionRequest request) {
+        Uri origin = request.getOrigin();
+        return "https".equals(origin.getScheme()) &&
+            "appassets.androidplatform.net".equals(origin.getHost()) &&
+            (origin.getPort() == -1 || origin.getPort() == 443) &&
+            webView.getUrl() != null && webView.getUrl().split("#", 2)[0].equals(HOME);
+    }
+
+    private String androidPermission(String resource) {
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) return Manifest.permission.RECORD_AUDIO;
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) return Manifest.permission.CAMERA;
+        return null;
+    }
+
+    private void finishCallPermission() {
+        PermissionRequest request = callPermission;
+        callPermission = null;
+        if (request == null) return;
+        if (!trustedCallOrigin(request) || isFinishing() || isDestroyed()) { request.deny(); return; }
+        for (String resource : request.getResources()) {
+            String permission = androidPermission(resource);
+            if (permission == null || checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                request.deny(); return;
+            }
+        }
+        request.grant(request.getResources());
+    }
+
+    private final class CallBridge {
+        @JavascriptInterface public boolean supported() { return true; }
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -51,6 +90,7 @@ public final class MainActivity extends Activity {
         webView = new WebView(this);
         notifications = new NotificationBridge(this);
         webView.addJavascriptInterface(notifications, "GymQuestNotifications");
+        webView.addJavascriptInterface(new CallBridge(), "GymQuestCalls");
         appUpdates = new AppUpdates(this, webView, updates);
         webView.addJavascriptInterface(appUpdates, "GymQuestUpdates");
         pendingDestination = PushService.destination(getIntent(), this);
@@ -58,11 +98,31 @@ public final class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (!trustedCallOrigin(request) || callPermission != null) { request.deny(); return; }
+                    ArrayList<String> missing = new ArrayList<>();
+                    for (String resource : request.getResources()) {
+                        String permission = androidPermission(resource);
+                        if (permission == null) { request.deny(); return; }
+                        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED)
+                            missing.add(permission);
+                    }
+                    callPermission = request;
+                    if (missing.isEmpty()) finishCallPermission();
+                    else requestPermissions(missing.toArray(new String[0]), CALL_PERMISSION);
+                });
+            }
+
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (callPermission == request) callPermission = null;
+            }
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
@@ -156,6 +216,7 @@ public final class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code == CALL_PERMISSION) finishCallPermission();
         if (code == 101) {
             notifications.fetchToken();
             ReminderReceiver.schedule(this);
@@ -293,6 +354,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         finishPhotoSelection(null);
+        if (callPermission != null) { callPermission.deny(); callPermission = null; }
         updates.shutdownNow();
         setContentView(new android.view.View(this));
         webView.destroy();

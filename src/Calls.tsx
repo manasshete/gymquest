@@ -1,0 +1,208 @@
+import { useEffect, useRef, useState } from 'react'
+import { Phone, PhoneOff, Video, Mic, MicOff, VideoOff } from 'lucide-react'
+import { client } from './client'
+import './calls.css'
+
+type CallMode = 'voice' | 'video'
+type Call = {id:string; room:string; caller:string; callee:string; name:string; mode:CallMode; state:'ringing'|'accepted'|'ended'|'declined'; offer:string|null; answer:string|null}
+declare global { interface Window { GymQuestCalls?: { supported():boolean } } }
+const supported = () => Boolean(window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === 'function' &&
+  window.RTCPeerConnection && (location.hostname !== 'appassets.androidplatform.net' || window.GymQuestCalls?.supported()))
+
+async function rpc(op:string, args:object = {}):Promise<Call|null> {
+  const {data,error} = await client!.rpc('gymquest_calls',{op,args}).abortSignal(AbortSignal.timeout(12000))
+  if(error) throw new Error(error.code==='P0001' ? error.message : 'Calling is unavailable. Check your connection.')
+  return data as Call|null
+}
+// Exchange complete SDP so signaling does not depend on ordered or reliable ICE broadcasts.
+async function localDescription(peer:RTCPeerConnection, description:RTCSessionDescriptionInit) {
+  await peer.setLocalDescription(description)
+  if(peer.iceGatheringState !== 'complete') await new Promise<void>((resolve,reject)=>{
+    let timeout:number
+    const cleanup=()=>{clearTimeout(timeout);peer.removeEventListener('icegatheringstatechange',check)}
+    const check=()=>{if(peer.iceGatheringState==='complete'){cleanup();resolve()}}
+    timeout=window.setTimeout(()=>{cleanup();reject(new Error('Could not establish a network route. Try again.'))},15000)
+    peer.addEventListener('icegatheringstatechange',check);check()
+  })
+  if(!peer.localDescription?.sdp) throw new Error('Could not prepare call.')
+  return peer.localDescription.sdp
+}
+export function useCalls(userId:string|undefined) {
+  const [call,setCall]=useState<Call|null>(null)
+  const [state,setState]=useState('')
+  const [error,setError]=useState('')
+  const [local,setLocal]=useState<MediaStream|null>(null)
+  const [remote,setRemote]=useState<MediaStream|null>(null)
+  const [muted,setMuted]=useState(false)
+  const [cameraOff,setCameraOff]=useState(false)
+  const [working,setWorking]=useState(false)
+  const current=useRef<Call|null>(null)
+  const peer=useRef<RTCPeerConnection|null>(null)
+  const stream=useRef<MediaStream|null>(null)
+  const busy=useRef(false)
+  const generation=useRef(0)
+  const active=useRef(true)
+  const pollInProgress=useRef(false)
+  const lastSeen=useRef(Date.now())
+  const disconnectTimer=useRef<number|undefined>(undefined)
+  const available=!!userId&&!!client&&supported()
+  function assign(c:Call|null){current.current=c;setCall(c)}
+  function clean(){
+    generation.current++
+    clearTimeout(disconnectTimer.current)
+    peer.current?.close();peer.current=null
+    stream.current?.getTracks().forEach(t=>t.stop());stream.current=null
+    setLocal(null);setRemote(null);setMuted(false);setCameraOff(false);setState('')
+  }
+  async function stop(reason='', notify=true) {
+    const id=current.current?.id
+    assign(null);clean(); if(reason)setError(reason)
+    if(notify&&id) await rpc('end',{call:id}).catch(()=>{})
+  }
+  async function prepare(mode:CallMode,token:number,room:string) {
+    const {data:ice,error:iceError}=await client!.rpc('gymquest_call_ice',{room_id:room}).abortSignal(AbortSignal.timeout(12000))
+    if(iceError)throw new Error('Unable to configure the call connection.')
+    if(token!==generation.current||!active.current)throw new Error('Call cancelled.')
+    const media=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'})
+    if(!active.current||token!==generation.current){media.getTracks().forEach(t=>t.stop());throw new Error('Call cancelled.')}
+    stream.current=media;setLocal(media)
+    const connection=new RTCPeerConnection({iceServers:ice as RTCIceServer[]})
+    peer.current=connection
+    media.getTracks().forEach(track=>connection.addTrack(track,media))
+    const received=new MediaStream()
+    connection.ontrack=e=>{if(peer.current!==connection)return;received.addTrack(e.track);setRemote(new MediaStream(received.getTracks()))}
+    connection.onconnectionstatechange=()=>{
+      if(peer.current!==connection)return
+      if(connection.connectionState==='connected'){clearTimeout(disconnectTimer.current);setState('Connected')}
+      if(connection.connectionState==='disconnected'){
+        setState('Reconnecting…');clearTimeout(disconnectTimer.current)
+        disconnectTimer.current=window.setTimeout(()=>{if(peer.current===connection&&connection.connectionState==='disconnected')void stop('Connection lost.')},20000)
+      }
+      if(connection.connectionState==='failed')void stop('Connection failed. Try another network.')
+    }
+    return connection
+  }
+  async function start(room:string,mode:CallMode) {
+    if(!available||busy.current||current.current)return
+    busy.current=true;setWorking(true);setError('');setState('Preparing call…')
+    const token=++generation.current
+    try {
+      const p=await prepare(mode,token,room)
+      const sdp=await localDescription(p,await p.createOffer())
+      if(token!==generation.current) return
+      const next=await rpc('start',{room,mode,sdp})
+      if(token!==generation.current||!active.current){if(next)void rpc('end',{call:next.id}).catch(()=>{});return}
+      if(!next)throw new Error('Call unavailable.')
+      assign(next);setState('Ringing…');lastSeen.current=Date.now()
+    } catch(e){if(token===generation.current){clean();setError(e instanceof DOMException&&e.name==='NotAllowedError'?'Allow microphone/camera access to make a call.':e instanceof Error?e.message:'Could not start call.')}}
+    finally{busy.current=false;setWorking(false)}
+  }
+  async function accept() {
+    const c=current.current
+    if(!c||c.callee!==userId||busy.current||!c.offer)return
+    busy.current=true;setWorking(true);setError('')
+    const token=++generation.current
+    try {
+      const p=await prepare(c.mode,token,c.room);await p.setRemoteDescription({type:'offer',sdp:c.offer})
+      const sdp=await localDescription(p,await p.createAnswer())
+      if(token!==generation.current)return
+      const next=await rpc('accept',{call:c.id,sdp})
+      if(token!==generation.current||!active.current){void rpc('end',{call:c.id}).catch(()=>{});return}
+      assign(next);setState('Connecting…')
+    } catch(e){if(token===generation.current)await stop(e instanceof Error?e.message:'Could not answer.')}
+    finally{busy.current=false;setWorking(false)}
+  }
+  async function decline(){
+    const id=current.current?.id
+    if(!id)return
+    assign(null);clean()
+    await rpc('decline',{call:id}).catch(()=>{})
+  }
+  useEffect(()=>{
+    active.current=true
+    if(!available)return
+    let cancelled=false
+    const poll=async()=>{
+      if(cancelled||busy.current||pollInProgress.current||document.hidden&&!current.current)return
+      pollInProgress.current=true
+      try {
+        const previous=current.current
+        const next=await rpc(previous?'get':'list',previous?{call:previous.id}:{})
+        if(cancelled||busy.current||current.current!==previous)return
+        lastSeen.current=Date.now()
+        if(!next||next.state==='ended'||next.state==='declined'){
+          if(previous)await stop(next?.state==='declined'?'Call declined.':'Call ended.',false)
+          return
+        }
+        // A reloaded caller or accepted call has no local peer. Do not activate devices silently.
+        if(!previous&&(next.caller===userId||next.state==='accepted')) return
+        // Another device belonging to this account answered the incoming invitation.
+        if(next.state==='accepted'&&!peer.current){assign(null);return}
+        assign(next)
+        if(next.caller===userId&&next.state==='accepted'&&peer.current?.signalingState==='have-local-offer'&&next.answer){
+          setState('Connecting…');await peer.current.setRemoteDescription({type:'answer',sdp:next.answer})
+        }
+      }catch(e){
+        if(current.current&&(e instanceof Error&&e.message==='Call unavailable.'||Date.now()-lastSeen.current>25000))
+          await stop('Call ended or connection lost.',false)
+      }finally{pollInProgress.current=false}
+    }
+    void poll()
+    const timer=window.setInterval(poll,2000)
+    const hide=()=>{if(document.hidden&&current.current?.state==='accepted'&&!busy.current)void stop('Call ended when app left foreground.')}
+    document.addEventListener('visibilitychange',hide)
+    return ()=>{
+      cancelled=true;active.current=false;clearInterval(timer)
+      document.removeEventListener('visibilitychange',hide)
+      generation.current++;clearTimeout(disconnectTimer.current);peer.current?.close();stream.current?.getTracks().forEach(t=>t.stop())
+      const id=current.current?.id;if(id)void rpc('end',{call:id}).catch(()=>{})
+    }
+  // User identity is the lifetime boundary for call media.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[available,userId])
+  return {available,call,state,error,local,remote,muted,cameraOff,working,start,accept,decline,stop,
+    dismiss:()=>setError(''),
+    mute:()=>{stream.current?.getAudioTracks().forEach(t=>{t.enabled=muted});setMuted(!muted)},
+    camera:()=>{stream.current?.getVideoTracks().forEach(t=>{t.enabled=cameraOff});setCameraOff(!cameraOff)}}
+}
+export type Calling=ReturnType<typeof useCalls>
+function Media({stream,muted=false,video}:{stream:MediaStream|null;muted?:boolean;video:boolean}){
+  const ref=useRef<HTMLVideoElement>(null)
+  const [blocked,setBlocked]=useState(false)
+  useEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    el.srcObject=stream;setBlocked(false)
+    if(stream)void el.play().catch(()=>setBlocked(true))
+    return ()=>{el.srcObject=null}
+  },[stream])
+  return <><video ref={ref} className={video?'callVideo':'callAudio'} autoPlay playsInline muted={muted} />
+    {blocked&&<button className="secondary" onClick={()=>void ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Enable playback</button>}
+  </>
+}
+export function CallOverlay({calls,userId}:{calls:Calling;userId?:string}){
+  const c=calls.call
+  if(!c&&!calls.working&&!calls.error)return null
+  const incoming=c?.callee===userId&&c?.state==='ringing'
+  return <section className="callOverlay" role="dialog" aria-label="GymQuest call">
+    <div className="callPanel">
+      <h2>{c?.name??'GymQuest call'}</h2>
+      <p role="status">{incoming?'Incoming '+c?.mode+' call':calls.state||calls.error}</p>
+      {calls.error&&calls.state&&<p role="alert">{calls.error}</p>}
+      {c?.state==='accepted'&&<>
+        <Media stream={calls.remote} video={c.mode==='video'}/>
+        {c.mode==='video'&&<Media stream={calls.local} muted video/>}
+      </>}
+      <div className="callActions">
+        {incoming?<>
+          <button className="primary" disabled={calls.working} onClick={()=>void calls.accept()}>{c?.mode==='video'?<Video/>:<Phone/>} Accept</button>
+          <button className="danger" onClick={()=>void calls.decline()}><PhoneOff/> Decline</button>
+        </>:c||calls.working?<>
+          {calls.local&&<button className="secondary" onClick={calls.mute}>{calls.muted?<MicOff/>:<Mic/>}{calls.muted?'Unmute':'Mute'}</button>}
+          {calls.local&&c?.mode==='video'&&<button className="secondary" onClick={calls.camera}>{calls.cameraOff?<VideoOff/>:<Video/>}{calls.cameraOff?'Camera on':'Camera off'}</button>}
+          <button className="danger" onClick={()=>void calls.stop()}><PhoneOff/> End</button>
+        </>:<button className="secondary" onClick={calls.dismiss}>Dismiss</button>}
+      </div>
+    </div>
+  </section>
+}
