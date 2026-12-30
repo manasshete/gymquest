@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ecf8f5">
+  <meta name="description" content="Preview GymQuest for Android. Plan workouts, learn exercises and track habits with friends. Download the APK directly.">
+  <title>GymQuest — Download for Android</title>
+  <link rel="icon" href="/barbell.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./tour.js"></script>
+</head>
+<body>
+  <div class="hero" id="preview">
+    <header>
+      <a class="brand" href="#preview"><span aria-hidden="true"></span>GymQuest</a>
+      <nav><a href="#preview">App preview</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav>
+      <a class="web" href="/">Open web app <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="eyebrow"><i></i> Available on Android</div>
+        <h1>Build strength.<br><em>Build habits.</em></h1>
+        <p>Plan your workouts, track every set and stay consistent with friends. All in one fitness app.</p>
+        <div class="actions">
+          <a class="cta" href="/GymQuest.apk" download="GymQuest.apk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18a10 10 0 0 1 20 0Z" fill="currentColor"/><path d="m5 5 3 5m11-5-3 5"/><path stroke="#0b3939" stroke-width="2.4" d="M7.5 14h.1m8.8 0h.1"/></svg>
+            Download APK
+          </a>
+          <button id="play"><span><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></span><b>Play tour</b></button>
+        </div>
+        <small>Free download <span>·</span> Android 8.0+ <span>·</span> <span id="size">APK</span></small>
+      </div>
+      <section id="gallery" aria-label="Interactive app preview" aria-roledescription="carousel">
+        <div class="stage">
+          <div class="orbit"></div><div class="orbit two"></div>
+          <div class="phones">
+            <button class="phone center" data-name="Dashboard" aria-label="Dashboard" aria-pressed="true"><img src="../docs/screenshots/dashboard.png" alt="Today's workout, weekly schedule and daily habits"></button>
+            <button class="phone right" data-name="Progress" aria-label="Progress" aria-pressed="false"><img src="../docs/screenshots/progress.png" alt="Weekly set counts and all-time training totals"></button>
+            <button class="phone left" data-name="Exercise guide" aria-label="Exercise guide" aria-pressed="false"><img src="../docs/screenshots/exercise-guide.png" alt="Incline press with start and finish photos"></button>
+          </div>
+        </div>
+        <div class="controls">
+          <button aria-label="Previous screen" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <div aria-live="polite"><strong>Dashboard</strong><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+          <button aria-label="Next screen" id="next"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <section class="features" id="features" aria-label="Features">
+    <article><svg viewBox="0 0 24 24"><path d="m7 7 10 10M3 6l3-3 3 3-3 3ZM15 18l3-3 3 3-3 3ZM2 3l1-1m18 20 1-1"/></svg><h2>Workout plans</h2><p>Pick a split or build your own weekly routine.</p></article>
+    <article><svg viewBox="0 0 24 24"><path d="M4 20v-6m8 6V4m8 16V9"/></svg><h2>Progress tracking</h2><p>Review sets, training time and weekly trends.</p></article>
+    <article><svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 1-6-7.5M8 11l4 4 9-11"/></svg><h2>Daily habits</h2><p>Build streaks and break one bad habit at a time.</p></article>
+    <article><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg><h2>Train together</h2><p>Chat with friends and join a shared workout.</p></article>
+  </section>
+  <section id="faq">
+    <h2>Questions? <em>Answered.</em></h2>
+    <details><summary>How do I install GymQuest on Android?</summary><p>Tap <a download="GymQuest.apk" href="/GymQuest.apk">Download APK</a> on your phone. Open GymQuest.apk from Downloads and tap Install. If prompted, allow your browser to install this app. You can turn that permission off again afterwards.</p></details>
+    <details><summary>Can I use GymQuest on iPhone or desktop?</summary><p>Yes. <a href="/">Open the web app</a> in your browser. The APK is for Android phones running Android 8.0 or newer.</p></details>
+    <details><summary>Can I keep my progress across devices?</summary><p>Sign in with the same account on each device to sync your workouts and habits.</p></details>
+  </section>
+  <footer><a class="brand" href="#preview"><span aria-hidden="true"></span>GymQuest</a><a href="#preview">Back to top ↑</a></footer>
+</body>
+</html>
