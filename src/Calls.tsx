@@ -87,14 +87,30 @@ export function useCalls(userId:string|undefined) {
     const {data:ice,error:iceError}=await client!.rpc('gymquest_call_ice',{room_id:room}).abortSignal(AbortSignal.timeout(12000))
     if(iceError)throw new Error('Unable to configure the call connection.')
     if(token!==generation.current||!active.current)throw new Error('Call cancelled.')
-    const media=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==='video'})
+    const media=await navigator.mediaDevices.getUserMedia({
+      audio:true,
+      video:mode==='video' ? {width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:30}} : false,
+    })
     if(!active.current||token!==generation.current){media.getTracks().forEach(t=>t.stop());throw new Error('Call cancelled.')}
     stream.current=media;setLocal(media)
     const connection=new RTCPeerConnection({iceServers:ice as RTCIceServer[]})
     peer.current=connection
     media.getTracks().forEach(track=>connection.addTrack(track,media))
+    // Some Android WebViews advertise hardware codecs that fail when the first frame arrives.
+    if (mode === 'video' && window.GymQuestCalls) {
+      const codecs = RTCRtpSender.getCapabilities?.('video')?.codecs ?? []
+      const vp8 = codecs.filter(codec => codec.mimeType.toLowerCase() === 'video/vp8')
+      const video = connection.getTransceivers().find(item => item.sender.track?.kind === 'video')
+      if (vp8.length && video?.setCodecPreferences) {
+        video.setCodecPreferences([...vp8, ...codecs.filter(codec => !vp8.includes(codec))])
+      }
+    }
     const received=new MediaStream()
-    connection.ontrack=e=>{if(peer.current!==connection)return;received.addTrack(e.track);setRemote(new MediaStream(received.getTracks()))}
+    connection.ontrack=e=>{
+      if (peer.current !== connection) return
+      received.addTrack(e.track)
+      setRemote(received)
+    }
     connection.onconnectionstatechange=()=>{
       if(peer.current!==connection)return
       if(connection.connectionState==='connected'){
@@ -212,7 +228,8 @@ function Media({stream,muted=false,video}:{stream:MediaStream|null;muted?:boolea
     if(stream)void el.play().catch(()=>setBlocked(true))
     return ()=>{el.srcObject=null}
   },[stream])
-  return <><video ref={ref} className={video?'callVideo':'callAudio'} autoPlay playsInline muted={muted} />
+  return <><video ref={ref} className={video?'callVideo':'callAudio'} autoPlay playsInline muted={muted}
+    onClick={() => void ref.current?.play().catch(() => setBlocked(true))} />
     {blocked&&<button className="secondary" onClick={()=>void ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Enable playback</button>}
   </>
 }
