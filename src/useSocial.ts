@@ -3,6 +3,7 @@ import { client } from './client'
 import type { Data, Workout } from './model'
 
 type Member = { id: string; name: string; accepted: boolean }
+type Photo = { id: string; avatar: number; photo: string | null }
 type Participant = { id: string; completed: number; status: 'training' | 'finished'; done: string[] | null }
 export type Room = {
   id: string
@@ -35,7 +36,11 @@ export function useSocial(
   const [selected, select] = useState<string>()
   const queue = useRef(Promise.resolve())
   const refreshPending = useRef(false)
-  const registeredName = useRef<string | undefined>(undefined)
+  const [registered, setRegistered] = useState(false)
+  const [photos, setPhotos] = useState<Record<string, Photo>>({})
+  const [refreshCount, retry] = useState(0)
+  const profileRef = useRef(data)
+  profileRef.current = data
   const updateRef = useRef(update)
   updateRef.current = update
 
@@ -71,16 +76,15 @@ export function useSocial(
   const shared = data.active?.shared
   const pending = data.sessionUpdate
   const done = data.active?.done
-  const enabled = !!userId && (visible || !!shared || !!pending)
+  const enabled = !!userId && (!registered || visible || !!shared || !!pending)
   useEffect(() => {
     if (!enabled) return
     const refresh = () => {
       if (document.hidden || refreshPending.current) return
       refreshPending.current = true
-      const register = visible && registeredName.current !== data.name
-      const task = register ? request('profile', { name: data.name }) : request('list')
-      void task.then(() => {
-        if (register) registeredName.current = data.name
+      void request('list').then(async (result) => {
+        if (!result) await request('profile', { name: profileRef.current.name })
+        setRegistered(true)
       }).catch(() => setOffline(true)).finally(() => { refreshPending.current = false })
     }
     refresh()
@@ -92,7 +96,58 @@ export function useSocial(
       window.removeEventListener('online', refresh)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [enabled, visible, data.name, request])
+  }, [enabled, refreshCount, request])
+
+  const friendIds = (directory?.rooms ?? []).flatMap((room) =>
+    room.title === null && room.accepted
+      ? room.members.filter((member) => member.accepted && member.id !== userId).map((member) => member.id)
+      : []).sort().join(',')
+
+  useEffect(() => {
+    if (!userId || !registered) return
+    const controller = new AbortController()
+    const local = profileRef.current
+    void client!.rpc('gymquest_profile_photos', { people: [userId] }).abortSignal(controller.signal)
+      .then(({ data, error }) => {
+        const own = (data as Photo[] | null)?.[0]
+        if (!error && !controller.signal.aborted && own &&
+          profileRef.current.photo === local.photo && profileRef.current.avatar === local.avatar &&
+          (own.photo !== (local.photo ?? null) || own.avatar !== local.avatar)) {
+          updateRef.current({ photo: own.photo ?? undefined, avatar: own.avatar })
+        }
+      })
+    return () => controller.abort()
+  }, [userId, registered])
+
+  useEffect(() => {
+    if (!visible || !friendIds) return
+    const controller = new AbortController()
+    const people = friendIds.split(',')
+    async function refresh() {
+      const latest: Record<string, Photo> = {}
+      for (let i = 0; i < people.length; i += 30) {
+        const { data, error } = await client!.rpc('gymquest_profile_photos', { people: people.slice(i, i + 30) })
+          .abortSignal(controller.signal)
+        if (error || controller.signal.aborted) return
+        for (const photo of data as Photo[]) latest[photo.id] = photo
+      }
+      setPhotos(latest)
+    }
+    const load = () => void refresh().catch(() => {})
+    load()
+    const timer = window.setInterval(load, 30000)
+    return () => {
+      controller.abort()
+      window.clearInterval(timer)
+    }
+  }, [visible, friendIds])
+
+  async function saveProfile(name: string, avatar: number, photo?: string) {
+    await request('profile', { name, explicit: true })
+    const { error } = await client!.rpc('gymquest_profile_photo', { avatar_index: avatar, image: photo ?? null })
+      .abortSignal(AbortSignal.timeout(12000))
+    if (error) throw error
+  }
 
   useEffect(() => {
     if (!userId || (!pending && !shared)) return
@@ -124,7 +179,8 @@ export function useSocial(
     setError('')
     select(id)
   }, [])
-  return { userId, directory, busy, error, offline, act, selected, choose }
+  return { userId, directory, busy, error, offline, act, selected, choose, photos, saveProfile,
+    retry: () => retry((count) => count + 1) }
 }
 
 export type Social = ReturnType<typeof useSocial>

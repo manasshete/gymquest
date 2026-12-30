@@ -2,39 +2,40 @@ import { useRef, useState } from 'react'
 import { Camera, Trash2 } from 'lucide-react'
 import { Avatar } from './Icons'
 
-// Keep only a small square image in the user's local profile, without the original file metadata.
+// Create a small JPEG without retaining the original metadata.
 async function profilePhoto(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     throw new Error('Choose a JPG, PNG or WebP image.')
   }
   if (file.size > 15 * 1024 * 1024) throw new Error('Choose a photo smaller than 15 MB.')
-  const url = URL.createObjectURL(file)
-  try {
-    const image = new Image()
-    image.src = url
-    await image.decode()
-    const size = Math.min(image.naturalWidth, image.naturalHeight)
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = Math.min(size, 384)
-    const context = canvas.getContext('2d')
-    if (!context || !size) throw new Error('Could not read this picture.')
-    context.fillStyle = '#ffffff'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(
-      image,
-      (image.naturalWidth - size) / 2,
-      (image.naturalHeight - size) / 2,
-      size,
-      size,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    )
-    return canvas.toDataURL('image/jpeg', 0.86)
-  } finally {
-    URL.revokeObjectURL(url)
-  }
+  const url = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Could not read this picture.'))
+    reader.readAsDataURL(file)
+  })
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  const size = Math.min(image.naturalWidth, image.naturalHeight)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = Math.min(size, 256)
+  const context = canvas.getContext('2d')
+  if (!context || !size) throw new Error('Could not read this picture.')
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(
+    image,
+    (image.naturalWidth - size) / 2,
+    (image.naturalHeight - size) / 2,
+    size,
+    size,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  )
+  return canvas.toDataURL('image/jpeg', 0.8)
 }
 
 type Props = {

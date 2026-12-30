@@ -4,6 +4,7 @@ import type { Panel } from './Dialogs'
 import { ChallengeButton, type Challenges } from './Challenges'
 import { Athletes } from './Athletes'
 import type { Data, Shared } from './model'
+import { Avatar } from './Icons'
 import { readMessages, type Message, type Room, type Social } from './useSocial'
 import './friends.css'
 
@@ -66,18 +67,21 @@ export function Friends(props: Props) {
         </button>}
       </div>
       {error && <p className="card" role="alert">{error}</p>}
-      {offline && <p className="card" role="status">Reconnecting to friends…</p>}
-      {!directory ? <p role="status">Loading friends…</p> : room ? (
+      {offline && <div className="card">
+        <p role="status">Could not refresh friends. Check your connection and try again.</p>
+        <button type="button" className="secondary" onClick={social.retry}>Retry</button>
+      </div>}
+      {!directory ? !offline && <p role="status">Loading friends…</p> : room ? (
         <Conversation key={room.id} {...props} room={room} friends={friends} />
       ) : (
         <div className="panels">
           <div className="socialStack">
             <ChallengeButton challenges={props.challenges} open={() => props.open({ kind: 'challenges' })} />
+            <Athletes />
             <section className="card">
               <h2><UserPlus /> Add friends</h2>
               <p>Share your code with a friend or enter theirs.</p>
               <div className="friendCode">
-            <Athletes />
                 <b>{directory.code}</b>
                 <button className="textBtn" onClick={async () => {
                   try {
@@ -133,9 +137,13 @@ export function Friends(props: Props) {
               </form>
             ) : <button className="secondary" onClick={() => setCreating(true)}><Plus /> New group</button>)}
             {!list.length && !creating && <p>{groups ? 'Create a group and invite friends to train together.' : 'Accepted friends will appear here.'}</p>}
-            {list.map((r) => (
+            {list.map((r) => {
+              const friend = partner(r, userId)
+              const picture = friend && social.photos[friend.id]
+              return (
               <button className="row socialRoom" key={r.id} onClick={() => choose(r.id)}>
-                <span className="socialIcon">{r.title ? <Users /> : roomName(r, userId).charAt(0).toUpperCase()}</span>
+                {r.title ? <span className="socialIcon"><Users /></span> :
+                  <Avatar name={roomName(r, userId)} index={picture?.avatar ?? 0} photo={picture?.photo ?? undefined} />}
                 <div>
                   <b>{roomName(r, userId)}</b>
                   <small>{r.session ? 'Training now · ' + r.session.workout.name :
@@ -143,7 +151,8 @@ export function Friends(props: Props) {
                 </div>
                 <ChevronRight />
               </button>
-            ))}
+              )
+            })}
           </section>
         </div>
       )}

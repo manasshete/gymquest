@@ -67,6 +67,8 @@ export function Dialogs(props: Props) {
   const [avatar, setAvatar] = useState(data.avatar)
   const [photo, setPhoto] = useState(data.photo)
   const [readingPhoto, setReadingPhoto] = useState(false)
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [profileError, setProfileError] = useState(false)
   const [goal, setGoal] = useState(data.goal)
   const [draft, setDraft] = useState({ plan: data.plan, workouts: data.workouts, goal: data.goal })
   const [split, setSplit] = useState('')
@@ -112,13 +114,20 @@ export function Dialogs(props: Props) {
         </div>
         {p.kind === 'profile' && (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault()
-              if (!name.trim() || readingPhoto) return
+              if (!name.trim() || readingPhoto || savingProfile) return
               const safe = privateName(name, props.email)
-              if (safe !== data.name && props.social.userId && props.social.directory)
-                void props.social.act('profile', { name: safe, explicit: true })
-              save({ name: safe, avatar, photo })
+              setProfileError(false)
+              setSavingProfile(true)
+              try {
+                if (props.social.userId) await props.social.saveProfile(safe, avatar, photo)
+                save({ name: safe, avatar, photo })
+              } catch {
+                setProfileError(true)
+              } finally {
+                setSavingProfile(false)
+              }
             }}
           >
             <ProfilePicture
@@ -134,15 +143,16 @@ export function Dialogs(props: Props) {
               Display name
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} required />
             </label>
-            {props.email && <p>Friends see your display name. An email username is replaced with Athlete.</p>}
+            {props.email && <p>Saving shares your display name and photo with accepted friends. An email username is replaced with Athlete.</p>}
             {props.email && <p className="accountEmail">{props.email}</p>}
             <p>
               {props.email
                 ? 'Workout history and habits sync with your account. Active workouts and plans stay on this device.'
                 : 'Your workouts and progress are saved on this device.'}
             </p>
-            <button className="primary" disabled={!name.trim() || readingPhoto}>
-              Save Profile
+            {profileError && <p role="alert">Could not save your profile. Check your connection and try again.</p>}
+            <button className="primary" disabled={!name.trim() || readingPhoto || savingProfile}>
+              {savingProfile ? 'Saving…' : 'Save Profile'}
             </button>
             {props.signOut && (
               <button
