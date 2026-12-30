@@ -259,6 +259,23 @@ select {
   max-height: 18rem;
   overflow: auto;
 }
+.trainer, .trainer form, .trainerPlan {
+  display: grid;
+  gap: .75rem;
+}
+.trainerWeek {
+  display: grid;
+  gap: .35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.trainerWeek li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 1fr);
+  gap: .5rem;
+  padding-block: .35rem;
+}
 .athleteList {
   display: grid;
   gap: .5rem;

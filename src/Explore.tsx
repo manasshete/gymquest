@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, Search, Share2 } from 'lucide-react'
 import { dayNames, repLabel, type Data, type Workout } from './model'
 import { categories, programs, routines, saveRoutines } from './programs'
+import { Trainer, trainerLink } from './TrainerPanel'
 
 const goals = ['Build muscle', 'Get stronger', 'Improve conditioning']
 const fromLink = () => location.hash.match(/^#workouts\/program\/([a-z-]+)$/)?.[1]
@@ -12,7 +13,8 @@ function RoutineDetails({ workout }: { workout: Workout }) {
 }
 
 export function Explore({ data, update }: { data: Data; update: (change: Partial<Data>) => void }) {
-  const [open, setOpen] = useState(() => !!fromLink())
+  const [open, setOpen] = useState(() => !!fromLink() || location.hash === trainerLink)
+  const [training, setTraining] = useState(() => location.hash === trainerLink)
   const [id, select] = useState(fromLink)
   const [level, setLevel] = useState('')
   const [equipment, setEquipment] = useState('')
@@ -25,7 +27,9 @@ export function Explore({ data, update }: { data: Data; update: (change: Partial
     const read = () => {
       const linked = fromLink()
       select(linked)
-      if (linked) setOpen(true)
+      const trainer = location.hash === trainerLink
+      setTraining(trainer)
+      if (linked || trainer) setOpen(true)
     }
     window.addEventListener('hashchange', read)
     return () => window.removeEventListener('hashchange', read)
@@ -44,19 +48,22 @@ export function Explore({ data, update }: { data: Data; update: (change: Partial
   if (!open) return <button className="secondary" onClick={() => setOpen(true)}><Search /> Explore Routines</button>
   return <section className="card explore">
     <div className="sectionHead">
-      <h2>{program ? program.name : 'Explore Workouts'}</h2>
+      <h2>{training ? 'Personalized Trainer' : program ? program.name : 'Explore Workouts'}</h2>
       <button className="textBtn" onClick={() => {
-        if (id) {
+        if (training) {
+          setTraining(false)
+          if (location.hash === trainerLink) location.hash = '#workouts'
+        } else if (id) {
           select(undefined)
           if (fromLink()) location.hash = '#workouts'
         } else setOpen(false)
         setReplace(false)
         setNotice('')
         setShareUrl('')
-      }}><ArrowLeft /> {id ? 'Back to explore' : 'Close'}</button>
+      }}><ArrowLeft /> {id || training ? 'Back to explore' : 'Close'}</button>
     </div>
     {notice && <p role="status">{notice}</p>}
-    {program ? <>
+    {training ? <Trainer data={data} update={update} /> : program ? <>
       <p>{program.level} · {program.goal} · {program.equipment}</p>
       <p>{program.description}</p>
       <div className="actions">
@@ -86,6 +93,7 @@ export function Explore({ data, update }: { data: Data; update: (change: Partial
         <RoutineDetails workout={workout} />
       </details>)}
     </> : <>
+      <a className="secondary" href={trainerLink}>Personalized Trainer</a>
       <h3>Find a program</h3>
       <div className="exploreFilters">
         <label>Experience<select value={level} onChange={(event) => setLevel(event.target.value)}>

@@ -18,6 +18,7 @@ GymQuest helps you plan training days, log sets and build daily habits on your p
 - **Workout library** includes Upper Body, Lower Body, Push Day, Pull Day, Full Body and Core routines. Search by workout or exercise name.
 - **Custom routines** let you create, edit and delete workouts. Set an estimated duration, exercises, sets, rep targets or ranges, and per-side instructions.
 - **Weekly calendar** lets you browse weeks, edit your repeating plan or swap a single date for another workout or a rest day.
+- **Personalized Trainer** builds a weekly plan using your goal, experience, available equipment, and training days. Find it under **Workouts → Explore Routines**. Preview the plan, save its routines, or apply it to this device's repeating schedule.
 
 ### Workout splits
 
