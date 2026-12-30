@@ -1,0 +1,78 @@
+.focusButton {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  margin-top: 12px;
+  background: #ffffff80;
+  border-radius: 18px;
+  text-align: left;
+  font-size: 15px;
+}
+.focusButton span, .focusPanel .row span, .focusPanel h3 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.focusButton small, .focusPanel .row span small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.focusPanel progress {
+  width: 100%;
+  display: block;
+  height: 9px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  accent-color: var(--green);
+}
+.focusTools, .focusDates {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.focusTools button {
+  width: 38px;
+  height: 38px;
+  background: #ffffff80;
+  border-radius: 50%;
+}
+.focusDates {
+  margin-top: 20px;
+  padding: 4px;
+  background: #12373b14;
+  border-radius: 25px;
+}
+.focusDates button, .focusPanel .actions button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.focusDates button[aria-pressed="true"] {
+  background: white;
+}
+.focusPanel .actions button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+.focusPanel > button, .focusForm .textBtn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+}
+.focusPanel > h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+.focusPanel p {
+  margin: 10px 0;
+}
+.focusForm input {
+  font-size: 16px;
+}

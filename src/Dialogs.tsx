@@ -14,16 +14,17 @@ import {
   X,
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, Workout } from './model'
-import { dayNames, duration, elapsedMs, planned, repLabel, showDate, toggle, totalSets } from './model'
+import { dayNames, duration, elapsedMs, planned, repLabel, showDate, toggle, totalSets, uid } from './model'
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 import { exerciseGuide } from './exerciseGuides'
 import { TrainingTogether } from './Friends'
 import type { Social } from './useSocial'
+import { FocusPanel } from './FocusHabit'
 
 export type Panel =
-  | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' }
+  | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' | 'focus' }
   | { kind: 'create'; existing?: Workout }
   | { kind: 'swap' | 'day'; day: string }
   | { kind: 'preview'; workout: Workout }
@@ -44,6 +45,7 @@ const titles = {
   goal: 'Weekly goal',
   schedule: 'Weekly plan',
   habits: 'Daily habits',
+  focus: 'Break a habit',
   create: 'New workout',
   session: 'Workout',
   swap: 'Change workout',
@@ -51,8 +53,6 @@ const titles = {
   preview: 'Workout',
   log: 'Workout summary',
 }
-const uid = () =>
-  crypto.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
 export function Dialogs(props: Props) {
   const { panel: p, close, open, data, today, update } = props
   const ref = useRef<HTMLDialogElement>(null)
@@ -225,6 +225,9 @@ export function Dialogs(props: Props) {
           </>
         )}
         {p.kind === 'habits' && <EditHabits initial={data.habits} save={(habits) => save({ habits })} />}
+        {p.kind === 'focus' && (
+          <FocusPanel habits={data.focus ?? []} today={today} save={(focus) => update({ focus })} />
+        )}
         {p.kind === 'create' && (
           <WorkoutEditor
             existing={p.existing}

@@ -7,6 +7,15 @@ export type Shared = { room: string; session: string }
 export type Active = { workout: Workout; done: string[]; start: number | null; elapsed: number; shared?: Shared }
 export type Log = { id: string; day: string; workout: Workout; seconds: number; done: string[] }
 export type Habit = { id: string; name: string; icon: string }
+export type FocusHabit = {
+  id: string
+  name: string
+  alternative: string
+  goal: number
+  created: number
+  finished?: string
+  days: Record<string, boolean>
+}
 export type Data = {
   name: string
   goal: number
@@ -16,6 +25,7 @@ export type Data = {
   plan: string[]
   swaps: Record<string, string>
   habits: Habit[]
+  focus?: FocusHabit[]
   checks: Record<string, string[]>
   logs: Log[]
   active?: Active
@@ -36,6 +46,17 @@ export function shift(key: string, n: number) {
   return dateKey(d)
 }
 export const weekday = (key: string) => (dateOf(key).getDay() + 6) % 7
+export function focusStats(habit: FocusHabit, today: string) {
+  const end = habit.finished ?? today
+  const avoided = Object.keys(habit.days).filter((day) => day <= end && habit.days[day]).length
+  let cursor = habit.days[end] === undefined ? shift(end, -1) : end
+  let streak = 0
+  while (habit.days[cursor]) {
+    streak++
+    cursor = shift(cursor, -1)
+  }
+  return { avoided, streak }
+}
 export const weekOf = (key: string) => Array.from({ length: 7 }, (_, i) => shift(key, i - weekday(key)))
 export const showDate = (
   key: string,
@@ -71,6 +92,8 @@ export function toggle(list: string[], id: string) {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
 }
 export const storeKey = 'gymquest-v1'
+export const uid = () =>
+  crypto.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
 function workout(id: string, name: string, minutes: number, moves: [string, number, number][]): Workout {
   return { id, name, minutes, moves: moves.map(([name, sets, reps]) => ({ name, sets, reps })) }
 }

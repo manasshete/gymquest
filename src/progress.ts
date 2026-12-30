@@ -1,12 +1,19 @@
-import type { Data, Habit, Log } from './model.ts'
+import type { Data, FocusHabit, Habit, Log } from './model.ts'
 
-export type Entry = { entry_key: string; payload: Log | Habit | true | null }
+type FocusPlan = Omit<FocusHabit, 'days'>
+export type Entry = { entry_key: string; payload: Log | Habit | FocusPlan | boolean | null }
 export type Pending = Record<string, { entry: Entry; importOnly: boolean }>
 
 function entries(data: Data) {
   const all = new Map<string, Entry['payload']>()
   for (const log of data.logs) all.set('log:' + log.id, log)
   for (const habit of data.habits) all.set('habit:' + habit.id, habit)
+  for (const { days, ...plan } of data.focus ?? []) {
+    all.set('focus:' + plan.id, plan)
+    for (const [day, avoided] of Object.entries(days)) {
+      all.set('focusday:' + plan.id + ':' + day, avoided)
+    }
+  }
   for (const [day, ids] of Object.entries(data.checks)) {
     for (const id of ids) all.set('check:' + day + ':' + id, true)
   }
@@ -45,6 +52,7 @@ export function combineProgress(local: Data, remote: Entry[], pending: Pending):
   }
   const logs: Log[] = []
   const habits: Habit[] = []
+  const focus = new Map<string, FocusHabit>()
   const checks: Data['checks'] = {}
   const hasHabits = [...merged.keys()].some((key) => key.startsWith('habit:'))
   for (const [key, value] of merged) {
@@ -54,12 +62,22 @@ export function combineProgress(local: Data, remote: Entry[], pending: Pending):
       logs.push(value)
     } else if (kind === 'habit' && typeof value === 'object' && 'icon' in value && value.id === id) {
       habits.push(value)
+    } else if (kind === 'focus' && typeof value === 'object' && 'alternative' in value && value.id === id) {
+      focus.set(id, { ...value, days: {} })
     } else if (kind === 'check' && value === true && habit) {
       checks[id] ??= []
       checks[id].push(habit)
     }
   }
+  // A slip is a recorded false value. A null entry removes a check-in.
+  for (const [key, value] of merged) {
+    if (!key.startsWith('focusday:') || typeof value !== 'boolean') continue
+    const [, id, day] = key.split(':')
+    const plan = focus.get(id)
+    if (plan && day) plan.days[day] = value
+  }
   logs.sort((a, b) => b.day.localeCompare(a.day))
   habits.reverse()
-  return { ...local, logs, habits: hasHabits ? habits : local.habits, checks }
+  const queue = [...focus.values()].sort((a, b) => a.created - b.created || a.id.localeCompare(b.id))
+  return { ...local, logs, habits: hasHabits ? habits : local.habits, checks, focus: queue }
 }

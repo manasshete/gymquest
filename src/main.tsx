@@ -57,6 +57,7 @@ import { useProgress } from './useProgress'
 import { Friends } from './Friends'
 import { useSocial } from './useSocial'
 import { useNotifications } from './notifications'
+import { FocusButton } from './FocusHabit'
 
 const pages = {
   Dashboard: House,
@@ -622,6 +623,7 @@ function Habits({ data, today, open, update }: Controls) {
           Add a habit
         </button>
       )}
+      <FocusButton habits={data.focus ?? []} today={today} onClick={() => open({ kind: 'focus' })} />
     </section>
   )
 }
