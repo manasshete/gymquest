@@ -18,6 +18,7 @@ create index on gq_social.calls(caller, expires);
 create index on gq_social.calls(callee, expires);
 create index on gq_social.calls(expires);
 revoke all on gq_social.calls from public, anon, authenticated;
+alter table gq_social.calls enable row level security;
 create function public.gymquest_calls(op text, args jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
