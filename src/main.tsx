@@ -48,6 +48,7 @@ import {
   toggle,
   weekOf,
   totalSets,
+  uid,
 } from './model'
 import type { Data, Log, Workout } from './model'
 import { Dialogs, type Panel } from './Dialogs'
@@ -632,7 +633,7 @@ function Habits({ data, today, open, update }: Controls) {
     </section>
   )
 }
-function Library({ data, open }: Controls) {
+function Library({ data, open, update }: Controls) {
   return (
     <>
       <div className="pageTitle">
@@ -642,11 +643,17 @@ function Library({ data, open }: Controls) {
           New Workout
         </button>
       </div>
-      {data.active && (
+      {data.active ? (
         <button className="secondary" onClick={() => open({ kind: 'session' })}>
           <Play />
           Resume {data.active.workout.name}
         </button>
+      ) : (
+        <button className="secondary" onClick={() => {
+          update({ active: { workout: { id: uid(), name: 'Quick Workout', minutes: 30, moves: [] },
+            start: Date.now(), elapsed: 0, done: [] } })
+          open({ kind: 'session' })
+        }}><Play /> Start Empty Workout</button>
       )}
       <button className="secondary" onClick={() => open({ kind: 'schedule' })}>
         <CalendarDays /> Choose workout split

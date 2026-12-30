@@ -4,8 +4,31 @@ export type Exercise = { name: string; sets: number; reps: number | string; perS
 export const repLabel = (move: Exercise) => move.reps + ' reps' + (move.perSide ? ' per side' : '')
 export type Workout = { id: string; name: string; minutes: number; moves: Exercise[] }
 export type Shared = { room: string; session: string }
-export type Active = { workout: Workout; done: string[]; start: number | null; elapsed: number; shared?: Shared }
-export type Log = { id: string; day: string; workout: Workout; seconds: number; done: string[] }
+export type SetRecord = { reps?: number; kg?: number }
+type WorkoutDetails = { sets?: Record<string, SetRecord>; notes?: Record<number, string> }
+export type Active = WorkoutDetails & {
+  workout: Workout; done: string[]; start: number | null; elapsed: number; shared?: Shared; restUntil?: number
+}
+export type Log = WorkoutDetails & { id: string; day: string; workout: Workout; seconds: number; done: string[] }
+
+export function trainingVolume(log: Log) {
+  return log.workout.moves.reduce((total, move, i) =>
+    total + Array.from({ length: move.sets }, (_, j) => i + '-' + j).reduce((sum, id) => {
+      const set = log.sets?.[id]
+      if (!set || !log.done.includes(id)) return sum
+      return sum + (set.reps ?? 0) * (set.kg ?? 0) * (move.perSide ? 2 : 1)
+    }, 0), 0)
+}
+
+export function previousExercise(logs: Log[], name: string) {
+  const key = name.trim().toLowerCase()
+  for (const log of logs) {
+    const index = log.workout.moves.findIndex((move) => move.name.trim().toLowerCase() === key)
+    if (index >= 0 && log.done.some((id) => id.startsWith(index + '-') && log.sets?.[id])) {
+      return { log, index }
+    }
+  }
+}
 export type Habit = { id: string; name: string; icon: string }
 export type FocusHabit = {
   id: string

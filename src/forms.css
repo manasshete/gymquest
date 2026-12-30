@@ -198,6 +198,54 @@ select {
   align-items: center;
   gap: 10px;
 }
+
+.exercisePicker {
+  display: grid;
+  gap: .75rem;
+  margin-block: .75rem;
+}
+.exerciseResults {
+  max-height: min(40vh, 24rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.exerciseResult {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid currentColor;
+}
+.exerciseResult button[aria-pressed="true"],
+.setRow button[aria-pressed="true"] {
+  background: #124a4e;
+  color: white;
+}
+.setRows {
+  display: grid;
+  gap: .55rem;
+  margin-top: .55rem;
+}
+.setRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .4rem;
+}
+.setRow > span {
+  align-self: center;
+}
+.setRow label {
+  min-width: 0;
+}
+.setRow input {
+  width: 100%;
+  min-width: 0;
+}
+.previousSet {
+  grid-column: 2 / -1;
+}
 .inputs label:first-child {
   flex: 1;
   min-width: 0;

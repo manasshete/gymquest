@@ -14,11 +14,12 @@ import {
   X,
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, Workout } from './model'
-import { dayNames, duration, elapsedMs, planned, repLabel, showDate, toggle, totalSets, uid } from './model'
+import { dayNames, duration, elapsedMs, planned, previousExercise, repLabel, showDate, toggle, totalSets, trainingVolume, uid } from './model'
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 import { exerciseGuide } from './exerciseGuides'
+import { ExercisePicker } from './ExercisePicker'
 import { TrainingTogether } from './Friends'
 import { privateName } from './privateCache'
 import type { Social } from './useSocial'
@@ -421,7 +422,23 @@ function Summary({ log, close, remove }: { log: Log; close: () => void; remove: 
         {showDate(log.day, { dateStyle: 'medium' })} · {duration(log.seconds)} · {log.done.length} of{' '}
         {totalSets(log.workout)} sets
       </p>
+      {trainingVolume(log) > 0 && <p>Volume · {trainingVolume(log).toLocaleString(undefined, { maximumFractionDigits: 2 })} kg</p>}
       <Moves workout={log.workout} done={log.done} />
+      {log.workout.moves.map((move, i) => {
+        const entries = log.done.filter((id) => id.startsWith(i + '-') && log.sets?.[id])
+        const note = log.notes?.[i]
+        if (!entries.length && !note) return null
+        return <section key={i}><h3>{move.name}</h3>
+          {note && <p>{note}</p>}
+          {entries.map((id) => {
+            const set = log.sets![id]
+            return <p key={id}>Set {Number(id.split('-')[1]) + 1}
+              {set.reps != null && ' · ' + set.reps + ' reps'}
+              {set.kg != null && ' · ' + set.kg + ' kg'}
+            </p>
+          })}
+        </section>
+      })}
       <button className="primary" onClick={close}>
         Done
       </button>
@@ -449,17 +466,23 @@ function Summary({ log, close, remove }: { log: Log; close: () => void; remove: 
 function Session({ active: s, update, data, today, open, close, social }: Props & { active: Active }) {
   const [now, setNow] = useState(Date.now)
   const [mode, setMode] = useState<'track' | 'finish' | 'discard'>('track')
+  const [picker, setPicker] = useState(!s.workout.moves.length)
+  const [restSeconds, setRestSeconds] = useState(90)
   useEffect(() => {
-    if (s.start === null) return
+    if (s.start === null && !s.restUntil) return
     const id = setInterval(() => setNow(Date.now()), 500)
     return () => clearInterval(id)
-  }, [s.start])
+  }, [s.start, s.restUntil])
   const seconds = Math.floor(elapsedMs(s, now) / 1000)
+  const rest = Math.max(0, Math.ceil(((s.restUntil ?? 0) - now) / 1000))
   function pause() {
     update({ active: { ...s, elapsed: elapsedMs(s), start: null } })
   }
   function finish() {
-    const log = { day: today, id: uid(), seconds, done: s.done, workout: s.workout }
+    const log: Log = { day: today, id: uid(), seconds: Math.floor(elapsedMs(s) / 1000), done: s.done,
+      workout: s.workout, notes: s.notes,
+      sets: Object.fromEntries(Object.entries(s.sets ?? {}).filter(([id, set]) =>
+        s.done.includes(id) && (set.reps != null || set.kg != null))) }
     update({
       active: undefined, logs: [log, ...data.logs],
       ...(s.shared && { sessionUpdate: { ...s.shared, done: s.done, status: 'finished' } }),
@@ -523,29 +546,79 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </button>
       </div>
       {s.shared && <TrainingTogether social={social} shared={s.shared} close={close} />}
+      {!!s.workout.moves.length && <div className="actions">
+        <label>Rest between sets
+          <select value={restSeconds} onChange={(event) => setRestSeconds(Number(event.target.value))}>
+            {[0, 30, 60, 90, 120, 180].map((value) => <option key={value} value={value}>{value ? value + ' sec' : 'Off'}</option>)}
+          </select>
+        </label>
+        {rest > 0 && <button className="secondary" onClick={() => update({ active: { ...s, restUntil: undefined } })}>
+          Rest {duration(rest)} · Skip
+        </button>}
+      </div>}
       <p>
         Tap each set when you finish it. {s.done.length} of {total} complete.
       </p>
-      {s.workout.moves.map((m, i) => (
+      {s.workout.moves.map((m, i) => {
+        const previous = previousExercise(data.logs, m.name)
+        return (
         <div key={i} className="move">
           <ExerciseHeading name={m.name} reps={repLabel(m) + (m.perSide ? '' : ' per set')} />
-          <div className="numbers">
+          <label>Exercise note
+            <input maxLength={240} value={s.notes?.[i] ?? ''}
+              onChange={(event) => update({ active: { ...s, notes: { ...s.notes, [i]: event.target.value } } })} />
+          </label>
+          <div className="setRows">
             {Array.from({ length: m.sets }, (_, j) => {
               const id = i + '-' + j
+              const done = s.done.includes(id)
+              const previousId = previous && previous.index + '-' + j
+              const last = previousId && previous?.log.done.includes(previousId) ? previous.log.sets?.[previousId] : undefined
+              const set = s.sets?.[id]
               return (
+                <div className="setRow" key={id}>
+                  <span>Set {j + 1}</span>
+                  {(['kg', 'reps'] as const).map((field) => <label key={field}>
+                    {field === 'kg' ? 'Weight (kg)' : 'Reps'}
+                    <input type="number" min={field === 'kg' ? 0 : 1} max={999}
+                      step={field === 'kg' ? 'any' : 1} defaultValue={set?.[field]}
+                      onChange={(event) => {
+                        const input = event.currentTarget
+                        if (input.validity.badInput || !input.validity.valid) return
+                        update({ active: { ...s, sets: { ...s.sets, [id]: {
+                          ...set, [field]: input.value === '' ? undefined : input.valueAsNumber,
+                        } } } })
+                      }} />
+                  </label>)}
                 <button
-                  key={j}
+                  className="secondary"
                   aria-label={m.name + ' set ' + (j + 1)}
-                  aria-pressed={s.done.includes(id)}
-                  onClick={() => update({ active: { ...s, done: toggle(s.done, id) } })}
+                  aria-pressed={done}
+                  onClick={(event) => {
+                    const inputs = event.currentTarget.parentElement?.querySelectorAll('input')
+                    if (!done && inputs && [...inputs].some((input) => !input.reportValidity())) return
+                    update({ active: { ...s, done: toggle(s.done, id),
+                      restUntil: !done && restSeconds ? Date.now() + restSeconds * 1000 : s.restUntil } })
+                  }}
                 >
                   {s.done.includes(id) ? <Check /> : j + 1}
                 </button>
+                {last && <small className="previousSet">Last time · {[last.kg != null ? last.kg + ' kg' : '',
+                  last.reps != null ? last.reps + ' reps' : ''].filter(Boolean).join(' · ')}</small>}
+                </div>
               )
             })}
           </div>
         </div>
-      ))}
+      )})}
+      {!s.shared && (picker ? <ExercisePicker room={50 - s.workout.moves.length} close={() => setPicker(false)}
+        guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
+        add={(moves) => {
+          update({ active: { ...s, workout: { ...s.workout, moves: [...s.workout.moves, ...moves] } } })
+          setPicker(false)
+        }} /> : <button className="secondary" disabled={s.workout.moves.length >= 50} onClick={() => setPicker(true)}>
+          <Plus /> Add exercises
+        </button>)}
       <button
         className="primary"
         disabled={!s.done.length}
@@ -635,9 +708,10 @@ function WorkoutEditor({
 }) {
   const [moves, setMoves] = useState(
     () =>
-      existing?.moves.map((m) => ({ ...m, id: uid() })) ?? [{ id: uid(), name: '', sets: 3, reps: 10 }],
+      existing?.moves.map((m) => ({ ...m, id: uid() })) ?? [],
   )
   const [confirm, setConfirm] = useState(false)
+  const [picker, setPicker] = useState(false)
   return (
     <form
       onSubmit={(e) => {
@@ -706,7 +780,6 @@ function WorkoutEditor({
             <button
               type="button"
               aria-label="Remove exercise"
-              disabled={moves.length === 1}
               onClick={() => setMoves(moves.filter((m) => m.id !== id))}
             >
               <Trash2 />
@@ -721,12 +794,19 @@ function WorkoutEditor({
       <button
         className="textBtn add"
         type="button"
-        onClick={() => setMoves([...moves, { id: uid(), name: '', sets: 3, reps: 10 }])}
+        disabled={moves.length >= 50}
+        onClick={() => setPicker(!picker)}
       >
         <Plus />
-        Add exercise
+        {picker ? 'Hide exercise library' : 'Add exercises'}
       </button>
-      <button className="primary">Save Workout</button>
+      {picker && <ExercisePicker room={50 - moves.length} close={() => setPicker(false)}
+        guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
+        add={(added) => {
+          setMoves([...moves, ...added.map((item) => ({ ...item, id: uid() }))])
+          setPicker(false)
+        }} />}
+      <button className="primary" disabled={!moves.length}>Save Workout</button>
       {existing &&
         (confirm ? (
           <>
