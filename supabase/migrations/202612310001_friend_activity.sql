@@ -4,6 +4,7 @@ create table gq_social.friend_activity (
  person uuid primary key references gq_social.profiles(id) on delete cascade,
  sharing boolean not null default false, live jsonb, live_until timestamptz
 );
+alter table gq_social.friend_activity enable row level security;
 revoke all on gq_social.friend_activity from public, anon, authenticated;
 create function public.gymquest_friend_activity(op text, share boolean default null, activity jsonb default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
