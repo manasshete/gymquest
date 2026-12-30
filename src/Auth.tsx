@@ -2,11 +2,49 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { client } from './client'
 import { disconnectNotifications } from './notifications'
+import { lockOtherAccounts, openCache, type ProgressCache } from './privateCache'
 import './auth.css'
 
 const redirect = 'https://gymquest-woad.vercel.app/'
 type Mode = 'Sign in' | 'Create account' | 'Reset password' | 'Set new password'
-type Account = { user: User | null; signOut?: () => Promise<void> }
+type Account = { user: User | null; signOut?: () => Promise<void>; cache: ProgressCache }
+
+function Unlock({ user, signOut, render }: Omit<Account, 'cache'> & { render: (account: Account) => React.ReactNode }) {
+  const [cache, setCache] = useState<ProgressCache>()
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
+  const id = user?.id
+  const email = user?.email
+  useEffect(() => {
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 15000)
+    let stopped = false
+    setFailed(false)
+    void openCache(id, email, async () => {
+      const { data, error } = await client!.rpc('gymquest_cache_key', { account_id: id })
+        .abortSignal(controller.signal)
+      if (error || typeof data !== 'string') throw Error('Could not unlock account')
+      return data
+    }, controller.signal).then((store) => {
+      if (!stopped) setCache(store)
+    }).catch(() => {
+      if (!stopped) setFailed(true)
+    }).finally(() => window.clearTimeout(timeout))
+    return () => {
+      stopped = true
+      controller.abort()
+      window.clearTimeout(timeout)
+    }
+  }, [id, email, attempt])
+  if (cache) return render({ user, signOut, cache })
+  return <main className="auth"><section className="card">
+    {failed ? <>
+      <p role="alert">Could not unlock your saved progress. Check your connection and device storage.</p>
+      <button className="primary" onClick={() => retry(n => n + 1)}>Try again</button>
+      {signOut && <button className="textBtn" onClick={() => void signOut().catch(() => setFailed(true))}>Sign out</button>}
+    </> : <p role="status">Opening your progress…</p>}
+  </section></main>
+}
 
 export function Auth({ render }: { render: (account: Account) => React.ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(client ? undefined : null)
@@ -16,6 +54,7 @@ export function Auth({ render }: { render: (account: Account) => React.ReactNode
   useEffect(() => {
     if (!client) return
     const { data } = client.auth.onAuthStateChange((event, session) => {
+      lockOtherAccounts(session?.user.id)
       if (!session) window.GymQuestNotifications?.signOut()
       setUser(session?.user ?? null)
       if (event === 'PASSWORD_RECOVERY') setMode('Set new password')
@@ -24,20 +63,17 @@ export function Auth({ render }: { render: (account: Account) => React.ReactNode
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (!client) return render({ user: null })
+  if (!client) return <Unlock user={null} render={render} />
   if (user === undefined) return <main className="auth"><p role="status">Checking your session…</p></main>
   if (user && mode !== 'Set new password') {
     const { auth } = client
-    return render({
-      user,
-      signOut: async () => {
+    return <Unlock key={user.id} user={user} render={render} signOut={async () => {
         await disconnectNotifications()
         const { error } = await auth.signOut({ scope: 'local' })
         if (error) throw error
         setMessage('')
         setMode('Sign in')
-      },
-    })
+      }} />
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {

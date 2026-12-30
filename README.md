@@ -43,7 +43,7 @@ Open **Workouts → Choose workout split** to preview a plan and adjust individu
 
 - **Supabase Auth** supports email and password registration, sign-in, sign-out and password resets.
 - **Cross-device progress** syncs saved workouts, habit lists and daily checkmarks under your account. Check **Profile** for sync status. Offline changes are saved locally and retried when you reconnect.
-- **Progress import** lets you bring earlier local records into your account. Sign in on each device with existing progress and choose **Import progress** when prompted.
+- **Private device storage** encrypts each account's offline records and removes the local unlock key at sign-out. Your first login on a device after this upgrade needs internet to secure your existing account data. Guest records without an account stay separate and cannot be imported into a signed-in account.
 - **Personal profile** lets you edit your name, pick an initials color or use a cropped JPEG, PNG or WebP photo up to 15 MB. Profile settings, active sessions, workout templates and schedules stay on each device.
 
 ## Friends and shared workouts
@@ -54,11 +54,13 @@ Choose a workout in a conversation and tap **Start session**. Other members can 
 
 ## Android
 
-Download [GymQuest.apk](https://gymquest-woad.vercel.app/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
+Download [GymQuest.apk](https://gymquest-woad.vercel.app/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. Open it online once for each account to migrate its local cache.
 
 GymQuest checks for web updates on launch and when you return to the Android app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection.
 
-Android 1.6.0 checks for new Android releases on launch and offers **Update now** on Home. You can also use **Profile → Check for updates**. The app downloads the signed APK from the production site and checks its package, version, checksum and signing certificate. Android asks you to approve installation and may first ask you to allow installs from GymQuest.
+Android 1.6.0 and later check for new Android releases on launch and offer **Update now** on Home. You can also use **Profile → Check for updates**. The app downloads the signed APK from the production site and checks its package, version, checksum and signing certificate. Android asks you to approve installation and may first ask you to allow installs from GymQuest.
+
+Install 1.7.0 to enable signature checks for automatic web updates. The app verifies each downloaded and cached page against the bundled public key, rejects older builds and falls back to the APK's bundled page if the cache is invalid. Earlier versions continue to receive the compatibility page until upgraded.
 
 Android 1.4.0 adds push notifications for friend requests, direct and group messages, and shared workout starts. Sign in and allow notifications on a phone with Google Play services. Use **Profile → Notifications** to manage the three channels. Requests open Friends, and messages and workout alerts open the relevant conversation. Alerts omit message text.
 
@@ -89,7 +91,11 @@ Apply the SQL files in `supabase/migrations` in filename order when setting up a
 
 For push delivery, enable Firebase Cloud Messaging HTTP v1 and configure the Vercel production secret `GYMQUEST_FCM_ACCOUNT` with the service account JSON. Set `GYMQUEST_PUSH_SECRET` in Vercel and store the same random value in Supabase Vault as `gymquest_push_secret`. The push migration uses pg_net to call `/api/push` after commit. For a different deployment, update the webhook URL in the migration and the Firebase project ID in `api/push.js`. Keep server credentials outside the repository and Android build.
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to enable login in development. With both variables absent, the local app uses the original offline profile. Vercel provides the public values through the Supabase integration. Push to `main` to deploy the website and the self-contained Android update at `/mobile.html`. The Android WebView permits requests to the configured Supabase host, so switching projects requires updating the host in MainActivity and rebuilding the APK.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to enable login in development. With both variables absent, the local app uses the original offline profile. Vercel provides the public values through the Supabase integration. Push to `main` to deploy the website, signed Android update at `/mobile.gq` and legacy `/mobile.html`. The Android WebView permits requests to the configured Supabase host, so switching projects requires updating the host in MainActivity and the signing script and rebuilding the APK.
+
+Production builds use the sensitive server variable `GYMQUEST_MOBILE_SIGNING_KEY` (base64 PKCS#8 RSA-3072). Keep it outside Git and client variables. It is separate from the APK keystore. The public key in `scripts/mobile-public.txt` is compiled into Android. Changing it requires a new APK. The signing script fails production builds if the key is absent or mismatched. Protect deploy access because production builds can sign updates.
+
+The privacy migration restricts offline keys to the signed-in owner and limits social writes per account per minute to 60 messages, 6 workout starts, and 10 each of friend requests, group creations and group invitations. Run `tests/privacy.sql` in a disposable database transaction with rollback after applying migrations. The Android signature regression test uses `tests/SignedPageTest.java` and a signed build in `dist`.
 
 `npm test` checks date handling, scheduling, streaks, XP and timing. `npm run build` type-checks the project, builds the static web app under `dist` and regenerates the portable file in the project root.
 

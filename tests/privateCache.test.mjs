@@ -1,0 +1,61 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { initial, storeKey } from '../src/model.ts'
+import { lockOtherAccounts, openCache, privateName } from '../src/privateCache.ts'
+import { randomBytes } from 'node:crypto'
+
+const saved = new Map()
+Object.defineProperty(globalThis, 'localStorage', { value: {
+  getItem: k => saved.get(k) ?? null,
+  setItem: (k, v) => saved.set(k, v),
+  removeItem: k => saved.delete(k),
+}})
+const key = randomBytes(32).toString('base64')
+const open = (id, fetch = async () => key, signal = new AbortController().signal) =>
+  openCache(id, 'private@example.invalid', fetch, signal)
+const offline = async () => { throw Error('Offline') }
+test.beforeEach(() => saved.clear())
+
+test('neither account imports the unowned guest slot', async () => {
+  saved.set(storeKey, JSON.stringify({ ...initial('2026-12-01'), name: 'Guest', logs: [{ id: 'old' }] }))
+  for (const id of ['a', 'b']) {
+    const { snapshot } = await open(id)
+    assert.equal(snapshot.data.name, 'Athlete')
+    assert.equal(snapshot.data.logs.length, 0)
+    assert.ok(!snapshot.pending['log:old'])
+  }
+  assert.ok(saved.has(storeKey))
+})
+test('encrypts an existing account, locks on logout, and recovers pending workouts after login', async () => {
+  const account = { ...initial('2026-12-01'), name: 'private', logs: [{ id: 'pending-workout' }] }
+  saved.set(storeKey + ':a', JSON.stringify(account))
+  const cache = await open('a')
+  assert.equal(cache.snapshot.data.name, 'Athlete')
+  assert.ok(cache.snapshot.pending['log:pending-workout'])
+  assert.doesNotMatch(saved.get(storeKey + ':a'), /pending-workout|private/)
+  assert.deepEqual((await open('a', offline)).snapshot, cache.snapshot)
+  lockOtherAccounts()
+  assert.ok(![...saved.values()].includes('a:' + key))
+  await assert.rejects(open('a', offline))
+  await cache.save({ ...cache.snapshot, data: initial('2026-12-01') })
+  assert.deepEqual((await open('a')).snapshot, cache.snapshot)
+})
+test('changing account locks the prior key and copied caches fail authentication', async () => {
+  const a = await open('a')
+  await a.save(a.snapshot)
+  lockOtherAccounts('b')
+  await assert.rejects(open('a', offline))
+  saved.set(storeKey + ':b', saved.get(storeKey + ':a'))
+  await assert.rejects(open('b'))
+})
+test('an interrupted unlock cannot restore a key after sign out', async () => {
+  const controller = new AbortController()
+  const result = open('a', async () => { controller.abort(); return key }, controller.signal)
+  await assert.rejects(result)
+  assert.equal(saved.size, 0)
+})
+test('legacy name defaults are removed without changing custom names', () => {
+  assert.equal(privateName('Jane', 'jane@example.invalid'), 'Athlete')
+  assert.equal(privateName('abcdefghijklmnopqrst', 'abcdefghijklmnopqrstuvwxyz@example.invalid'), 'Athlete')
+  assert.equal(privateName('Coach', 'jane@example.invalid'), 'Coach')
+})

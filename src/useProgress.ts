@@ -1,25 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { client } from './client'
-import { dateKey, initial, storeKey, type Data } from './model'
-import { combineProgress, importProgress, recordChanges, type Entry, type Pending } from './progress'
+import type { Data } from './model'
+import type { ProgressCache } from './privateCache'
+import { combineProgress, recordChanges, type Entry, type Pending } from './progress'
 
 type Snapshot = { data: Data; pending: Pending }
 type Status = 'Syncing' | 'Synced' | 'Waiting to sync'
-
-function restore(key: string, email?: string) {
-  let saved: (Data & { pending?: Pending }) | null = null
-  let previous: Data | null = null
-  try {
-    saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (!saved && email) previous = JSON.parse(localStorage.getItem(storeKey) ?? 'null')
-  } catch {
-    // Storage may be disabled. Signed-in accounts can still load from Supabase.
-  }
-  const data = saved ?? initial(dateKey())
-  if (!saved && email) data.name = email.split('@')[0].slice(0, 20)
-  const pending = email ? (saved?.pending ?? importProgress(data)) : {}
-  return { data, pending, previous }
-}
 
 async function exchange(userId: string, pending: Pending, signal: AbortSignal) {
   if (!client) throw Error('Missing Supabase configuration')
@@ -56,9 +42,8 @@ async function exchange(userId: string, pending: Pending, signal: AbortSignal) {
   return records.sort((a, b) => b.created_at.localeCompare(a.created_at))
 }
 
-export function useProgress(key: string, userId?: string, email?: string) {
-  const [original] = useState(() => restore(key, email))
-  const [previous, setPrevious] = useState(original.previous)
+export function useProgress(cache: ProgressCache, userId?: string) {
+  const original = cache.snapshot
   const [snapshot, setSnapshot] = useState<Snapshot>(original)
   const current = useRef<Snapshot>(original)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -70,18 +55,13 @@ export function useProgress(key: string, userId?: string, email?: string) {
     (next: Snapshot) => {
       current.current = next
       setSnapshot(next)
-      try {
-        localStorage.setItem(key, JSON.stringify({ ...next.data, pending: next.pending }))
-        setSaveFailed(false)
-      } catch {
-        setSaveFailed(true)
-      }
+      void cache.save(next).then(() => setSaveFailed(false), () => setSaveFailed(true))
     },
-    [key],
+    [cache],
   )
 
   const sync = useCallback(async () => {
-    if (!userId || previous || request.current) return
+    if (!userId || request.current) return
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 12000)
     request.current = controller
@@ -107,10 +87,9 @@ export function useProgress(key: string, userId?: string, email?: string) {
         setReady(true)
       }
     }
-  }, [userId, previous, save])
+  }, [userId, save])
 
   useEffect(() => {
-    if (previous) return
     if (!userId) {
       save(current.current)
       return
@@ -131,7 +110,7 @@ export function useProgress(key: string, userId?: string, email?: string) {
       request.current?.abort()
       request.current = null
     }
-  }, [sync, previous, save, userId])
+  }, [sync, save, userId])
 
   useEffect(() => {
     if (!userId || !ready || !Object.keys(snapshot.pending).length) return
@@ -147,10 +126,5 @@ export function useProgress(key: string, userId?: string, email?: string) {
     if (userId && Object.keys(changes).length) setStatus('Syncing')
   }
 
-  function finishImport(importLocal: boolean) {
-    const data = importLocal && previous ? previous : current.current.data
-    save({ data, pending: importProgress(data) })
-    setPrevious(null)
-  }
-  return { data: snapshot.data, update, previous, finishImport, saveFailed, ready, status, sync }
+  return { data: snapshot.data, update, saveFailed, ready, status, sync }
 }

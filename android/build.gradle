@@ -6,12 +6,15 @@ plugins {
 android {
     namespace 'app.gymquest.tracker'
     compileSdk 36
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'app.gymquest.tracker'
         minSdk 26
         targetSdk 36
-        versionCode 8
-        versionName '1.6.0'
+        versionCode 9
+        versionName '1.7.0'
+        buildConfigField 'String', 'MOBILE_KEY', '"' + file('../scripts/mobile-public.txt').text.trim() + '"'
+        buildConfigField 'long', 'BUNDLED_AT', System.currentTimeMillis().toString() + 'L'
     }
     sourceSets {
         main {

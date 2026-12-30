@@ -20,6 +20,7 @@ import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 import { exerciseGuide } from './exerciseGuides'
 import { TrainingTogether } from './Friends'
+import { privateName } from './privateCache'
 import type { Social } from './useSocial'
 import { FocusPanel } from './FocusHabit'
 import { ChallengeButton, ChallengePanel, type Challenges } from './Challenges'
@@ -111,7 +112,11 @@ export function Dialogs(props: Props) {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              if (name.trim() && !readingPhoto) save({ name: name.trim(), avatar, photo })
+              if (!name.trim() || readingPhoto) return
+              const safe = privateName(name, props.email)
+              if (safe !== data.name && props.social.userId && props.social.directory)
+                void props.social.act('profile', { name: safe, explicit: true })
+              save({ name: safe, avatar, photo })
             }}
           >
             <ProfilePicture
@@ -127,6 +132,7 @@ export function Dialogs(props: Props) {
               Display name
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} required />
             </label>
+            {props.email && <p>Friends see your display name. An email username is replaced with Athlete.</p>}
             {props.email && <p className="accountEmail">{props.email}</p>}
             <p>
               {props.email

@@ -19,13 +19,11 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
 import android.util.AtomicFile;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.net.ssl.HttpsURLConnection;
@@ -33,7 +31,7 @@ import javax.net.ssl.HttpsURLConnection;
 public final class MainActivity extends Activity {
     // A stable HTTPS origin keeps localStorage available across app updates.
     private static final String HOME = "https://appassets.androidplatform.net/gymquest.html";
-    private static final String UPDATE = "https://gymquest-woad.vercel.app/mobile.html";
+    private static final String UPDATE = "https://gymquest-woad.vercel.app/mobile.gq";
     private final ExecutorService updates = Executors.newSingleThreadExecutor();
     private AtomicFile cached;
     private String etag;
@@ -48,8 +46,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        cached = new AtomicFile(new File(getFilesDir(), "mobile.html"));
-        etag = getPreferences(MODE_PRIVATE).getString("etag", null);
+        cached = new AtomicFile(new File(getFilesDir(), "mobile.gq"));
+        etag = getPreferences(MODE_PRIVATE).getString("signedEtag", null);
         webView = new WebView(this);
         notifications = new NotificationBridge(this);
         webView.addJavascriptInterface(notifications, "GymQuestNotifications");
@@ -198,10 +196,16 @@ public final class MainActivity extends Activity {
         callback.onReceiveValue(selection);
     }
 
+    private long minimumRevision() {
+        return Math.max(BuildConfig.BUNDLED_AT, getPreferences(MODE_PRIVATE).getLong("revision", 0L));
+    }
+
     private synchronized InputStream openApp() throws IOException {
-        try {
-            return cached.openRead();
+        try (InputStream source = cached.openRead()) {
+            return new SignedPage(source, BuildConfig.MOBILE_KEY, minimumRevision()).html();
         } catch (IOException missing) {
+            etag = null;
+            getPreferences(MODE_PRIVATE).edit().remove("signedEtag").apply();
             return getAssets().open("GymQuest.html");
         }
     }
@@ -218,16 +222,11 @@ public final class MainActivity extends Activity {
                 connection.setRequestProperty("If-None-Match", etag);
             }
             if (connection.getResponseCode() != 200) return false;
-            String type = connection.getContentType();
-            if (type == null || !type.startsWith("text/html")) return false;
             String version = connection.getHeaderField("ETag");
             if (version != null && version.equals(etag) && cached.getBaseFile().exists()) return false;
             try (InputStream stream = connection.getInputStream()) {
-                if (!saveUpdate(stream)) return false;
+                return saveUpdate(stream, version);
             }
-            etag = version;
-            getPreferences(MODE_PRIVATE).edit().putString("etag", version).apply();
-            return true;
         } catch (IOException offline) {
             return false;
         } finally {
@@ -235,24 +234,19 @@ public final class MainActivity extends Activity {
         }
     }
 
-    // Only replace a complete, self-contained GymQuest build. Keep the previous copy on failure.
-    private boolean saveUpdate(InputStream stream) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        byte[] buffer = new byte[16384];
-        int count;
-        while ((count = stream.read(buffer)) != -1) {
-            if (bytes.size() + count > 12 * 1024 * 1024) throw new IOException("Update too large");
-            bytes.write(buffer, 0, count);
-        }
-        String html = bytes.toString(StandardCharsets.UTF_8.name());
-        if (!html.contains("<div id=\"root\"></div>") || !html.contains("<script type=\"module\">")
-                || !html.endsWith("<!-- GymQuest build complete -->\n")) {
-            throw new IOException("Invalid update");
-        }
+    private boolean saveUpdate(InputStream stream, String version) throws IOException {
+        SignedPage page = new SignedPage(stream, BuildConfig.MOBILE_KEY, minimumRevision());
+        return commitUpdate(page, version);
+    }
+
+    private synchronized boolean commitUpdate(SignedPage page, String version) throws IOException {
         FileOutputStream output = cached.startWrite();
         try {
-            bytes.writeTo(output);
+            output.write(page.bytes);
             cached.finishWrite(output);
+            etag = version;
+            getPreferences(MODE_PRIVATE).edit().putString("signedEtag", version)
+                    .putLong("revision", page.revision).apply();
             return true;
         } catch (IOException error) {
             cached.failWrite(output);

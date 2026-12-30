@@ -113,7 +113,7 @@ function workout(id: string, name: string, minutes: number, moves: [string, numb
 export function initial(today: string): Data {
   const starter = prepareSplit(splits[0], [])
   return {
-    name: 'Manas',
+    name: 'Athlete',
     avatar: 0,
     goal: starter.goal,
     workouts: [

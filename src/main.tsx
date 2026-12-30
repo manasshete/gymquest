@@ -45,7 +45,6 @@ import {
   shift,
   showDate,
   stats,
-  storeKey,
   toggle,
   weekOf,
   totalSets,
@@ -53,6 +52,7 @@ import {
 import type { Data, Log, Workout } from './model'
 import { Dialogs, type Panel } from './Dialogs'
 import { Auth } from './Auth'
+import type { ProgressCache } from './privateCache'
 import { useProgress } from './useProgress'
 import { Friends } from './Friends'
 import { useSocial } from './useSocial'
@@ -81,28 +81,24 @@ type Controls = {
   update: (change: Partial<Data>) => void
 }
 function App({
-  storageKey,
+  cache,
   userId,
   email,
   signOut,
 }: {
-  storageKey: string
+  cache: ProgressCache
   userId?: string
   email?: string
   signOut?: () => Promise<void>
 }) {
-  const { data, update, previous, finishImport, saveFailed, ready, status, sync } = useProgress(
-    storageKey,
-    userId,
-    email,
-  )
+  const { data, update, saveFailed, ready, status, sync } = useProgress(cache, userId)
   const [today, setToday] = useState(() => dateKey())
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
-  const social = useSocial(userId, data, update, ready && !previous && page === 'Friends')
-  const challenges = useChallenges(userId, ready && !previous &&
+  const social = useSocial(userId, data, update, ready && page === 'Friends')
+  const challenges = useChallenges(userId, ready &&
     (page === 'Friends' || panel?.kind === 'focus' || panel?.kind === 'challenges'))
-  const notifications = useNotifications(userId, data, today, ready && !previous)
+  const notifications = useNotifications(userId, data, today, ready)
   const { choose } = social
   useEffect(() => {
     const navigate = () => {
@@ -123,24 +119,6 @@ function App({
       window.removeEventListener('hashchange', navigate)
     }
   }, [choose])
-  if (previous) {
-    return (
-      <main className="auth">
-        <section className="card">
-          <h2>Import existing progress?</h2>
-          <p className="accountEmail">
-            Copy your saved workouts, habits and plan on this device to {email}.
-          </p>
-          <button className="primary" onClick={() => finishImport(true)}>
-            Import progress
-          </button>
-          <button className="textBtn" onClick={() => finishImport(false)}>
-            Skip import
-          </button>
-        </section>
-      </main>
-    )
-  }
   if (!ready)
     return (
       <main className="auth">
@@ -821,9 +799,8 @@ function HistoryList({ data, open }: Controls) {
 }
 createRoot(document.getElementById('root')!).render(
   <Auth
-    render={({ user, signOut }) => {
-      const key = user ? storeKey + ':' + user.id : storeKey
-      return <App key={key} storageKey={key} userId={user?.id} email={user?.email} signOut={signOut} />
-    }}
+    render={({ user, signOut, cache }) =>
+      <App key={user?.id} cache={cache} userId={user?.id} email={user?.email} signOut={signOut} />
+    }
   />,
 )
