@@ -58,6 +58,7 @@ import { Friends } from './Friends'
 import { useSocial } from './useSocial'
 import { useNotifications } from './notifications'
 import { FocusButton } from './FocusHabit'
+import { useChallenges } from './Challenges'
 
 const pages = {
   Dashboard: House,
@@ -98,6 +99,8 @@ function App({
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
   const social = useSocial(userId, data, update, ready && !previous && page === 'Friends')
+  const challenges = useChallenges(userId, ready && !previous &&
+    (page === 'Friends' || panel?.kind === 'focus' || panel?.kind === 'challenges'))
   const notifications = useNotifications(userId)
   const { choose } = social
   useEffect(() => {
@@ -220,7 +223,7 @@ function App({
         )}
         {page === 'Workouts' && <Library {...controls} />}
         {page === 'Friends' && (
-          <Friends social={social} data={data} update={update} open={open} />
+          <Friends social={social} challenges={challenges} data={data} update={update} open={open} />
         )}
         {page === 'Progress' && <Progress {...controls} />}
         {page === 'History' && <HistoryList {...controls} />}
@@ -229,7 +232,7 @@ function App({
         )}
       </main>
       {panel && (
-        <Dialogs {...controls} social={social} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
+        <Dialogs {...controls} social={social} challenges={challenges} email={email} signOut={signOut} panel={panel} close={() => open(null)} />
       )}
     </>
   )

@@ -76,3 +76,53 @@
 .focusForm input {
   font-size: 16px;
 }
+.social .focusButton {
+  color: var(--ink);
+  background: var(--card);
+  margin-top: 0;
+}
+.modal .focusButton {
+  margin: 0 0 14px;
+}
+.challengePanel > .secondary {
+  width: 100%;
+}
+.challengeCard {
+  padding: 16px;
+  margin-top: 12px;
+  border-radius: 20px;
+  background: #ffffff80;
+  overflow-wrap: anywhere;
+}
+.challengeCard > .secondary {
+  margin-top: 12px;
+  width: 100%;
+}
+.challengeCard p {
+  margin: 10px 0;
+}
+.challengeCard .actions {
+  flex-wrap: wrap;
+}
+.challengeCard .textBtn {
+  min-height: 42px;
+  padding: 0 8px;
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.scores span {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: white;
+  font-size: 14px;
+  color: var(--muted);
+}
+.scores b {
+  display: block;
+  font-size: 24px;
+  color: var(--ink);
+}

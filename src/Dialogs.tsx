@@ -22,15 +22,17 @@ import { exerciseGuide } from './exerciseGuides'
 import { TrainingTogether } from './Friends'
 import type { Social } from './useSocial'
 import { FocusPanel } from './FocusHabit'
+import { ChallengeButton, ChallengePanel, type Challenges } from './Challenges'
 
 export type Panel =
-  | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' | 'focus' }
+  | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' | 'focus' | 'challenges' }
   | { kind: 'create'; existing?: Workout }
   | { kind: 'swap' | 'day'; day: string }
   | { kind: 'preview'; workout: Workout }
   | { kind: 'log'; log: Log }
 type Props = {
   social: Social
+  challenges: Challenges
   email?: string
   signOut?: () => Promise<void>
   data: Data
@@ -46,6 +48,7 @@ const titles = {
   schedule: 'Weekly plan',
   habits: 'Daily habits',
   focus: 'Break a habit',
+  challenges: 'Compete with friends',
   create: 'New workout',
   session: 'Workout',
   swap: 'Change workout',
@@ -226,7 +229,13 @@ export function Dialogs(props: Props) {
         )}
         {p.kind === 'habits' && <EditHabits initial={data.habits} save={(habits) => save({ habits })} />}
         {p.kind === 'focus' && (
-          <FocusPanel habits={data.focus ?? []} today={today} save={(focus) => update({ focus })} />
+          <>
+            <ChallengeButton challenges={props.challenges} open={() => open({ kind: 'challenges' })} />
+            <FocusPanel habits={data.focus ?? []} today={today} save={(focus) => update({ focus })} />
+          </>
+        )}
+        {p.kind === 'challenges' && (
+          <ChallengePanel challenges={props.challenges} close={close} checkIn={() => open({ kind: 'focus' })} />
         )}
         {p.kind === 'create' && (
           <WorkoutEditor
