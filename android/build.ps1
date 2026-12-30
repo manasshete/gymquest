@@ -52,6 +52,7 @@ try {
     Invoke-BuildTool "$jdk\bin\java.exe" @('-jar',$signer,'verify','--verbose',"$build\GymQuest.apk")
     Invoke-BuildTool "$tools\zipalign.exe" @('-c','4',"$build\GymQuest.apk")
     Copy-Item -LiteralPath "$build\GymQuest.apk" -Destination "$root\GymQuest.apk"
+    Invoke-BuildTool node @('scripts/android-release.mjs','--signed')
 } finally {
     $env:JAVA_HOME = $originalJava
     $env:ANDROID_HOME = $originalSdk

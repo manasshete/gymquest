@@ -59,6 +59,7 @@ import { useSocial } from './useSocial'
 import { useNotifications } from './notifications'
 import { FocusButton } from './FocusHabit'
 import { useChallenges } from './Challenges'
+import { AppUpdate } from './AppUpdate'
 
 const pages = {
   Dashboard: House,
@@ -183,6 +184,7 @@ function App({
         </div>
       </header>
       <main className="container">
+        {page === 'Dashboard' && !data.active && <AppUpdate />}
         {saveFailed && (
           <p className="note" role="alert">
             Local storage is unavailable. Keep the app open until syncing finishes.
@@ -326,6 +328,7 @@ function Profile(props: Controls & { email?: string; status?: string; notificati
       <Stats {...props} />
       <h2>Account & preferences</h2>
       <section className="card settings">
+          <AppUpdate profile />
           {props.notifications?.settings && (
             <button className="row" onClick={props.notifications.settings}>
               <Bell />

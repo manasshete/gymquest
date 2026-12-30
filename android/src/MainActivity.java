@@ -40,6 +40,7 @@ public final class MainActivity extends Activity {
     private boolean reloadPending;
     private WebView webView;
     private NotificationBridge notifications;
+    private AppUpdates appUpdates;
     private String pendingDestination;
     private static final int PICK_PHOTO = 100;
     private ValueCallback<Uri[]> photoCallback;
@@ -52,6 +53,8 @@ public final class MainActivity extends Activity {
         webView = new WebView(this);
         notifications = new NotificationBridge(this);
         webView.addJavascriptInterface(notifications, "GymQuestNotifications");
+        appUpdates = new AppUpdates(this, webView, updates);
+        webView.addJavascriptInterface(appUpdates, "GymQuestUpdates");
         pendingDestination = PushService.destination(getIntent(), this);
         webView.setBackgroundColor(Color.rgb(65, 101, 103));
         WebSettings settings = webView.getSettings();
@@ -130,6 +133,7 @@ public final class MainActivity extends Activity {
                 }
             });
         });
+        appUpdates.check();
     }
 
     @Override
@@ -172,6 +176,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent result) {
         super.onActivityResult(requestCode, resultCode, result);
+        if (requestCode == AppUpdates.INSTALL_PERMISSION) {
+            appUpdates.permissionReturned();
+            return;
+        }
         if (requestCode != PICK_PHOTO) return;
         Uri uri = resultCode == RESULT_OK && result != null ? result.getData() : null;
         if (uri == null || !"content".equals(uri.getScheme())
@@ -255,6 +263,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onRestart() {
         super.onRestart();
+        if (!"ready".equals(appUpdates.status())) appUpdates.check();
         updates.execute(() -> {
             boolean changed = downloadUpdate();
             runOnUiThread(() -> {

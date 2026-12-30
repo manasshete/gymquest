@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { client } from './client'
 import { reminderPlan, type Data } from './model'
+import { apkUrl } from './AppUpdate'
 
 type Reminder = 'gym' | 'habit'
 
@@ -22,7 +23,7 @@ declare global {
 }
 
 const android = window.GymQuestNotifications
-const androidDownload = 'https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk'
+const androidDownload = apkUrl
 const olderApp = location.hostname === 'appassets.androidplatform.net' && !android
 
 async function register(token: string | null) {

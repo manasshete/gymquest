@@ -54,9 +54,11 @@ Choose a workout in a conversation and tap **Start session**. Other members can 
 
 ## Android
 
-Download [GymQuest.apk](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
+Download [GymQuest.apk](https://gymquest-woad.vercel.app/GymQuest.apk) on an Android 8.0 or newer phone and open it in Files to install. Install over the previous version to keep your data. On first sign-in, choose **Import progress** to copy earlier workouts into your account.
 
-GymQuest checks for web updates on launch and when you return to the Android app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection. Native Android changes need a new APK.
+GymQuest checks for web updates on launch and when you return to the Android app. Finish any open form or workout dialog before reopening it. The last downloaded build is available offline. Sign-in and account creation require a connection.
+
+Android 1.6.0 checks for new Android releases on launch and offers **Update now** on Home. You can also use **Profile → Check for updates**. The app downloads the signed APK from the production site and checks its package, version, checksum and signing certificate. Android asks you to approve installation and may first ask you to allow installs from GymQuest.
 
 Android 1.4.0 adds push notifications for friend requests, direct and group messages, and shared workout starts. Sign in and allow notifications on a phone with Google Play services. Use **Profile → Notifications** to manage the three channels. Requests open Friends, and messages and workout alerts open the relevant conversation. Alerts omit message text.
 

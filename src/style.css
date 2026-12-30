@@ -683,6 +683,13 @@ main.container {
 .notificationSetup input {
   font-size: 14px;
 }
+.updateNotice .actions, .notificationSetup .actions {
+  flex-wrap: wrap;
+}
+.updateNotice .textBtn {
+  min-height: 44px;
+  padding: 0 12px;
+}
 .notificationSetup input[type='checkbox'] {
   margin-left: auto;
   width: 22px;
