@@ -112,3 +112,71 @@ footer {padding:32px 0}
 @media(prefers-reduced-motion:reduce) {
  *, :root {animation:none;transition:none;scroll-behavior:auto}
 }
+
+.walkthrough {background:#f7fbf9;overflow:clip}
+.chapter,.extras>div {width:min(88%,1110px);margin:auto}
+.chapter {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8%;padding:72px 0;border-top:1px solid #d9e8e4}
+.chapter:nth-child(even) .scene {order:-1}
+.chapter h2,.extras h2 {font-size:clamp(44px,5vw,75px);line-height:1.03;letter-spacing:-.07em;margin:22px 0}
+.chapter h2 em {display:block}
+.chapter h3 {margin:20px 0 4px;letter-spacing:-.035em;font-size:20px}
+.scene {position:relative;isolation:isolate;display:grid;place-items:center;min-height:520px;border-radius:38px;background:radial-gradient(ellipse at 80% 10%,#e3f8ee,transparent 55%),linear-gradient(135deg,#bee6dc,#5da59f);overflow:hidden;padding:34px 0}
+.scene:before,.scene:after {content:"";position:absolute;width:155%;height:50%;border-radius:50%;border:1px solid #ffffff80;transform:rotate(-38deg);z-index:-1}
+.scene:after {height:60%}
+.chapter:nth-child(even) .scene {background:radial-gradient(ellipse at top right,#69aaa4,transparent 70%),#0c4041}
+.scene img,.sample {border-radius:30px;box-shadow:0 30px 50px -20px #05373577}
+.scene img {width:202px;border:5px solid #102828;outline:1px solid #c9dcd9;transform:rotate(5deg)}
+#progress img {transform:rotate(-5deg)}
+.sample {width:min(88%,365px);padding:clamp(18px,2.2vw,32px);background:#f6fffcdf;border:1px solid white}
+.sample h3 {font-size:clamp(22px,2vw,28px);margin:10px 0 6px}
+.sample p {font-size:15px}
+.week,.choices {display:flex;gap:5px;margin-top:24px}
+.week {margin-bottom:14px}
+.week span {flex:1;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#d5e7e3;font-weight:700;font-size:14px}
+.week span:nth-child(-n+4),.week .yes {background:#12756c;color:white}
+.week .slip {background:#ffd8b7;color:#813800}
+.sample button {background:white;border:1px solid #abc9c4;border-radius:30px;padding:13px 2px;flex:1;font-size:14px}
+.sample button:hover {border-color:#12756c}
+.sample button[aria-pressed=true],#join,.chat p+p {color:white;background:#103f40}
+.chat p {padding:10px 16px;background:white;border-radius:20px 20px 20px 4px;width:fit-content;margin:12px 0;color:#113f40}
+.chat p b {display:block;color:#147d71;font-size:13px}
+.chat p+p {margin-left:auto;border-radius:20px 20px 4px}
+.chat>div {background:#ffffffa6;padding:18px;border-radius:18px}
+#join {width:100%;margin-top:14px}
+#join[aria-pressed=true] {background:#137368}
+.extras {padding:70px 0;background:#103f40;color:white}
+.extras>div {display:grid;grid-template-columns:repeat(3,1fr);gap:38px}
+.extras h2,.extras .cta {grid-column:1/-1;justify-self:center;text-align:center}
+.extras p {color:#d1e7e1}
+.extras b {color:white;display:block;margin-bottom:10px;font-size:20px}
+.extras em {color:#a6e3d4}
+.extras .cta {background:#dbf7ef;color:#103f40}
+.features a {display:inline-block;margin-top:12px;color:#12756c;font-size:14px}
+.features a:hover {text-decoration:underline}
+@media(max-width:800px) {
+ .chapter,.extras>div {grid-template-columns:1fr;gap:26px}
+ .chapter,.extras {padding:44px 0}
+ .chapter:nth-child(even) .scene {order:0}
+ .scene {min-height:370px;border-radius:26px}
+ .scene img {width:160px}
+ .chapter h2,.extras h2 {font-size:clamp(39px,10vw,54px)}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .reveal {opacity:0;transform:translateY(38px);transition:opacity .65s,transform .8s cubic-bezier(.2,.75,.25,1)}
+ .reveal.visible {opacity:1;transform:none}
+ .scene.reveal {transition-delay:.1s}
+ .visible .week span {animation:check .5s both}
+ .visible .week span:nth-child(2) {animation-delay:.1s}
+ .visible .week span:nth-child(3) {animation-delay:.2s}
+ .visible .week span:nth-child(4) {animation-delay:.3s}
+ .visible .chat p,.visible .chat>div {animation:appear .55s .22s both}
+ .visible .chat p+p {animation-delay:.48s}
+ .visible .chat>div {animation-delay:.72s}
+ @keyframes check {from {opacity:0;transform:scale(.4)}}
+ @supports (animation-timeline:view()) {
+  .scene img {animation:drift linear both;animation-timeline:view()}
+  @keyframes drift {from {translate:0 52px;rotate:-9deg} to {translate:0 -52px;rotate:9deg}}
+  .phones {animation:appear .9s ease-out,depart linear both;animation-timeline:auto,view();animation-range:normal,exit 0% exit 100%}
+  @keyframes depart {to {translate:0 75px;scale:.89}}
+ }
+}

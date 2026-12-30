@@ -54,11 +54,89 @@
     <article><svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 1-6-7.5M8 11l4 4 9-11"/></svg><h2>Daily habits</h2><p>Build streaks and break one bad habit at a time.</p></article>
     <article><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg><h2>Train together</h2><p>Chat with friends and join a shared workout.</p></article>
   </section>
+  <div class="walkthrough">
+    <section id="habits" class="chapter">
+      <div>
+        <div class="eyebrow">01 &nbsp; / &nbsp; Break a habit</div>
+        <h2>One change <em>at a time.</em></h2>
+        <p>Pick a habit to break, set a goal of 1 to 365 days and choose what to do instead. Queue the next habit for when you finish.</p>
+        <h3>Make every check-in count</h3>
+        <p>Log today or yesterday and review your history. A slip resets your streak. Every successful day still counts toward your goal.</p>
+        <h3>Compete with a friend</h3>
+        <p>Once your friend accepts, you each have seven days to earn one point per day you avoid your habit. You share scores while your habit stays private.</p>
+      </div>
+      <div class="scene" aria-label="Sample habit check-in">
+        <div class="sample">
+          <small>Try a check-in · Demo</small>
+          <h3>Late-night scrolling</h3>
+          <p>Try instead · Read a chapter</p>
+          <div class="week" aria-hidden="true"><span>✓</span><span>✓</span><span>✓</span><span>✓</span><span>5</span><span>6</span><span>7</span></div>
+          <strong id="result" aria-live="polite">4 of 7 days · 4-day streak</strong>
+          <div class="choices"><button aria-pressed="false">I avoided it</button><button aria-pressed="false">I slipped</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="friends" class="chapter">
+      <div>
+        <div class="eyebrow">02 &nbsp; / &nbsp; Friends &amp; groups</div>
+        <h2>From group chat <em>to gym floor.</em></h2>
+        <p>Trade friend codes, accept a request and start a direct chat. Invite your training partners into a private group to plan the next session.</p>
+        <h3>Start a workout in the conversation</h3>
+        <p>Choose a routine and tap Start session. Friends can join from chat and see how many people are training. The host can end the session, or it expires after 12 hours.</p>
+        <h3>Train at your own pace</h3>
+        <p>Everyone checks off their own sets and saves their own session to History. Your training time and totals stay yours.</p>
+      </div>
+      <div class="scene" aria-label="Sample group chat">
+        <div class="sample chat">
+          <small>Private group · Demo</small>
+          <h3>Morning crew</h3>
+          <p><b>Ari</b>Upper body today?</p>
+          <p>Count me in!</p>
+          <div><strong>Upper Body A</strong><br><small aria-live="polite" id="count">2 training · 45 min</small>
+          <button id="join" aria-pressed="false">Join session</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="training" class="chapter">
+      <div>
+        <div class="eyebrow">03 &nbsp; / &nbsp; Workout planning</div>
+        <h2>Your week, <em>your split.</em></h2>
+        <p>Choose three full-body days, four upper/lower days or a three- or six-day push/pull/legs split. Swap a single day or change your repeating schedule.</p>
+        <h3>Build your own routine</h3>
+        <p>Search by exercise or workout. Set a duration, choose exercises and specify sets, rep ranges and per-side targets.</p>
+        <h3>See the movement</h3>
+        <p>Follow start and finish photos with form cues. Check off sets, pause the timer and resume from Home. Short on time? Save a partial workout.</p>
+      </div>
+      <div class="scene"><img loading="lazy" src="../docs/screenshots/exercise-guide.png" alt="Incline press instructions and upper body workout in GymQuest"></div>
+    </section>
+    <section id="progress" class="chapter">
+      <div>
+        <div class="eyebrow">04 &nbsp; / &nbsp; Progress &amp; daily habits</div>
+        <h2>See the work <em>add up.</em></h2>
+        <p>Set a target of one to seven training days a week. Compare workouts, sets and minutes across weeks, then open History to see exactly what you did.</p>
+        <h3>Keep a daily checklist</h3>
+        <p>Track water, protein and sleep, or create habits with your own names and icons. Check them off from Home alongside your workout streak.</p>
+        <h3>Level up as you go</h3>
+        <p>Earn 100 XP for each saved workout and 10 XP for each daily habit checkmark. Every 500 XP takes you up a level.</p>
+      </div>
+      <div class="scene"><img loading="lazy" src="../docs/screenshots/progress.png" alt="Weekly sets chart with training totals and level progress"></div>
+    </section>
+  </div>
+  <section class="extras">
+    <div>
+      <h2>Between <em>workouts.</em></h2>
+      <p><b>Android reminders</b>Choose workout and habit reminders separately. They run offline around 8 am, noon, 4 pm and 8 pm, skipping rest days for workouts and tasks you’ve finished.</p>
+      <p><b>Messages and alerts</b>Turn on notifications for requests, chats and session starts. Tap an alert to open the conversation or Friends. Message text stays out of the notification.</p>
+      <p><b>Your profile and progress</b>Use a photo or colored initials. Import earlier records, sign in across devices and check sync status in Profile. Offline progress syncs when you reconnect. Photos, plans and active sessions stay on each device.</p>
+      <a class="cta" download="GymQuest.apk" href="/GymQuest.apk">Download APK ↓</a>
+    </div>
+  </section>
   <section id="faq">
     <h2>Questions? <em>Answered.</em></h2>
     <details><summary>How do I install GymQuest on Android?</summary><p>Tap <a download="GymQuest.apk" href="/GymQuest.apk">Download APK</a> on your phone. Open GymQuest.apk from Downloads and tap Install. If prompted, allow your browser to install this app. You can turn that permission off again afterwards.</p></details>
     <details><summary>Can I use GymQuest on iPhone or desktop?</summary><p>Yes. <a href="/">Open the web app</a> in your browser. The APK is for Android phones running Android 8.0 or newer.</p></details>
-    <details><summary>Can I keep my progress across devices?</summary><p>Sign in with the same account on each device to sync your workouts and habits.</p></details>
+    <details><summary>Can I keep my progress across devices?</summary><p>Sign in with the same email and password on each device to sync saved workouts and habits. Use the password reset option if you lose access.</p></details>
+    <details><summary>How do I get updates?</summary><p>GymQuest checks for web updates when you open or return to the app. For a new Android release, tap Update now on Home or Check for updates in Profile. Approve the installation when Android asks.</p></details>
   </section>
   <footer><a class="brand" href="#preview"><span aria-hidden="true"></span>GymQuest</a><a href="#preview">Back to top ↑</a></footer>
 </body>

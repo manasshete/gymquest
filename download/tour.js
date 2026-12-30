@@ -60,3 +60,48 @@ stage.onpointerup = event => {
   stage.addEventListener('click', suppress, {capture: true, once: true})
   setTimeout(() => stage.removeEventListener('click', suppress, true), 250)
 }
+
+const targets = ['training', 'progress', 'habits', 'friends']
+document.querySelectorAll('.features article').forEach((article, index) => {
+  const link = document.createElement('a')
+  link.href = '#' + targets[index]
+  link.textContent = 'Explore ↓'
+  link.setAttribute('aria-label', 'Explore ' + article.querySelector('h2').textContent)
+  article.append(link)
+})
+
+const checkins = document.querySelectorAll('.choices button')
+const day = document.querySelector('.week span:nth-child(5)')
+checkins.forEach((button, index) => {
+  button.onclick = () => {
+    const selected = button.getAttribute('aria-pressed') === 'true' ? 2 : index
+    checkins.forEach((item, i) => item.setAttribute('aria-pressed', String(i === selected)))
+    day.textContent = ['✓', '×', '5'][selected]
+    day.className = ['yes', 'slip', ''][selected]
+    document.querySelector('#result').textContent = [
+      '5 of 7 days · 5-day streak', '4 of 7 days · Streak reset', '4 of 7 days · 4-day streak'
+    ][selected]
+  }
+})
+
+const join = document.querySelector('#join')
+join.onclick = () => {
+  const joined = join.getAttribute('aria-pressed') !== 'true'
+  join.setAttribute('aria-pressed', String(joined))
+  join.textContent = joined ? 'Joined ✓ · Leave demo' : 'Join session'
+  document.querySelector('#count').textContent = (joined ? 3 : 2) + ' training · 45 min'
+}
+
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('visible')
+      observer.unobserve(entry.target)
+    }
+  }, {threshold: 0.08})
+  document.querySelectorAll('.features article, .chapter > div, .extras p, #faq details').forEach(element => {
+    element.classList.add('reveal')
+    observer.observe(element)
+  })
+}
