@@ -144,9 +144,9 @@ export function RoutineManager({ data, update, preview }: {
     <div className="library routineGrid">
       {filtered.map(w=><article className="card routine routineManaged" key={w.id}>
         <button className="routineOpen" type="button" onClick={()=>preview(w)}>
-          <h2><Dumbbell/>{w.name}<ArrowRight/></h2>
+          <h2><Dumbbell aria-hidden="true"/><span className="routineTitle">{w.name}</span><ArrowRight aria-hidden="true"/></h2>
           <p>{w.moves.length} exercise{w.moves.length===1?'':'s'} · {totalSets(w)} sets · {w.minutes} min</p>
-          <span>{w.moves.map(m=>m.name).join(', ')}</span>
+          <span className="routineExercises">{w.moves.map(m=>m.name).join(', ')}</span>
         </button>
         <div className="routineTools">
           <button type="button" className="textBtn" onClick={()=>duplicate(w)} aria-label={'Duplicate '+w.name}><Copy/> Duplicate</button>

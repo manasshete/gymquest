@@ -7,8 +7,52 @@
 .routineError { font-weight:600; }
 .routineNotice { font-weight:600; }
 .routineManaged { text-align:start; }
-.routineManaged .routineOpen { background:transparent; color:inherit; border:0; text-align:start; padding:0; width:100%; cursor:pointer; }
-.routineTools { display:grid; gap:.4rem; grid-template-columns:1fr 1fr; margin-top:.65rem; border-top:1px solid currentColor; padding-top:.5rem; }
+/* Legacy buttons are inline-flex. A routine preview is a multi-line card,
+   not a horizontal button: title, metadata, and exercises each need full width. */
+.routineManaged .routineOpen {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  justify-items:stretch;
+  gap:.45rem;
+  background:transparent;
+  color:inherit;
+  border:0;
+  text-align:start;
+  padding:0;
+  width:100%;
+  min-width:0;
+  cursor:pointer;
+}
+.routineManaged .routineOpen h2 {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:.5rem;
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+.routineManaged .routineOpen h2 > svg {flex:none; margin:0; width:20px; height:20px;}
+.routineManaged .routineOpen h2 > svg:last-child {width:18px;height:18px;}
+.routineManaged .routineOpen .routineTitle {
+  min-width:0;
+  font:inherit;
+  color:inherit;
+  line-height:1.3;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.routineManaged .routineOpen > p,
+.routineManaged .routineOpen .routineExercises {
+  min-width:0;
+  width:100%;
+  margin:0;
+  line-height:1.5;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.routineTools { display:grid; gap:.4rem; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:.65rem; border-top:1px solid var(--gq-border); padding-top:.5rem; }
 .routineTools button { justify-content:center; min-height:44px; }
 .moveFolder { display:grid; grid-template-columns:auto 1fr; gap:.35rem; grid-column:1/-1; align-items:center; }
 .moveFolder select { grid-column:1/-1; }
