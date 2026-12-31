@@ -1,0 +1,75 @@
+"""Mobile guest production-build test; no real health or account data."""
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright,expect
+root=Path(__file__).resolve().parents[1]
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root/'dist')))
+Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}/'
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),args=['--no-sandbox','--disable-dev-shm-usage'])
+  for width,mode,path in [(320,'dark',''),(430,'light','mobile.html')]:
+   ctx=b.new_context(viewport={'width':width,'height':850},color_scheme=mode,reduced_motion='reduce')
+   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page.goto(base+path)
+   page.get_by_role('link',name='Fitness goals & nutrition').click()
+   page.get_by_role('button',name='Set up fitness profile').click()
+   expect(page.get_by_role('heading',name='Your fitness profile')).to_be_visible()
+   page.get_by_label('Age (years)').fill('25')
+   page.get_by_label('Height (cm)').fill('175')
+   page.get_by_label('Current weight (kg)').fill('70')
+   page.get_by_label('Sex for energy estimate').select_option('Male equation')
+   page.get_by_label('Daily activity').select_option('Moderately active')
+   page.get_by_label('Training days / week').select_option('4')
+   page.get_by_label('Target weight (kg, optional)').fill('75')
+   page.get_by_label('Protein target (g, optional)').fill('100')
+   page.get_by_label('Show estimated calorie targets (optional)').check()
+   page.get_by_role('button',name='Save fitness profile').click()
+   expect(page.get_by_text('Estimated daily energy')).to_be_visible()
+   expect(page.get_by_text('2,900 kcal',exact=True)).to_be_visible()
+   expect(page.get_by_text('22.9',exact=True)).to_be_visible()
+   page.get_by_role('button',name='Preview recommended plan').click()
+   expect(page.get_by_text('Full Body A',exact=True)).to_have_count(0)
+   page.get_by_role('button',name='Use recommended plan').click()
+   page.get_by_role('button',name='Apply weekly plan').click()
+   expect(page.get_by_role('button',name='Plan active')).to_be_disabled()
+   page.get_by_label('Food or meal name').fill('Rice and beans')
+   page.get_by_label('Calories (kcal)').fill('450')
+   page.get_by_label('Protein (g, optional)').fill('18')
+   page.get_by_role('button',name='Add food entry').click()
+   expect(page.get_by_text('450 / 2,900 kcal')).to_be_visible()
+   expect(page.get_by_text('18 / 100 g')).to_be_visible()
+   page.reload()
+   expect(page.get_by_text('Rice and beans',exact=True)).to_be_visible()
+   page.get_by_role('button',name='Edit Rice and beans').click()
+   page.get_by_label('Calories (kcal)').fill('500')
+   page.get_by_role('button',name='Save food entry').click()
+   expect(page.get_by_text('500 / 2,900 kcal')).to_be_visible()
+   page.get_by_role('button',name='Previous food diary day').click()
+   expect(page.get_by_text('No food entries for this day.')).to_be_visible()
+   page.get_by_role('button',name='Next food diary day').click()
+   expect(page.get_by_text('Rice and beans',exact=True)).to_be_visible()
+   page.get_by_role('button',name='Remove Rice and beans').click()
+   page.get_by_role('button',name='Confirm remove').click()
+   expect(page.get_by_text('No food entries for this day.')).to_be_visible()
+   page.evaluate('window.scrollTo(0,0)')
+   page.screenshot(path=f'/tmp/gq-goals-{width}-{mode}-adult.png',full_page=True)
+   page.get_by_role('button',name='Edit',exact=True).click()
+   page.get_by_label('Age (years)').fill('19')
+   page.get_by_role('button',name='Save fitness profile').click()
+   expect(page.get_by_text('BMI (screening)')).to_have_count(0)
+   expect(page.get_by_text('Estimated daily energy')).to_have_count(0)
+   expect(page.get_by_role('button',name='Add food entry')).to_have_count(0)
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,mode,page.evaluate('document.documentElement.scrollWidth'))
+   assert not errors,errors
+   page.evaluate('window.scrollTo(0,0)')
+   page.screenshot(path=f'/tmp/gq-goals-{width}-{mode}.png',full_page=True)
+   ctx.close()
+   print('PASS',width,mode,path or 'web index','profile, estimate, plan, logging, persistence, edit/remove, dates, adult safeguards, responsive layout')
+  b.close()
+finally:
+ server.shutdown()

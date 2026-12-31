@@ -52,3 +52,9 @@ Core web and signed Android content release candidate; native APK version remain
 ## Screen quality gate
 All 26 requested screens and additional discovered routes are tracked in the [screen audit](docs/research/gymquest-baseline.md#screen-by-screen-inventory-and-target-roadmap).
 Each must be checked at 320, 390, 768 and desktop widths, light/dark/large-text/reduced-motion, keyboard and screen-reader navigation. For real data workflows check auth, cancellation, loading/empty/error, offline and retry. Native permissions/background/refresh require actual device tests.
+
+## Goal-based GymQuest nutrition extension
+Optional fitness profile, BMI screening, conservative energy estimates, target weight,
+user-entered protein goals, manual dated food diary, and target-oriented training
+recommendations implemented alongside existing routines. See [Fitness Goals](docs/FITNESS_GOALS.md).
+No food lookup/database, calorie burn sensor, or health-platform integration is implied.

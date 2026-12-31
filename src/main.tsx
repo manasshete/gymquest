@@ -69,6 +69,7 @@ import { useChallenges } from './Challenges'
 import { AppUpdate } from './AppUpdate'
 import { Explore } from './Explore'
 import { Calisthenics, practiceRoute } from './SkillTraining'
+import { FitnessGoals, FitnessLink } from './FitnessGoals'
 
 const pages = {
   Dashboard: House,
@@ -212,6 +213,7 @@ function App({
               </section>
               <Hero {...controls} />
             </div>
+            <FitnessLink data={data} today={today}/>
             <div className="panels">
               <Schedule {...controls} />
               <Habits {...controls} />
@@ -225,7 +227,7 @@ function App({
         {page === 'Friends' && (
           <Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} />
         )}
-        {page === 'Progress' && <AnalyticsScreen data={data} today={today} update={update} openLog={(log) => open({ kind: 'log', log })} />}
+        {page === 'Progress' && (route.split('/')[1] === 'goals' ? <FitnessGoals {...controls}/> : <><FitnessLink data={data} today={today}/><AnalyticsScreen data={data} today={today} update={update} openLog={(log) => open({ kind: 'log', log })} /></>)}
         {page === 'History' && <HistoryList {...controls} />}
         {page === 'Notifications' && <><h1>Notifications</h1>{userId?<ActivityInbox key={userId} userId={userId}/>:<section className="card"><p>Sign in to see your social activity and challenge invitations.</p><a className="secondary" href="#profile">Profile</a></section>}</>}
         {page === 'Profile' && (
@@ -325,6 +327,7 @@ function Profile(props: Controls & { email?: string; status?: string; importWork
         </button>
       </section>
       <Stats {...props} />
+      <FitnessLink data={data} today={props.today}/>
       <h2>Account & preferences</h2>
       <PreferencesPanel preferences={data.preferences} change={(preferences)=>props.update({preferences})} />
       <section className="card settings">
@@ -655,7 +658,7 @@ function Habits({ data, today, open, update }: Controls) {
     </section>
   )
 }
-function Library({ data, open, update }: Controls) {
+function Library({ data, open, update, today }: Controls) {
   return (
     <>
       <div className="pageTitle">
@@ -688,6 +691,7 @@ function Library({ data, open, update }: Controls) {
         </div>
         <ChevronRight />
       </a>
+      <FitnessLink data={data} today={today}/>
       <Explore data={data} update={update} />
       <RoutineManager data={data} update={update} preview={workout=>open({ kind: 'preview', workout })} />
     </>
