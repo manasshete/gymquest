@@ -35,6 +35,8 @@ import { usePreferences } from './PreferencesPanel'
 import { kgToDisplay, displayToKg, kmToDisplay, displayToKm, roundedDisplay, formatWeight } from './preferences'
 import { newPersonalRecords } from './analytics'
 import { duplicateRoutine } from './routineLibrary'
+import { findPractice, needsCoach } from './calisthenics'
+import { PracticeGuide } from './SkillTraining'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' | 'focus' | 'challenges' }
@@ -87,6 +89,7 @@ export function Dialogs(props: Props) {
   }
   const day = 'day' in p ? p.day : today
   const w = p.kind === 'preview' ? p.workout : planned(data, day)
+  const practice = w && findPractice(w.id)
   const title =
     p.kind === 'day'
       ? showDate(day, { weekday: 'long', month: 'short', day: 'numeric' })
@@ -336,7 +339,15 @@ export function Dialogs(props: Props) {
                 <p>
                   {w.minutes} min · {totalSets(w)} sets · <span className="gold">+100 XP</span>
                 </p>
-                <Moves workout={w} />
+                {practice ? <>
+                  <p>Warm up first. Stop if anything hurts or your form breaks down.</p>
+                  {practice.skill && needsCoach(practice.skill, practice.stages[0]) &&
+                    <p>Use a qualified coach and appropriate spotting. Review the readiness checklist before practising.</p>}
+                  {practice.stages.map(stage => <div key={stage.id}>
+                    <PracticeGuide stage={stage} />
+                    {exerciseGuide(stage.move.name) && <ExerciseHeading name={stage.move.name} reps={repLabel(stage.move)} />}
+                  </div>)}
+                </> : <Moves workout={w} />}
                 {(p.kind === 'preview' || today === day) &&
                   (data.active ? (
                     <button className="primary" onClick={() => open({ kind: 'session' })}>
@@ -358,7 +369,7 @@ export function Dialogs(props: Props) {
             ) : (
               <p>No workout planned.</p>
             )}
-            {p.kind === 'preview' && (
+            {p.kind === 'preview' && !practice && (
               <button
                 className="secondary"
                 onClick={() => open({ kind: 'create', existing: p.workout })}
@@ -459,7 +470,7 @@ function Summary({ log, close, remove, signedIn, recordsBefore, saveNote, saveRo
       {records.length>0&&<section className="recordCelebration" aria-label="Workout achievements"><h3>Personal records</h3>{records.map(r=><div key={r.name+r.type}><b>{r.name}</b><span>{r.type==='weight'?'Best recorded load':'Estimated 1RM'} · {formatWeight(r.value,preferences.weightUnit)}</span></div>)}</section>}
       {log.workoutNote && <p className="workoutNote"><b>Workout note:</b> {log.workoutNote}</p>}
       {editing?<div><label>Workout note<textarea value={note} maxLength={500} rows={3} onChange={e=>setNote(e.target.value)}/></label><div className="actions"><button className="secondary" onClick={()=>setEditing(false)}>Cancel</button><button className="primary" onClick={()=>{saveNote(note.trim());setEditing(false)}}>Save note</button></div></div>:<button className="textBtn" onClick={()=>{setNote(log.workoutNote??'');setEditing(true)}}>{log.workoutNote?'Edit workout note':'Add workout note'}</button>}
-      <button className="secondary" disabled={savedRoutine||log.workout.moves.length===0} onClick={()=>{saveRoutine();setSavedRoutine(true)}}>{savedRoutine?'Routine saved':'Save as new routine'}</button>
+      {!findPractice(log.workout.id) && <button className="secondary" disabled={savedRoutine||log.workout.moves.length===0} onClick={()=>{saveRoutine();setSavedRoutine(true)}}>{savedRoutine?'Routine saved':'Save as new routine'}</button>}
       <Moves workout={log.workout} done={log.done} />
       {log.workout.moves.map((move, i) => {
         const entries = log.done.filter((id) => id.startsWith(i + '-') && log.sets?.[id])
@@ -565,6 +576,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
     open({ kind: 'log', log })
   }
   const total = totalSets(s.workout)
+  const practice = findPractice(s.workout.id)
   if (mode !== 'track')
     return (
       <>
@@ -726,7 +738,9 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               if (next !== s) { revise(i); update({ active: next }) }
               setReplaceIndex(undefined)
             }} />}
-          <label>Exercise note
+          {practice && <small>{kind === 'duration' ? 'Enter your actual hold time or use the timer.' :
+            'Record actual reps. Leave weight blank for bodyweight, or enter added load only.'}</small>}
+          <label>{practice ? 'Assistance, resistance or exercise note' : 'Exercise note'}
             <input maxLength={240} value={s.notes?.[i] ?? ''}
               onChange={(event) => update({ active: { ...s, notes: { ...s.notes, [i]: event.target.value } } })} />
           </label>

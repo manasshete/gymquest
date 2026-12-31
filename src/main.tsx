@@ -68,6 +68,7 @@ import { FocusButton } from './FocusHabit'
 import { useChallenges } from './Challenges'
 import { AppUpdate } from './AppUpdate'
 import { Explore } from './Explore'
+import { Calisthenics, practiceRoute } from './SkillTraining'
 
 const pages = {
   Dashboard: House,
@@ -104,7 +105,8 @@ function App({
   const preferences = normalizePreferences(data.preferences)
   useAppearance(preferences.appearance)
   const [today, setToday] = useState(() => dateKey())
-  const [page, setPage] = useState(pageFromHash)
+  const [route, setRoute] = useState(location.hash)
+  const page = pageFromHash()
   const [panel, open] = useState<Panel | null>(null)
   const social = useSocial(userId, data, update, ready && page === 'Friends')
   const calls = useCalls(ready ? userId : undefined)
@@ -114,7 +116,7 @@ function App({
   const { choose } = social
   useEffect(() => {
     const navigate = () => {
-      setPage(pageFromHash())
+      setRoute(location.hash)
       if (pageFromHash() === 'Friends') choose(notificationRoom())
       open(location.hash === '#focus' ? { kind: 'focus' } : null)
       window.scrollTo(0, 0)
@@ -217,7 +219,9 @@ function App({
             {userId && <HomeActivityFeed/>}
           </>
         )}
-        {page === 'Workouts' && <Library {...controls} />}
+        {page === 'Workouts' && (route.split('/')[1] === 'calisthenics'
+          ? <Calisthenics {...controls} route={route} />
+          : <Library {...controls} />)}
         {page === 'Friends' && (
           <Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} />
         )}
@@ -676,6 +680,14 @@ function Library({ data, open, update }: Controls) {
       <button className="secondary" onClick={() => open({ kind: 'schedule' })}>
         <CalendarDays /> Choose workout split
       </button>
+      <a className="practiceEntry" href={practiceRoute}>
+        <Target />
+        <div>
+          <b>Calisthenics</b>
+          <small>Skill paths & bodyweight workouts</small>
+        </div>
+        <ChevronRight />
+      </a>
       <Explore data={data} update={update} />
       <RoutineManager data={data} update={update} preview={workout=>open({ kind: 'preview', workout })} />
     </>
