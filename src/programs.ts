@@ -51,7 +51,7 @@ const strength: Program[] = splits.map((split, index) => {
   return {
   workouts,
   week: plan,
-  id: ['upper-lower', 'full-body', 'ppl-three', 'ppl-six'][index],
+  id: ['upper-lower', 'full-body', 'ppl-three', 'ppl-six', 'back-shoulder-focus'][index],
   name: split.label,
   level: index === 1 ? 'Beginner' : 'Intermediate',
   goal: index === 1 ? 'Get stronger' : 'Build muscle',
@@ -59,7 +59,8 @@ const strength: Program[] = splits.map((split, index) => {
   description: ['Alternate upper and lower sessions across four training days.',
     'Train the whole body three times a week with a day between sessions.',
     'Give pressing, pulling and legs their own day across three sessions.',
-    'Repeat push, pull and legs twice per week, with a rest day at the end.'][index],
+    'Repeat push, pull and legs twice per week, with a rest day at the end.',
+    'Five lifting days and one core day; back and shoulders get a second moderate session, with Sunday off. Start with manageable loads and leave two to three reps in reserve.'][index],
   }
 })
 

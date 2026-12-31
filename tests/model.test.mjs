@@ -20,7 +20,7 @@ test('each split has a complete week and preserves edited and custom routines', 
   const custom = { ...existing[1], id: 'custom', name: 'My routine' }
   for (const [index, split] of splits.entries()) {
     const result = prepareSplit(split, [edited, custom])
-    assert.equal(result.goal, [4, 3, 3, 6][index])
+    assert.equal(result.goal, [4, 3, 3, 6, 6][index])
     assert.equal(result.plan.length, 7)
     assert.ok(result.plan.every((id) => !id || result.workouts.some((w) => w.id === id)))
     assert.ok(result.workouts.includes(custom))
@@ -90,4 +90,18 @@ test('paused time is excluded and long durations display hours', () => {
   assert.equal(elapsedMs({ start: 70000, elapsed: 65000 }, 71000), 66000)
   assert.equal(duration(65), '01:05')
   assert.equal(duration(3665), '01:01:05')
+})
+
+test('back and shoulder focus matches the agreed six-day schedule without changing the default', () => {
+  const split = splits.find(s => s.label === 'Back & Shoulder Focus · 6 days')
+  assert.ok(split)
+  const data = initial(today)
+  const result = prepareSplit(split, data.workouts)
+  assert.equal(result.goal, 6)
+  assert.deepEqual(result.plan.map(id => result.workouts.find(w => w.id === id)?.name ?? 'Rest'), [
+    'Chest + Triceps', 'Back + Biceps', 'Legs (Focus Split)', 'Shoulders', 'Core + Abs', 'Back + Shoulders', 'Rest',
+  ])
+  assert.deepEqual(result.workouts.slice(-data.workouts.length), data.workouts)
+  assert.equal(prepareSplit(split, result.workouts).workouts.length, result.workouts.length)
+  assert.equal(data.goal, 4)
 })
