@@ -10,6 +10,7 @@ if (encoded) {
     type: 'spki', format: 'der',
   })
   const html = readFileSync('dist/mobile.html')
+  if (html.length + 392 > 12 * 1024 * 1024) throw Error('Signed page exceeds the Android 12 MiB update limit')
   if (!html.includes('sb_publishable_') || !html.includes('tnmwzzazoqvneoqqxepa.supabase.co'))
     throw Error('Mobile build requires the production login configuration')
   const stamp = Buffer.alloc(8)

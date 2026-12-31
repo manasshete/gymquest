@@ -5,7 +5,7 @@ import { currentStage, equipment, needsCoach, practiceWorkout, skills, starters,
   type Equipment, type PracticePlan, type Skill, type SkillPlan, type Stage } from './calisthenics'
 import { repLabel, showDate, toggle, type Data } from './model'
 import { practiceHistory, type Performance } from './practiceHistory'
-import { exerciseGuide } from './exerciseGuides'
+import { ExerciseMedia, hasExerciseMedia } from './ExerciseMedia'
 import './calisthenics.css'
 
 export const practiceRoute = '#workouts/calisthenics'
@@ -40,7 +40,7 @@ export function PracticeGuide({ stage }: { stage: Stage }) {
     <small>{stage.gear.join(' + ')}</small>
     <p>{stage.cue}</p>
     <p><strong>Easier option</strong> {stage.easier}</p>
-    {!exerciseGuide(stage.move.name) && <small>Written guidance only. No demonstration available.</small>}
+    {hasExerciseMedia(stage.move.name)?<ExerciseMedia name={stage.move.name} title={<b>Technique</b>} group="practice-guides" showInstructions={false}/>:<small>Written guidance only. No demonstration available.</small>}
   </div>
 }
 
@@ -117,6 +117,7 @@ function SkillDetail({ skill, plan, ...props }: Props & { skill: Skill; plan: Pr
       {needsCoach(skill, stage) && <p className="skillWarning">Practise only with a qualified coach and appropriate spotting.</p>}
       <p>{stage.cue}</p>
       <p><strong>Easier option</strong> {stage.easier}</p>
+      <ExerciseMedia name={stage.move.name} title={<b>Technique</b>} group="skill-stage-guides" showInstructions={false}/>
       <button className="primary" onClick={() => open(data.active ? { kind: 'session' } :
         { kind: 'preview', workout: practiceWorkout(skill, stage) })}>
         <Play /> {data.active ? 'Resume ' + data.active.workout.name : 'Open practice'}

@@ -1,0 +1,32 @@
+.exerciseMotion {
+  margin: 10px 0 8px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.exerciseMotion video {
+  width: 100%;
+  max-height: 280px;
+  background: #101b17;
+  border-radius: 12px;
+  object-fit: contain;
+  display: block;
+  aspect-ratio: 3 / 2;
+}
+.exerciseMotion figcaption {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.exerciseMotion figcaption strong { color: var(--ink); font-weight: 650; }
+.exerciseMotion figcaption small { display:block; }
+.exerciseMotion .exerciseSource a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.practiceGuide .exerciseGuide, .skillCurrent .exerciseGuide { margin: 9px 0 12px; }
+.exerciseGuide summary > span { white-space: nowrap; }
+@media (max-width: 360px) {
+  .exerciseGuide summary { gap: 6px; }
+  .exerciseGuide summary > span { padding: 6px 8px; font-size: 11px; }
+}

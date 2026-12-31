@@ -5,7 +5,7 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 
 | Domain | Capability | Baseline | Overhaul status |
 |---|---|---|---|
-| Calisthenics | Six paths, 35 levels, two starter sessions, equipment filter and coaching cues | Open | Verified in mobile Chrome and model tests. Mapped exercises use existing guides. Other demonstrations remain open. |
+| Calisthenics | Six paths, 35 levels, two starter sessions, equipment filter and coaching cues | Open | Verified in mobile Chrome and model tests. All 36 distinct movements now have offline video or clearly labeled illustrated motion guides; physical Android verification remains open. |
 | Calisthenics | Skill goals, readiness checklist, manual levels and practice dates | Open | Verified device-local choices. One date per skill, without reminders. Unlocks are self-reported. |
 | Calisthenics | Reps, holds, previous values, session history, best sets and consistency | Partial | Verified with real browser logging, recovery and sync fixtures. History uses practice workout IDs. Physical Android testing remains open. |
 | Logging | Live weight/reps, editable unfinished sets, previous values, notes | Existing | Verified in browser and model tests |
@@ -16,7 +16,7 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 | Library | Routine CRUD, schedule, split plans, explorer | Existing | Verified in existing and browser tests |
 | Library | Folders, duplicate, share/import routines | Open | Folder filtering/create/delete and JSON import verified; per-card duplicate/share/move controls removed at owner request; existing metadata preserved; private per-entity routine/folder synchronization verified in tests, production migration required |
 | Library | Comprehensive exercises, custom templates, primary+secondary muscle metadata, filters, history | Partial | Verified 88 catalog exercises and custom templates; private custom templates sync verified in tests, not exhaustive |
-| Library | Original/licensed visual demonstrations + true muscle visualization | Partial | Existing demonstrations where mapped; original broad front/back schematic verified; additional demos open |
+| Library | Original/licensed visual demonstrations + true muscle visualization | Partial | 115 offline video guides cover all 88 catalog exercises and built-in plans; filmed, synthetic, and original illustrated movement guides are labeled separately. Existing stills are playback fallbacks; no videos for unknown custom movements. |
 | Analytics | Calendar, frequency, duration and volume, interactive ranges | Partial | Verified real log-derived charts and calendar drilldown |
 | Analytics | Strength trend, e1RM and PRs, muscle group distribution | Open | Verified; warmups excluded from working volume and strength PRs |
 | Analytics | Private body measurements, historical trend | Open | Verified six supported measurements, private sync and RLS; production migration required |

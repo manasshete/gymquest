@@ -116,3 +116,7 @@ input font 16 px avoids iOS zoom on editing.
 
 ## Library sync
 The existing compact routine cards remain unchanged. Account sync uses the existing Profile sync state and retry indicator, not extra duplicate/share/move controls. Folder deletions leave workouts available unfiled; routine deletions do not remove recorded history. No new prompts are introduced for ordinary offline retries.
+
+
+## Exercise video
+Use a compact inline expandable “Watch demo” action beside the exercise name. The same accessible controls and dark neutral video surface serve the workout and skill screens. Keep technique cues, source/license and media type immediately beneath the player. Explicit playback only; closing releases the player. Existing position illustrations appear only when a video cannot play. Unknown custom exercise names show no false media button.

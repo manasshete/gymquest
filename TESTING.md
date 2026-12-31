@@ -49,3 +49,10 @@ The following reflects observed checks; fixture tests do not prove live mobile p
 - The real RoutineManager/useProgress browser harness exercised independent device caches, imported routine, folder and Unicode-safe custom exercise identity, offline rename and reload/retry, folder deletion and unfiled routine. The REST exchange used an isolated fixture, not production user records.
 - Guest mobile routine library and workout split selection/reload regression tests passed. Live two-device authentication/network behavior and native physical-device tests remain separate verification gates.
 - Calisthenics mobile regression passed four dark/light 320/430px and enlarged-text combinations; card readability passed all ten 320–1280px dark/light combinations.
+
+### Exercise video guides (2026-12-31)
+- 96 Node tests passed, including all 88 library exercises, all built-in workout/program/split exercises and every calisthenics stage or starter mapped by exact normalized name.
+- All 115 bundled MP4 files were inspected with ffprobe: H.264, playable durations, video-only (no audio stream). Reviewed sampled start/mid/end frames for every filmed, synthetic and original illustrated clip. Credits and source/license are bundled in the manifest.
+- TypeScript, lint (no errors, one pre-existing Calls.tsx warning), Vite and portable builds passed. The local signed-page candidate is 10,739,238 bytes, under Android's 12 MiB limit, now enforced by the signing step.
+- Actual Chromium playback passed for the production-format web build **and** portable HTML, 320px dark/430px light: routine video plays and releases on close, playback-error still fallback, exercise-library and Calisthenics videos, including original illustrations, load and play. No external network requests in the isolated guest workflow.
+- A physical Android phone was not available to test its decoder directly; the existing APK remains unchanged. The original diagrams are illustrative, not filmed coaching or precise biomechanics.
