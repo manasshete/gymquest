@@ -1,0 +1,11 @@
+{
+ "name":"gymquest-lint",
+ "private":true,
+ "type":"module",
+ "devDependencies":{
+  "eslint":"10.17.0",
+  "@typescript-eslint/parser":"8.79.0",
+  "eslint-plugin-react-hooks":"7.1.1",
+  "typescript":"6.0.3"
+ }
+}

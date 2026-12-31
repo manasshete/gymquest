@@ -1,0 +1,34 @@
+.trackingRest { display: grid; gap: .6rem; border: 1px solid var(--line); border-radius: .9rem; padding: .8rem; margin: .7rem 0; }
+.trackingRest label { margin: 0; }
+.trackingRestTimer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.trackingRestTimer span { font-weight: 700; margin-right: auto; }
+.trackingRestTimer button { min-height: 44px; }
+.trainingHint { font-size: .85rem; font-weight: 700; margin-block: .3rem; }
+.workoutNote { white-space: pre-wrap; overflow-wrap: anywhere; }
+.trackingMove .exerciseSettings, .trackingMove .setExtras { border: 1px solid var(--line); border-radius: .65rem; padding: .55rem; margin-block: .45rem; }
+.exerciseSettings > summary, .setExtras > summary { cursor: pointer; font-size: .82rem; font-weight: 700; min-height: 34px; padding-block: .3rem; }
+.exerciseActions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+.trackingMove .exerciseActions button { max-width: none; min-height: 44px; font-size: .78rem; width: 100%; padding: .4rem; }
+.trackingMove .trackingSetRow { grid-template-columns: auto minmax(0,1fr) minmax(0,1fr) auto; gap: .4rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.trackingSetRow .setIndex { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: .8rem; white-space: nowrap; }
+.trackingSetRow .completeSet { grid-column: 4; min-height: 44px; }
+.trackingSetRow .setInterval, .trackingSetRow .setExtras { grid-column: 2 / -1; max-width: none; }
+.trackingSetRow .setInterval { width: 100%; min-height: 44px; }
+.trackingSetRow .setExtras { margin: 0; }
+.setDetailFields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; }
+.setDetailFields select, .setDetailFields input { width: 100%; min-width: 0; }
+@media (max-width: 365px) {
+  .trackingMove .trackingSetRow { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; }
+  .trackingSetRow .setIndex { grid-column: 1; grid-row: 1; flex-direction: row; }
+  .trackingSetRow .completeSet { grid-column: 2; grid-row: 1; justify-self: end; }
+  .trackingSetRow .setInterval, .trackingSetRow .setExtras, .trackingSetRow .previousSet { grid-column: 1 / -1; }
+}
+.trackingExerciseHeading { display: flex; align-items: flex-start; gap: .5rem; }
+.trackingExerciseHeading > :first-child { flex: 1; min-width: 0; }
+.trackingMove .dragExercise { flex: 0 0 44px; min-width: 44px; min-height: 44px; touch-action: none; cursor: grab; }
+.trackingMove.isDragging .dragExercise { cursor: grabbing; }
+.trackingMove.isDragTarget { outline: 2px dashed var(--green); outline-offset: 3px; }
+.modal textarea { display: block; width: 100%; font: inherit; color: inherit; resize: vertical; min-height: 3.5em; }
+
+.recordCelebration{padding:12px;border:1px solid var(--gq-accent);background:var(--gq-accent-soft);border-radius:var(--gq-radius);animation:gq-confirm var(--gq-duration-normal,.22s) ease-out}.recordCelebration h3{margin:0 0 8px}.recordCelebration div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:5px 0}.recordCelebration span{font-size:.85rem;color:var(--gq-secondary)}
+@media(prefers-reduced-motion:reduce){.recordCelebration{animation:none}}

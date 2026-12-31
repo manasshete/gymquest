@@ -1,0 +1,33 @@
+.routineManager { display: grid; gap: .875rem; min-width:0; }
+.routineBar, .routineFilter { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:.65rem; }
+.routineBar label { grid-column:1/-1; }
+.routineBox,.customExerciseFields,.exerciseDetails { display:grid; gap:.65rem; padding:.8rem; border:1px solid currentColor; border-radius:.8rem; }
+.routineManager input,.routineManager select,.routineManager textarea,.exercisePicker textarea,.exercisePicker select { width:100%; min-width:0; }
+.routineManager textarea,.exercisePicker textarea { resize:vertical; }
+.routineError { font-weight:600; }
+.routineNotice { font-weight:600; }
+.routineManaged { text-align:start; }
+.routineManaged .routineOpen { background:transparent; color:inherit; border:0; text-align:start; padding:0; width:100%; cursor:pointer; }
+.routineTools { display:grid; gap:.4rem; grid-template-columns:1fr 1fr; margin-top:.65rem; border-top:1px solid currentColor; padding-top:.5rem; }
+.routineTools button { justify-content:center; min-height:44px; }
+.moveFolder { display:grid; grid-template-columns:auto 1fr; gap:.35rem; grid-column:1/-1; align-items:center; }
+.moveFolder select { grid-column:1/-1; }
+.exerciseDetailsToggle { min-height:44px; width:100%; text-align:left; }
+.exerciseDetails { margin-top:.25rem; border-color:currentColor; overflow-wrap:anywhere; }
+.exerciseDetails p { margin:0; }
+.exerciseHistory { display:grid; gap:.5rem; }
+.exerciseHistory h4 { margin:0; }
+.exerciseHistoryRow { display:grid; border-top:1px solid currentColor; padding-top:.5rem; gap:.25rem; }
+.exerciseHistoryRow ul { margin:0; padding-inline-start:1.2rem; }
+.muscleLabels { display:grid; gap:.25rem; }
+.customExerciseFields .checkRow { display:flex; gap:.5rem; align-items:center; }
+.customExerciseFields .checkRow input { width:auto; }
+@media(min-width:650px) { .routineBar { grid-template-columns:minmax(0,1fr) auto auto auto; }.routineBar label{grid-column:auto;} }
+
+.browseLibrary .exerciseResult { grid-template-columns:minmax(0,1fr); }
+.exerciseLibraryDetails > div > b,.exerciseLibraryDetails > div > small,.exerciseLibraryDetails summary > div > b,.exerciseLibraryDetails summary > div > small { display:block; }
+.exerciseLibraryDetails > div > small,.exerciseLibraryDetails summary > div > small { margin-top:.2rem; }
+.exerciseLibraryDetails,.exerciseLibraryDetails .exerciseGuide { min-width:0; overflow-wrap:anywhere; }
+/* The independent browser uses page scrolling, not a clipped nested results pane. */
+.exerciseResults.browseLibrary { max-height:none; overflow:visible; }
+.exercisePicker:not(:has(.browseLibrary)) .exerciseResults:has(.exerciseDetails) { max-height:min(65vh,38rem); }

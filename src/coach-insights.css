@@ -1,0 +1,23 @@
+.coachInsights { display: grid; gap: 12px; min-width: 0; }
+.coachInsights h3 { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.coachHeading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.coachHeading > span { display: inline-flex; border: 1px solid var(--line, currentColor); border-radius: 99px; padding: .3rem .6rem; font-size: .72rem; }
+.coachInsights p { font-size: .9rem; line-height: 1.5; }
+.coachMetrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.coachMetrics > div { display: grid; gap: 3px; padding: 10px; border: 1px solid var(--line,currentColor); border-radius: 10px; min-width: 0; }
+.coachMetrics strong { font-size: 1.1rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.coachMetrics small { font-size: .75rem; line-height: 1.4; }
+.coachCaption { color: var(--muted, inherit); font-size: .78rem !important; }
+.coachRest { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--line,currentColor); border-radius: 10px; }
+.coachRest svg { flex: none; margin-top: 2px; }
+.coachSuggestion { border: 1px solid var(--line,currentColor); border-radius: 10px; padding: 0; overflow: hidden; }
+.coachSuggestion summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 10px 12px; }
+.coachSuggestion summary::-webkit-details-marker { display: none; }
+.coachSuggestion summary > span { display: grid; gap: 3px; min-width: 0; }
+.coachSuggestion summary small { font-size: .8rem; color: var(--muted, inherit); }
+.coachSuggestion summary svg { flex: none; transition: transform 180ms ease; }
+.coachSuggestion[open] summary svg { transform: rotate(180deg); }
+.coachSuggestionBody { display:grid; gap: 8px; padding: 0 12px 12px; }
+.coachEmpty { display: grid; gap: 10px; justify-items: start; padding: 8px 0; }
+@media (min-width: 800px) { .coachMetrics { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+@media (prefers-reduced-motion: reduce) { .coachSuggestion summary svg { transition: none; } }

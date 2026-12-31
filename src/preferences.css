@@ -1,0 +1,46 @@
+.preferencesPanel { display: grid; gap: 14px; }
+.preferencesPanel > p { margin: 0; }
+.preferencesPanel fieldset {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}
+.preferencesPanel legend,
+.preferencesPanel .preferenceRest > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gq-text, var(--ink));
+  font-weight: 700;
+  font-size: 14px;
+}
+.preferencesPanel .preferenceChoices {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.preferencesPanel .preferenceThemes {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.preferencesPanel .preferenceChoices > button {
+  padding-inline: 8px;
+  white-space: normal;
+  min-height: 44px;
+  line-height: 1.3;
+}
+.preferencesPanel .preferenceThemes > button {
+  flex-direction: column;
+  gap: 6px;
+  min-height: 64px;
+}
+:root .preferencesPanel .preferenceChoices > button[aria-pressed='true'],
+:root .preferencesPanel .preferenceChoices > button[aria-pressed='true']:hover {
+  background: var(--gq-accent, #12484c);
+  color: var(--gq-accent-ink, white);
+  border-color: var(--gq-accent, #12484c);
+}
+.preferencesPanel .preferenceRest select { width: 100%; display: block; }
+.preferencesPanel small { line-height: 1.55; }
+@media (max-width: 380px) {
+  .preferencesPanel .preferenceChoices > button { font-size: 13px; }
+}

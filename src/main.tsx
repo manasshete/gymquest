@@ -28,9 +28,7 @@ import {
   Moon,
   CircleCheck,
   Timer,
-  Trophy,
   Eye,
-  CalendarCheck,
   ArrowRight,
 } from 'lucide-react'
 import '@fontsource-variable/dm-sans'
@@ -47,10 +45,17 @@ import {
   stats,
   toggle,
   weekOf,
-  totalSets,
   uid,
 } from './model'
-import type { Data, Log, Workout } from './model'
+import type { Data, Log } from './model'
+import { RoutineManager } from './RoutineManager'
+import { AnalyticsScreen } from './AnalyticsScreen'
+import { DataPortabilityPanel } from './DataPortabilityPanel'
+import { Onboarding } from './Onboarding'
+import { HomeActivityFeed } from './Athletes'
+import { ActivityInbox } from './ActivityInbox'
+import { PreferencesContext, PreferencesPanel, useAppearance } from './PreferencesPanel'
+import { normalizePreferences } from './preferences'
 import { Dialogs, type Panel } from './Dialogs'
 import { Auth } from './Auth'
 import type { ProgressCache } from './privateCache'
@@ -71,6 +76,7 @@ const pages = {
   Progress: ChartNoAxesColumn,
   Profile: UserRound,
   History,
+  Notifications: Bell,
 }
 type Page = keyof typeof pages
 const pageFromHash = () =>
@@ -94,7 +100,9 @@ function App({
   email?: string
   signOut?: () => Promise<void>
 }) {
-  const { data, update, saveFailed, ready, status, sync } = useProgress(cache, userId)
+  const { data, update, saveFailed, ready, status, sync, importWorkoutLogs } = useProgress(cache, userId)
+  const preferences = normalizePreferences(data.preferences)
+  useAppearance(preferences.appearance)
   const [today, setToday] = useState(() => dateKey())
   const [page, setPage] = useState(pageFromHash)
   const [panel, open] = useState<Panel | null>(null)
@@ -131,7 +139,7 @@ function App({
     )
   const controls = { data, today, open, update }
   return (
-    <>
+    <PreferencesContext.Provider value={preferences}>
       <header>
         <div className="container topbar">
           <a href="#dashboard" className="brand">
@@ -142,7 +150,7 @@ function App({
           </a>
           <nav>
             {Object.entries(pages)
-              .filter(([name]) => name !== 'History')
+              .filter(([name]) => name !== 'History' && name !== 'Notifications')
               .map(([name, Icon]) => (
                 <a
                   key={name}
@@ -156,6 +164,7 @@ function App({
               ))}
           </nav>
           <div className="headerActions">
+            {userId&&<a href="#notifications" aria-label="Activity notifications" className="round"><Bell/></a>}
             <a href="#history" aria-label="Workout history" className="round">
               <History />
             </a>
@@ -179,6 +188,7 @@ function App({
         )}
         {page === 'Dashboard' && (
           <>
+            <Onboarding data={data} update={update}/>
             <div className="overview">
               <div className="greeting">
                 <h1>
@@ -204,16 +214,18 @@ function App({
               <Schedule {...controls} />
               <Habits {...controls} />
             </div>
+            {userId && <HomeActivityFeed/>}
           </>
         )}
         {page === 'Workouts' && <Library {...controls} />}
         {page === 'Friends' && (
           <Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} />
         )}
-        {page === 'Progress' && <Progress {...controls} />}
+        {page === 'Progress' && <AnalyticsScreen data={data} today={today} update={update} openLog={(log) => open({ kind: 'log', log })} />}
         {page === 'History' && <HistoryList {...controls} />}
+        {page === 'Notifications' && <><h1>Notifications</h1>{userId?<ActivityInbox key={userId} userId={userId}/>:<section className="card"><p>Sign in to see your social activity and challenge invitations.</p><a className="secondary" href="#profile">Profile</a></section>}</>}
         {page === 'Profile' && (
-          <Profile {...controls} email={email} status={userId ? status : undefined} notifications={notifications} />
+          <Profile {...controls} importWorkoutLogs={importWorkoutLogs} email={email} status={userId ? status : undefined} notifications={notifications} />
         )}
       </main>
       <CallOverlay calls={calls} userId={userId} />
@@ -224,7 +236,7 @@ function App({
             open(null)
           }} />
       )}
-    </>
+    </PreferencesContext.Provider>
   )
 }
 
@@ -290,7 +302,7 @@ function WorkoutSearch({ data, open }: Controls) {
     </div>
   )
 }
-function Profile(props: Controls & { email?: string; status?: string; notifications: ReturnType<typeof useNotifications> }) {
+function Profile(props: Controls & { email?: string; status?: string; importWorkoutLogs: (logs: Log[])=>number; notifications: ReturnType<typeof useNotifications> }) {
   const { data, open, email } = props
   return (
     <>
@@ -310,6 +322,7 @@ function Profile(props: Controls & { email?: string; status?: string; notificati
       </section>
       <Stats {...props} />
       <h2>Account & preferences</h2>
+      <PreferencesPanel preferences={data.preferences} change={(preferences)=>props.update({preferences})} />
       <section className="card settings">
           <AppUpdate profile />
           {props.notifications?.settings && (
@@ -385,6 +398,7 @@ function Profile(props: Controls & { email?: string; status?: string; notificati
           <ChevronRight />
         </a>
       </section>
+      <DataPortabilityPanel logs={data.logs} importLogs={props.importWorkoutLogs} signedIn={!!email}/>
     </>
   )
 }
@@ -663,113 +677,7 @@ function Library({ data, open, update }: Controls) {
         <CalendarDays /> Choose workout split
       </button>
       <Explore data={data} update={update} />
-      <div className="library">
-        {data.workouts.map((w: Workout) => (
-          <button
-            className="card routine"
-            key={w.id}
-            onClick={() => open({ kind: 'preview', workout: w })}
-          >
-            <h2>
-              <Dumbbell />
-              {w.name}
-              <ArrowRight />
-            </h2>
-            <p>
-              {w.moves.length} exercise{w.moves.length === 1 ? '' : 's'} · {totalSets(w)} sets ·{' '}
-              {w.minutes} min
-            </p>
-            <span>{w.moves.map((m) => m.name).join(', ')}</span>
-          </button>
-        ))}
-      </div>
-    </>
-  )
-}
-function Progress(props: Controls) {
-  const { data, today } = props
-  const [metric, setMetric] = useState<'Workouts' | 'Sets' | 'Minutes'>('Workouts')
-  const [offset, setOffset] = useState(0)
-  const days = weekOf(shift(today, offset * 7))
-  const values = days.map((day) => {
-    const logs = data.logs.filter((log) => log.day === day)
-    if (metric === 'Workouts') return logs.length
-    if (metric === 'Sets') return logs.reduce((total, log) => total + log.done.length, 0)
-    return Math.round(logs.reduce((total, log) => total + log.seconds, 0) / 60)
-  })
-  const { xp } = stats(data, today)
-  const sets = data.logs.reduce((sum, l) => sum + l.done.length, 0)
-  const time = data.logs.reduce((sum, l) => sum + l.seconds, 0)
-  return (
-    <>
-      <h1>Progress</h1>
-      <Stats {...props} />
-      <div className="panels">
-        <section className="card">
-          <div className="metrics">
-            {(['Workouts', 'Sets', 'Minutes'] as const).map((item) => (
-              <button key={item} aria-pressed={item === metric} onClick={() => setMetric(item)}>
-                {item}
-              </button>
-            ))}
-          </div>
-          <div className="sectionHead">
-            <h2>
-              <CalendarCheck />
-              {values.reduce((a, b) => a + b, 0)} {metric.toLowerCase()}
-            </h2>
-            <div className="dateNav">
-              <button aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
-                <ChevronLeft />
-              </button>
-              <button onClick={() => setOffset(0)}>
-                {offset === 0 ? 'This week' : showDate(days[0])}
-              </button>
-              <button
-                disabled={offset === 0}
-                aria-label="Next week"
-                onClick={() => setOffset(offset + 1)}
-              >
-                <ChevronRight />
-              </button>
-            </div>
-          </div>
-          <div className="chart">
-            {days.map((day, index) => {
-              const count = values[index]
-              return (
-                <div key={day} className={day === today ? 'today' : ''}>
-                  <b>{count}</b>
-                  <i style={{ height: Math.max(5, (count / Math.max(1, ...values)) * 140) }} />
-                  <small>{dayNames[index].slice(0, 3)}</small>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-        <section className="card">
-          <h2>
-            <Trophy />
-            All time
-          </h2>
-          {Object.entries({
-            Workouts: data.logs.length,
-            'Sets completed': sets,
-            'Training time': duration(time),
-            'Habits completed': Object.values(data.checks).flat().length,
-            'Total XP': xp,
-          }).map(([label, value]) => (
-            <div className="row" key={label}>
-              {label}
-              <b>{value}</b>
-            </div>
-          ))}
-        </section>
-      </div>
-      <p className="note">
-        Earn 100 XP for each saved workout and 10 XP per daily habit. Every 500 XP adds a level. Your
-        streak counts consecutive training days through today or yesterday.
-      </p>
+      <RoutineManager data={data} update={update} preview={workout=>open({ kind: 'preview', workout })} />
     </>
   )
 }
