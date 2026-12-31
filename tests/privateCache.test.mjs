@@ -70,3 +70,22 @@ test('legacy name defaults are removed without changing custom names', () => {
   assert.equal(privateName('abcdefghijklmnopqrst', 'abcdefghijklmnopqrstuvwxyz@example.invalid'), 'Athlete')
   assert.equal(privateName('Coach', 'jane@example.invalid'), 'Coach')
 })
+
+test('library upgrade preserves legacy pending progress, saves seed once inside the encrypted cache, and does not leak across accounts', async () => {
+  const data=initial('2026-12-31')
+  const routine={id:'private-routine',name:'Private routine',minutes:30,moves:[{name:'Pull-up',sets:3,reps:5}]}
+  data.workouts.unshift(routine)
+  const oldPending={'check:2026-12-31:water':{entry:{entry_key:'check:2026-12-31:water',payload:true},importOnly:false}}
+  saved.set(storeKey+':a',JSON.stringify({...data,pending:oldPending}))
+  const first=await open('a')
+  assert.equal(first.snapshot.data.librarySyncVersion,1)
+  assert.deepEqual(first.snapshot.pending['check:2026-12-31:water'],oldPending['check:2026-12-31:water'])
+  assert.deepEqual(first.snapshot.pending['libroutine:private-routine'],{entry:{entry_key:'libroutine:private-routine',payload:routine},importOnly:true})
+  await first.save({...first.snapshot,pending:{}})
+  assert.doesNotMatch(saved.get(storeKey+':a'),/Private routine/)
+  assert.deepEqual((await open('a',offline)).snapshot.pending,{})
+  lockOtherAccounts('b')
+  const other=await open('b')
+  assert.ok(!other.snapshot.data.workouts.some(w=>w.id===routine.id))
+  assert.ok(!Object.keys(other.snapshot.pending).some(k=>k.startsWith('lib')))
+})

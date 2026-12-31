@@ -85,6 +85,7 @@ export type FocusHabit = {
   days: Record<string, boolean>
 }
 export type Data = RoutineMetadata & {
+  librarySyncVersion?: 1
   practice?: PracticePlan
   name: string
   goal: number

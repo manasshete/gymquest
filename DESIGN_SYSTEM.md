@@ -112,3 +112,7 @@ input font 16 px avoids iOS zoom on editing.
   shared-element transitions, skeleton loading, chart interaction, native
   accessibility audit and measured frame pacing require feature-specific
   implementation and physical-device testing; not claimed by this foundation.
+
+
+## Library sync
+The existing compact routine cards remain unchanged. Account sync uses the existing Profile sync state and retry indicator, not extra duplicate/share/move controls. Folder deletions leave workouts available unfiled; routine deletions do not remove recorded history. No new prompts are introduced for ordinary offline retries.
