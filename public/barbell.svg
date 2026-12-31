@@ -1,5 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16" shape-rendering="crispEdges">
-<path fill="#ffac4a" d="M0 7h24v3H0zM2 4h2v9H2zM5 2h3v13H5zM16 2h3v13h-3zM20 4h2v9h-2z"/>
-<path fill="#ffe09a" d="M5 2h3v2H5zM16 2h3v2h-3zM2 4h2v2H2zM20 4h2v2h-2zM8 7h8v1H8z"/>
-<path fill="#ed672a" d="M5 13h3v2H5zM16 13h3v2h-3zM2 11h2v2H2zM20 11h2v2h-2zM8 9h8v1H8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <rect width="108" height="108" rx="22" fill="#111614"/>
+  <g fill="#B5F276">
+    <circle cx="46" cy="30" r="3"/>
+    <circle cx="54" cy="30" r="3"/>
+    <circle cx="62" cy="30" r="3"/>
+    <circle cx="38" cy="38" r="3"/>
+    <circle cx="46" cy="38" r="3"/>
+    <circle cx="54" cy="38" r="3"/>
+    <circle cx="62" cy="38" r="3"/>
+    <circle cx="70" cy="38" r="3"/>
+    <circle cx="30" cy="46" r="3"/>
+    <circle cx="38" cy="46" r="3"/>
+    <circle cx="46" cy="46" r="3"/>
+    <circle cx="54" cy="46" r="3"/>
+    <circle cx="62" cy="46" r="3"/>
+    <circle cx="70" cy="46" r="3"/>
+    <circle cx="78" cy="46" r="3"/>
+    <circle cx="30" cy="54" r="3"/>
+    <circle cx="38" cy="54" r="3"/>
+    <circle cx="46" cy="54" r="3"/>
+    <circle cx="54" cy="54" r="3"/>
+    <circle cx="62" cy="54" r="3"/>
+    <circle cx="70" cy="54" r="3"/>
+    <circle cx="78" cy="54" r="3"/>
+    <circle cx="30" cy="62" r="3"/>
+    <circle cx="38" cy="62" r="3"/>
+    <circle cx="46" cy="62" r="3"/>
+    <circle cx="54" cy="62" r="3"/>
+    <circle cx="62" cy="62" r="3"/>
+    <circle cx="70" cy="62" r="3"/>
+    <circle cx="78" cy="62" r="3"/>
+    <circle cx="38" cy="70" r="3"/>
+    <circle cx="46" cy="70" r="3"/>
+    <circle cx="54" cy="70" r="3"/>
+    <circle cx="62" cy="70" r="3"/>
+    <circle cx="70" cy="70" r="3"/>
+    <circle cx="46" cy="78" r="3"/>
+    <circle cx="54" cy="78" r="3"/>
+    <circle cx="62" cy="78" r="3"/>
+  </g>
 </svg>

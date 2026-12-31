@@ -11,6 +11,7 @@
     <application
         android:label="GymQuest"
         android:icon="@drawable/launcher"
+        android:roundIcon="@drawable/launcher"
         android:theme="@style/GymQuest"
         android:allowBackup="false"
         android:usesCleartextTraffic="false">

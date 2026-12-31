@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Activity, ChartNoAxesCombined, ChevronDown, Dumbbell, Info } from 'lucide-react'
-import { buildCoachReport } from './coachInsights'
+import { buildCoachReport } from './coachReport'
 import { dateKey, showDate, type Log } from './model'
 import './coach-insights.css'
 import { usePreferences } from './PreferencesPanel'
