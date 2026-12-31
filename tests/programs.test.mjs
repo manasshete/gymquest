@@ -4,6 +4,8 @@ import { categories, programs, routines, saveRoutines } from '../src/programs.ts
 
 test('programs have a complete schedule pointing only to included routines', () => {
   assert.equal(new Set(programs.map((program) => program.id)).size, programs.length)
+  assert.ok(programs.every(p => typeof p.id === 'string' && p.id && p.description))
+  assert.equal(programs.find(p => p.id === 'back-shoulder-focus').week.filter(Boolean).length, 6)
   for (const program of programs) {
     assert.equal(program.week.length, 7)
     assert.ok(program.week.some(Boolean))
