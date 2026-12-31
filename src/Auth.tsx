@@ -9,6 +9,10 @@ const redirect = 'https://gymquest-woad.vercel.app/'
 type Mode = 'Sign in' | 'Create account' | 'Reset password' | 'Set new password'
 type Account = { user: User | null; signOut?: () => Promise<void>; cache: ProgressCache }
 
+function Startup({message}:{message:string}){
+ return <section className="startup" role="status"><div className="startupMark" aria-hidden="true">GQ</div><h1>GymQuest</h1><p>{message}</p></section>
+}
+
 function Unlock({ user, signOut, render }: Omit<Account, 'cache'> & { render: (account: Account) => React.ReactNode }) {
   const [cache, setCache] = useState<ProgressCache>()
   const [failed, setFailed] = useState(false)
@@ -42,7 +46,7 @@ function Unlock({ user, signOut, render }: Omit<Account, 'cache'> & { render: (a
       <p role="alert">Could not unlock your saved progress. Check your connection and device storage.</p>
       <button className="primary" onClick={() => retry(n => n + 1)}>Try again</button>
       {signOut && <button className="textBtn" onClick={() => void signOut().catch(() => setFailed(true))}>Sign out</button>}
-    </> : <p role="status">Opening your progress…</p>}
+    </> : <Startup message="Opening your progress…"/>}
   </section></main>
 }
 
@@ -64,7 +68,7 @@ export function Auth({ render }: { render: (account: Account) => React.ReactNode
   }, [])
 
   if (!client) return <Unlock user={null} render={render} />
-  if (user === undefined) return <main className="auth"><p role="status">Checking your session…</p></main>
+  if (user === undefined) return <main className="auth"><Startup message="Checking your session…"/></main>
   if (user && mode !== 'Set new password') {
     const { auth } = client
     return <Unlock key={user.id} user={user} render={render} signOut={async () => {

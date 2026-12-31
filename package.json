@@ -8,7 +8,8 @@
     "build:web": "tsc --noEmit && vite build && node scripts/portable.mjs dist/mobile.html && node scripts/sign-mobile.mjs && node scripts/android-release.mjs",
     "build": "npm run build:web && node scripts/portable.mjs",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node tools/lint/node_modules/eslint/bin/eslint.js --config tools/lint/eslint.config.mjs src"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",

@@ -1,0 +1,21 @@
+/* Scoped to the new athlete feed; inherit GymQuest shared color tokens and controls. */
+.workoutFeed, .athleteConnections { display: grid; gap: 12px; min-width: 0; margin-block: 18px; }
+.feedPosts { display: grid; gap: 12px; min-width: 0; }
+.feedPost { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 9px; min-width: 0; }
+.feedPostHeader { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; align-items: center; padding: 0; background: none; position: static; }
+.feedPostHeader time { color: var(--muted); font-size: .82rem; }
+.feedHandle { font-weight: 700; overflow-wrap: anywhere; text-align: left; min-height: 44px; }
+.feedPost h4 { font-size: 1.08rem; margin: 0; overflow-wrap: anywhere; }
+.feedMuted { color: var(--muted); font-size: .86rem; }
+.feedActions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.feedActions button { min-height: 44px; }
+.feedActions button[aria-pressed="true"] { background: var(--orange); color: white; }
+.feedThread { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 12px; min-width: 0; }
+.feedCommentForm { display: grid; gap: 8px; }
+.feedCommentForm textarea { display: block; width: 100%; min-height: 68px; resize: vertical; border-radius: 12px; padding: 10px; background: transparent; color: inherit; border: 1px solid var(--line); font: inherit; }
+.feedCommentList, .feedConnectionList { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.feedCommentList li, .feedConnectionList li { border-bottom: 1px solid var(--line); padding: 8px 0; min-width: 0; }
+.feedCommentList p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedConnectionList li, .feedProfile { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.feedError { overflow-wrap: anywhere; }
+.athleteConnections h3 { display: flex; align-items: center; gap: 8px; }

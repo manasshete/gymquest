@@ -1,14 +1,23 @@
 import { prepareSplit, splits } from './splits.ts'
+import type { RoutineMetadata } from './routineLibrary.ts'
+import type { BodyMeasurement } from './bodyMeasurements.ts'
+import type { Preferences } from './preferences.ts'
 
-export type Exercise = { name: string; sets: number; reps: number | string; perSide?: boolean; seconds?: number }
+export type TrackingKind = 'strength' | 'duration' | 'distance'
+export type SetKind = 'normal' | 'warmup' | 'failure' | 'drop'
+export type Exercise = {
+  name: string; sets: number; reps: number | string; perSide?: boolean; seconds?: number
+  tracking?: TrackingKind; superset?: string; restSeconds?: number
+}
 export const repLabel = (move: Exercise) =>
-  (move.seconds ? move.seconds + ' sec' : move.reps + ' reps') + (move.perSide ? ' per side' : '')
+  (move.tracking === 'distance' ? 'distance / time' : move.seconds ? move.seconds + ' sec' : move.tracking === 'duration' ? 'duration' : move.reps + ' reps') + (move.perSide ? ' per side' : '')
 export type Workout = { id: string; name: string; minutes: number; moves: Exercise[] }
 export type Shared = { room: string; session: string }
-export type SetRecord = { reps?: number; kg?: number }
-type WorkoutDetails = { sets?: Record<string, SetRecord>; notes?: Record<number, string> }
+export type SetRecord = { reps?: number; kg?: number; type?: SetKind; rpe?: number; seconds?: number; distanceKm?: number }
+export type SetInterval = { id: string; started: number; until: number }
+type WorkoutDetails = { sets?: Record<string, SetRecord>; notes?: Record<number, string>; workoutNote?: string }
 export type Active = WorkoutDetails & {
-  workout: Workout; done: string[]; start: number | null; elapsed: number; shared?: Shared; restUntil?: number
+  workout: Workout; done: string[]; start: number | null; elapsed: number; shared?: Shared; restUntil?: number; restSeconds?: number; interval?: SetInterval
 }
 export type Log = WorkoutDetails & { id: string; day: string; workout: Workout; seconds: number; done: string[] }
 
@@ -41,7 +50,9 @@ export function removeWorkoutSet(active: Active, exerciseIndex: number, setIndex
     const next = remap(id)
     return next === undefined ? [] : [[next, record]]
   }))
-  return { ...active, workout: { ...active.workout, moves }, done, sets }
+  const timerId = active.interval && remap(active.interval.id)
+  return { ...active, workout: { ...active.workout, moves }, done, sets,
+    ...(active.interval && { interval: timerId === undefined ? undefined : { ...active.interval, id: timerId } }) }
 }
 
 export function trainingVolume(log: Log) {
@@ -72,7 +83,7 @@ export type FocusHabit = {
   finished?: string
   days: Record<string, boolean>
 }
-export type Data = {
+export type Data = RoutineMetadata & {
   name: string
   goal: number
   avatar: number
@@ -84,6 +95,9 @@ export type Data = {
   focus?: FocusHabit[]
   checks: Record<string, string[]>
   logs: Log[]
+  measurements?: BodyMeasurement[]
+  preferences?: Preferences
+  onboardingSeen?: boolean
   active?: Active
   sessionUpdate?: Shared & { done: string[]; status: 'finished' | 'left' }
 }

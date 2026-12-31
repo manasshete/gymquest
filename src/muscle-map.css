@@ -1,0 +1,17 @@
+.muscleMap{--muscle-neutral:color-mix(in srgb,currentColor 17%,transparent);--muscle-body:color-mix(in srgb,currentColor 9%,transparent);--muscle-outline:color-mix(in srgb,currentColor 48%,transparent);--muscle-primary:#e58942;--muscle-secondary:#138e90;display:grid;gap:.55rem;min-width:0;margin:.6rem 0}
+.muscleMap figcaption{display:grid;gap:.2rem}
+.muscleMap figcaption small,.muscleMap>small{font-size:.78rem;line-height:1.4}
+.muscleMapViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:center}
+.muscleMapView{display:grid;gap:.2rem;max-width:9rem;margin-inline:auto;text-align:center;font-size:.78rem;min-width:0}
+.muscleMapView svg{width:100%;height:auto;display:block;overflow:visible}
+.muscleSilhouette{fill:var(--muscle-body);stroke:var(--muscle-outline);stroke-width:1.2;stroke-linejoin:round}
+.muscleRegion{stroke:var(--muscle-outline);stroke-width:.8;stroke-linejoin:round;fill:var(--muscle-neutral)}
+.muscleRegion.muscle-primary{fill:var(--muscle-primary);stroke:currentColor;stroke-width:1.7}
+.muscleRegion.muscle-secondary{fill:var(--muscle-secondary);stroke:currentColor;stroke-width:1.25;stroke-dasharray:2 1}
+.muscleRegion.muscle-intensity{fill:var(--muscle-primary);stroke:currentColor}
+.muscleLegend{display:grid;gap:.3rem;font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+.muscleLegend span{display:flex;align-items:baseline;gap:.35rem;flex-wrap:wrap}
+.muscleSwatch{display:inline-block;inline-size:.75rem;block-size:.75rem;flex:none;border:1px solid currentColor;border-radius:2px;align-self:center}
+.muscleSwatch.primary,.muscleSwatch.intensity{background:var(--muscle-primary)}
+.muscleSwatch.secondary{background:var(--muscle-secondary);border-style:dashed}
+@media(forced-colors:active){.muscleRegion.muscle-primary,.muscleSwatch.primary{fill:Highlight;background:Highlight;stroke:HighlightText}.muscleRegion.muscle-secondary,.muscleSwatch.secondary{fill:Canvas;background:Canvas;stroke:CanvasText}}

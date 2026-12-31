@@ -1,19 +1,21 @@
 @import './forms.css';
+@import './design-system.css';
 
 :root {
-  --ink: #102f32;
-  --card: #dce8e7d9;
-  --line: #173f4425;
-  --muted: #3e595a;
-  --orange: #12484c;
-  --purple: #27585c;
-  --green: #157959;
-  --gold: #8b4915;
-  --gap: 22px;
+  /* Temporary compatibility aliases for existing component styles. */
+  --ink: var(--gq-text);
+  --card: var(--gq-surface);
+  --line: var(--gq-border);
+  --muted: var(--gq-secondary);
+  --orange: var(--gq-link);
+  --purple: var(--gq-link);
+  --green: var(--gq-success);
+  --gold: var(--gq-warning);
+  --gap: var(--gq-space-5);
   font:
     16px 'DM Sans Variable',
     sans-serif;
-  color: white;
+  color: var(--gq-text);
   -webkit-font-smoothing: antialiased;
 }
 * {

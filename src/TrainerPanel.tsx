@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays } from 'lucide-react'
+import { CoachInsights } from './CoachInsights'
 import { dayNames, repLabel, type Data } from './model'
 import { saveRoutines } from './programs'
 import { buildTrainingPlan, trainerEquipment, trainerGoals, trainerLevels, type TrainerOptions, type TrainingPlan } from './trainer'
@@ -90,5 +91,6 @@ export function Trainer({ data, update }: { data: Data; update: (change: Partial
         <button className="textBtn" onClick={() => setConfirm(false)}>Cancel</button>
       </div>}
     </section>}
+    <CoachInsights logs={data.logs} />
   </div>
 }

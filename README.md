@@ -12,6 +12,15 @@ GymQuest helps you plan training days, log sets and build daily habits on your p
 
 ## Features
 
+### Questline overhaul
+- Original dark/light visual system with system appearance, optional training setup, kg/lb and km/mi display preferences and persistent timer defaults.
+- Advanced workout tracking: warm-up, working, failure and drop sets, RPE, strength/timed/distance modes, paired supersets, safe exercise reorder/replace, notes, configurable rest, record highlights and save-as-routine.
+- Routine folders, duplication, validated JSON sharing/import, 88 catalog exercises and reusable custom entries, original schematic muscle groups and completed-set history.
+- Calendar and interactive training charts, real strength/e1RM records and private body measurements, authenticated sync with existing owner-only rules.
+- Opt-in Home and Friends workout feed, likes/comments, follower management, in-app activity inbox, private friend challenges and existing calls/groups.
+- Private workout JSON backup/append-only restore and spreadsheet-safe completed-set CSV export. Explainable history-based coach suggestions are rules-based, not a hosted AI model.
+- See [implementation](IMPLEMENTATION.md), [feature parity](FEATURE_PARITY.md), [design system](DESIGN_SYSTEM.md), [testing](TESTING.md) for status and honest limitations. Native iOS/health integrations and hardware-level performance are not verified features.
+
 ### Workout planning
 
 - **Daily dashboard** shows today's workout or rest day, habit checklist, streak and weekly goal. Resume an active session from the home screen.

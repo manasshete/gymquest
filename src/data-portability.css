@@ -1,0 +1,13 @@
+.dataPortability { display:grid; gap:.6rem; margin-block:1rem; }
+.dataPortability details { min-width:0; border:1px solid var(--line); border-radius:.75rem; padding:.75rem; }
+.dataPortability summary { cursor:pointer; min-height:44px; padding-block:.5rem; font-weight:700; }
+.dataPortability details[open] summary { margin-bottom:.6rem; }
+.dataPortability label { display:grid; gap:.35rem; margin-block:.45rem; min-width:0; font-size:.82rem; }
+.dataPortability input, .dataPortability textarea { width:100%; min-width:0; color:inherit; font:inherit; }
+.dataPortability textarea { resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere; }
+.dataPortability .actions { display:flex; flex-wrap:wrap; margin-block:.6rem; }
+.dataPortability .actions button { flex:1 1 auto; min-height:44px; }
+.dataDates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+.dataPrepared { display:grid; gap:.6rem; border:1px solid var(--line); background:var(--card); border-radius:.65rem; padding:.7rem; overflow-wrap:anywhere; }
+.dataPreviewItem { display:block; }
+@media(max-width:350px){ .dataDates{grid-template-columns:minmax(0,1fr)} }

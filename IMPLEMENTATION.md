@@ -1,0 +1,23 @@
+# GymQuest premium overhaul — implementation plan
+**Goal:** an original, polished fitness product with comprehensive feasible parity. No production replacement before an integrated, tested release gate. Retain 1.9.0 accounts, local encrypted cache, Supabase progress and private social workflows, APK signing trust anchor and Android deep links.
+
+## Release workstreams
+1. **Benchmark and audit** — complete baseline research and source audit: [Hevy](docs/research/hevy-benchmark.md), [GymQuest](docs/research/gymquest-baseline.md), [feature parity](FEATURE_PARITY.md). Native screenshots and exact Hevy animation timings not measured.
+2. **Foundation/design** — semantic token system, appearance, responsive navigation, reusable sheets/buttons/form states, accessible loading/errors, reduce motion, baseline visual evidence. Integrated and responsive-browser verified.
+3. **Workout fundamentals** — backward-compatible set metadata, index mapping, replacement/reorder safeguards, active persistence, rest timers, notes, finish validation. Integrated and browser/model verified. Keep old shared session protocol until safe compatible version.
+4. **Routines/library** — folder, duplication, validated share/import, exercise catalog, filters/custom exercises/history; document provenance. Integrated and browser/model verified; routines remain device local.
+5. **Analytics/measurements** — real log-derived totals, PR/e1RM, charts, muscle distribution, private measurement sync; additive data migration. Integrated, disposable RLS and browser verified.
+6. **Social and privacy** — preserve existing calls, XP and challenges, opt-in feed, add follow lists/comments/likes and notifications with auth/RLS and moderation rules. Integrated likes/comments, connections and activity inbox; report/block and richer post visibility remain open.
+7. **Settings, coach and accessibility** — unit conversions canonical storage, persistence, import/export, account flows, safe history-informed progressive overload; model-driven coach contingent on actual backend configuration; no fake AI. Integrated manual theme, unit conversions, rest preference, backup/import and real rules-based coach; hosted AI and account-management expansion remain open.
+8. **Native and integrations** — Android physical device test and matching signed APK, iOS native feasibility/setup, Health Connect/HealthKit real consent, widgets/watch/BLE/Strava as platform permits. Planned; hardware/platform access required.
+9. **Release certification** — run functional, SQL, E2E and device tests, capture before/after every view; verify deployment and rollback, migration compatibility and signed HTML. No incomplete features shipped.
+
+## Integration rules
+- Do not copy Hevy assets, proprietary layouts or descriptions. Use original GymQuest visual identity.
+- Existing data fields remain readable and optional new fields tolerate old rows. No destructive migrations. No silently public profile or health data. Metrics must be derived from real log records; explain gaps rather than invent values.
+- Keep production branch separate from feature implementation. Test database/RLS with disposable fixtures. Never use real user data/screenshots for testing. Follow migration first, preview, main, verify actual signed web content; new APK only when signed with existing cert.
+- Mark status based on tests, not writing code. Update FEATURE_PARITY.md, DESIGN_SYSTEM.md and TESTING.md throughout.
+
+## Release candidate scope and next milestones
+Core web candidate combines the original Questline system, opt-in onboarding, logging, routines, 88 exercise entries, original muscle maps, analytics, measurements, friends/home feed, like/comment and follower management, activity inbox, settings, and local-history coach. No native code changed; existing signed Android clients receive mobile content after production verification. Do not claim a new APK version.
+Remaining technically/legally constrained work: native Health Connect/iOS HealthKit, watches/widgets/Strava/BLE, native iOS app/signing, real device test and FPS profiling, full exercise media catalog, data coverage and cloud routines, advanced sheet/swipe/haptics, complete account management and social safety moderation, actual model-provider-backed AI. These are not shown as working features without implementation and validation.

@@ -13,19 +13,28 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import type { Active, Data, Habit, Log, Workout } from './model'
-import { addWorkoutSet, dayNames, duration, elapsedMs, MAX_EXERCISE_SETS, planned, previousExercise, remapSetIdAfterRemoval, removeWorkoutSet, repLabel, showDate, toggle, totalSets, trainingVolume, uid } from './model'
+import type { Active, Data, Habit, Log, SetKind, SetRecord, TrackingKind, Workout } from './model'
+import { addWorkoutSet, dayNames, duration, elapsedMs, MAX_EXERCISE_SETS, planned, previousExercise, removeWorkoutSet, repLabel, showDate, totalSets, trainingVolume, uid } from './model'
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
 import { exerciseGuide } from './exerciseGuides'
 import { ExercisePicker } from './ExercisePicker'
+import type { LibraryExercise, RoutineMove } from './routineLibrary'
 import { ShareWorkout } from './Athletes'
 import { TrainingTogether } from './Friends'
 import { privateName } from './privateCache'
 import type { Social } from './useSocial'
 import { FocusPanel } from './FocusHabit'
 import { ChallengeButton, ChallengePanel, type Challenges } from './Challenges'
+import { changeTrackingKind, completedSet, describeSet, exerciseHasCompleted, exerciseHasDraft,
+  hasSetData, MAX_DISTANCE_KM, MAX_SET_SECONDS, reorderExercise, replaceExercise, sessionLog,
+  SET_TYPES, setKindLabel, supersetNext, toggleSuperset, trackingKind, validRest } from './tracking'
+import './tracking.css'
+import { usePreferences } from './PreferencesPanel'
+import { kgToDisplay, displayToKg, kmToDisplay, displayToKm, roundedDisplay, formatWeight } from './preferences'
+import { newPersonalRecords } from './analytics'
+import { duplicateRoutine } from './routineLibrary'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' | 'focus' | 'challenges' }
@@ -258,6 +267,9 @@ export function Dialogs(props: Props) {
         {p.kind === 'create' && (
           <WorkoutEditor
             existing={p.existing}
+            logs={data.logs}
+            customExercises={data.customExercises}
+            saveCustom={customExercises=>update({customExercises})}
             save={(workout) => {
               const workouts = p.existing
                 ? data.workouts.map((item) => (item.id === workout.id ? workout : item))
@@ -268,6 +280,7 @@ export function Dialogs(props: Props) {
             remove={(id) =>
               save({
                 workouts: data.workouts.filter((w) => w.id !== id),
+                routineAssignments:Object.fromEntries(Object.entries(data.routineAssignments??{}).filter(([workoutId])=>workoutId!==id)),
                 plan: data.plan.map((value) => (value === id ? '' : value)),
                 swaps: Object.fromEntries(
                   Object.entries(data.swaps).filter(([, value]) => value !== id),
@@ -364,7 +377,10 @@ export function Dialogs(props: Props) {
         {p.kind === 'session' && data.active && <Session {...props} active={data.active} />}
         {p.kind === 'log' && (
           <Summary
-            log={p.log}
+            log={data.logs.find(l=>l.id===p.log.id)??p.log}
+            recordsBefore={data.logs.slice(Math.max(0,data.logs.findIndex(l=>l.id===p.log.id)+1))}
+            saveNote={(note)=>update({logs:data.logs.map(l=>l.id===p.log.id?{...l,workoutNote:note}:l)})}
+            saveRoutine={()=>update({workouts:[duplicateRoutine(p.log.workout,uid),...data.workouts]})}
             signedIn={!!props.social.userId}
             close={close}
             remove={() => save({ logs: data.logs.filter((l) => l.id !== p.log.id) })}
@@ -421,8 +437,13 @@ function Moves({ workout, done }: { workout: Workout; done?: string[] }) {
     </>
   )
 }
-function Summary({ log, close, remove, signedIn }: { log: Log; close: () => void; remove: () => void; signedIn: boolean }) {
+function Summary({ log, close, remove, signedIn, recordsBefore, saveNote, saveRoutine }: { log: Log; close: () => void; remove: () => void; signedIn: boolean; recordsBefore:Log[]; saveNote:(note:string)=>void; saveRoutine:()=>void }) {
+  const preferences = usePreferences()
   const [confirm, setConfirm] = useState(false)
+  const [editing,setEditing]=useState(false)
+  const [note,setNote]=useState(log.workoutNote??'')
+  const [savedRoutine,setSavedRoutine]=useState(false)
+  const records=newPersonalRecords(log,recordsBefore)
   return (
     <>
       <div className="success">
@@ -434,7 +455,11 @@ function Summary({ log, close, remove, signedIn }: { log: Log; close: () => void
         {showDate(log.day, { dateStyle: 'medium' })} · {duration(log.seconds)} · {log.done.length} of{' '}
         {totalSets(log.workout)} sets
       </p>
-      {trainingVolume(log) > 0 && <p>Volume · {trainingVolume(log).toLocaleString(undefined, { maximumFractionDigits: 2 })} kg</p>}
+      {trainingVolume(log) > 0 && <p>Volume · {formatWeight(trainingVolume(log), preferences.weightUnit)}</p>}
+      {records.length>0&&<section className="recordCelebration" aria-label="Workout achievements"><h3>Personal records</h3>{records.map(r=><div key={r.name+r.type}><b>{r.name}</b><span>{r.type==='weight'?'Best recorded load':'Estimated 1RM'} · {formatWeight(r.value,preferences.weightUnit)}</span></div>)}</section>}
+      {log.workoutNote && <p className="workoutNote"><b>Workout note:</b> {log.workoutNote}</p>}
+      {editing?<div><label>Workout note<textarea value={note} maxLength={500} rows={3} onChange={e=>setNote(e.target.value)}/></label><div className="actions"><button className="secondary" onClick={()=>setEditing(false)}>Cancel</button><button className="primary" onClick={()=>{saveNote(note.trim());setEditing(false)}}>Save note</button></div></div>:<button className="textBtn" onClick={()=>{setNote(log.workoutNote??'');setEditing(true)}}>{log.workoutNote?'Edit workout note':'Add workout note'}</button>}
+      <button className="secondary" disabled={savedRoutine||log.workout.moves.length===0} onClick={()=>{saveRoutine();setSavedRoutine(true)}}>{savedRoutine?'Routine saved':'Save as new routine'}</button>
       <Moves workout={log.workout} done={log.done} />
       {log.workout.moves.map((move, i) => {
         const entries = log.done.filter((id) => id.startsWith(i + '-') && log.sets?.[id])
@@ -445,8 +470,7 @@ function Summary({ log, close, remove, signedIn }: { log: Log; close: () => void
           {entries.map((id) => {
             const set = log.sets![id]
             return <p key={id}>Set {Number(id.split('-')[1]) + 1}
-              {set.reps != null && ' · ' + set.reps + ' reps'}
-              {set.kg != null && ' · ' + set.kg + ' kg'}
+              {describeSet(set, preferences) && ' · ' + describeSet(set, preferences)}
             </p>
           })}
         </section>
@@ -480,22 +504,46 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
   const [now, setNow] = useState(Date.now)
   const [mode, setMode] = useState<'track' | 'finish' | 'discard'>('track')
   const [picker, setPicker] = useState(!s.workout.moves.length)
-  const [restSeconds, setRestSeconds] = useState(90)
-  const [interval, setIntervalTarget] = useState<{ id: string; until: number }>()
-  // Recreate a changed row group after removal to keep uncontrolled inputs aligned with set IDs.
+  const [replaceIndex, setReplaceIndex] = useState<number>()
   const [setRevision, setSetRevision] = useState<Record<number, number>>({})
+  const [moveRevision, setMoveRevision] = useState(0)
+  const [dragging, setDragging] = useState<number>()
+  const [dragTarget, setDragTarget] = useState<number>()
+  const dropIndex = (x: number, y: number) => {
+    const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-tracking-exercise]')
+    const value = element?.dataset.trackingExercise
+    return value === undefined ? undefined : Number(value)
+  }
+  const revise = (index: number) => setSetRevision((before) => ({ ...before, [index]: (before[index] ?? 0) + 1 }))
+  const preferences = usePreferences()
+  const restSeconds = s.restSeconds ?? preferences.restSeconds
+  const interval = s.interval
   function removeSet(exerciseIndex: number, setIndex: number) {
     const id = exerciseIndex + '-' + setIndex
     const next = removeWorkoutSet(s, exerciseIndex, setIndex)
     if (next === s) return
-    const hasDraft = s.sets?.[id]?.kg != null || s.sets?.[id]?.reps != null
-    if ((hasDraft || interval?.id === id) && !window.confirm('Remove this unfinished set and its entered values?')) return
-    if (interval) {
-      const target = remapSetIdAfterRemoval(interval.id, exerciseIndex, setIndex)
-      setIntervalTarget(target === undefined ? undefined : { ...interval, id: target })
-    }
-    setSetRevision((before) => ({ ...before, [exerciseIndex]: (before[exerciseIndex] ?? 0) + 1 }))
+    if ((hasSetData(s.sets?.[id]) || interval?.id === id) && !window.confirm('Remove this unfinished set and its entered values?')) return
+    revise(exerciseIndex)
     update({ active: next })
+  }
+  function reorder(from: number, to: number) {
+    const reordered = reorderExercise(s, from, to)
+    if (reordered === s) return
+    setReplaceIndex(undefined)
+    setMoveRevision((revision) => revision + 1)
+    update({ active: reordered })
+  }
+  function measure(index: number, kind: TrackingKind) {
+    if (trackingKind(s.workout.moves[index]) === kind) return
+    if (exerciseHasDraft(s, index) && !window.confirm('Change measurement? Draft set values for this exercise will be cleared; exercise notes and effort ratings are preserved.')) return
+    const next = changeTrackingKind(s, index, kind)
+    if (next !== s) {
+      revise(index)
+      update({ active: next })
+    }
+  }
+  function editSet(id: string, patch: Partial<SetRecord>) {
+    update({ active: { ...s, sets: { ...s.sets, [id]: { ...s.sets?.[id], ...patch } } } })
   }
   useEffect(() => {
     if (s.start === null && !s.restUntil && !interval) return
@@ -509,10 +557,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
     update({ active: { ...s, elapsed: elapsedMs(s), start: null } })
   }
   function finish() {
-    const log: Log = { day: today, id: uid(), seconds: Math.floor(elapsedMs(s) / 1000), done: s.done,
-      workout: s.workout, notes: s.notes,
-      sets: Object.fromEntries(Object.entries(s.sets ?? {}).filter(([id, set]) =>
-        s.done.includes(id) && (set.reps != null || set.kg != null))) }
+    const log = sessionLog(s, today, uid())
     update({
       active: undefined, logs: [log, ...data.logs],
       ...(s.shared && { sessionUpdate: { ...s.shared, done: s.done, status: 'finished' } }),
@@ -553,6 +598,8 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </div>
       </>
     )
+  const restChoices = [0, 15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 600]
+  const nextInSuperset = s.done.length ? supersetNext(s, s.done.at(-1)!) : undefined
   return (
     <>
       <div className="clock">
@@ -576,30 +623,114 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </button>
       </div>
       {s.shared && <TrainingTogether social={social} shared={s.shared} close={close} />}
-      {!!s.workout.moves.length && <div className="actions">
-        <label>Rest between sets
-          <select value={restSeconds} onChange={(event) => setRestSeconds(Number(event.target.value))}>
-            {[0, 30, 60, 90, 120, 180].map((value) => <option key={value} value={value}>{value ? value + ' sec' : 'Off'}</option>)}
+      {!!s.workout.moves.length && <section className="trackingRest">
+        <label>Default rest between sets
+          <select value={restSeconds} onChange={(event) => {
+            const value = Number(event.target.value)
+            if (validRest(value)) update({ active: { ...s, restSeconds: value } })
+          }}>
+            {restChoices.map((value) => <option key={value} value={value}>{value ? value + ' sec' : 'Off'}</option>)}
           </select>
         </label>
-        {rest > 0 && <button className="secondary" onClick={() => update({ active: { ...s, restUntil: undefined } })}>
-          Rest {duration(rest)} · Skip
-        </button>}
-      </div>}
-      <p>
-        Tap each set when you finish it. {s.done.length} of {total} complete.
-      </p>
-      {s.shared && <small>Set counts are fixed during a shared workout so friends stay in sync.</small>}
+        {rest > 0 && <div className="trackingRestTimer">
+          <span role="timer" aria-label="Rest remaining">Rest {duration(rest)}</span>
+          <button className="secondary" aria-label="Add 15 seconds to rest" onClick={() =>
+            update({ active: { ...s, restUntil: Math.min(Date.now() + 600000, (s.restUntil ?? Date.now()) + 15000) } })}>+15s</button>
+          <button className="secondary" onClick={() => update({ active: { ...s, restUntil: undefined } })}>Skip</button>
+        </div>}
+        {nextInSuperset && <p className="trainingHint">Superset: next, {nextInSuperset} before resting.</p>}
+      </section>}
+      <label>Workout note (optional)
+        <textarea maxLength={500} rows={2} value={s.workoutNote ?? ''}
+          onChange={(event) => update({ active: { ...s, workoutNote: event.target.value } })} />
+      </label>
+      <p>Tap each set when you finish it. {s.done.length} of {total} complete.</p>
+      {s.shared && <small>Exercise order and set counts are fixed in a shared workout so friends stay in sync.</small>}
+      <div key={moveRevision}>
       {s.workout.moves.map((m, i) => {
         const previous = previousExercise(data.logs, m.name)
+        const kind = trackingKind(m)
+        const canReplace = !s.shared && !exerciseHasCompleted(s, i)
+        const supersetNames = m.superset ? s.workout.moves.filter((move, index) => index !== i && move.superset === m.superset).map((move) => move.name) : []
+        const setFields: { field: 'kg'|'reps'|'seconds'|'distanceKm'; label: string; min: number; max: number; step: string|number }[] =
+          kind === 'strength' ? [{field:'kg',label:'Weight ('+preferences.weightUnit+')',min:0,max:kgToDisplay(999,preferences.weightUnit),step:'any'}, {field:'reps',label:'Reps',min:1,max:999,step:1}]
+          : kind === 'duration' ? [{field:'seconds',label:'Actual seconds',min:1,max:MAX_SET_SECONDS,step:1}]
+          : [{field:'distanceKm',label:'Distance ('+preferences.distanceUnit+')',min:0,max:kmToDisplay(MAX_DISTANCE_KM,preferences.distanceUnit),step:'any'}, {field:'seconds',label:'Actual seconds',min:1,max:MAX_SET_SECONDS,step:1}]
         return (
-        <div key={i} className="move">
-          <ExerciseHeading name={m.name} reps={repLabel(m) + (m.perSide ? '' : ' per set')} />
+        <div key={i} data-tracking-exercise={i} className={'move trackingMove' +
+          (dragging === i ? ' isDragging' : '') + (dragTarget === i && dragging !== i ? ' isDragTarget' : '')}>
+          <div className="trackingExerciseHeading">
+            <ExerciseHeading name={m.name} reps={repLabel(m) + (m.perSide ? '' : ' per set')} />
+            {!s.shared && s.workout.moves.length > 1 && <button className="secondary dragExercise" type="button"
+              aria-label={'Drag ' + m.name + ' to reorder, or use arrow keys'}
+              title="Drag to reorder"
+              onPointerDown={(event) => {
+                if (event.button !== 0) return
+                event.currentTarget.setPointerCapture(event.pointerId)
+                setDragging(i); setDragTarget(i)
+              }}
+              onPointerMove={(event) => {
+                if (dragging !== i) return
+                setDragTarget(dropIndex(event.clientX, event.clientY))
+              }}
+              onPointerUp={(event) => {
+                if (dragging !== i) return
+                const target = dropIndex(event.clientX, event.clientY)
+                setDragging(undefined); setDragTarget(undefined)
+                if (target !== undefined) reorder(i, target)
+              }}
+              onPointerCancel={() => { setDragging(undefined); setDragTarget(undefined) }}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+                event.preventDefault()
+                reorder(i, i + (event.key === 'ArrowUp' ? -1 : 1))
+              }}><span aria-hidden="true">↕</span></button>}
+          </div>
+          {supersetNames.length > 0 && <small className="trainingHint">Superset with {supersetNames.join(', ')}</small>}
+          {!s.shared && <details className="exerciseSettings">
+            <summary>Exercise options</summary>
+            <div className="exerciseActions">
+              <button type="button" className="secondary" disabled={i === 0} aria-label={'Move ' + m.name + ' up'} onClick={() => reorder(i, i - 1)}>↑ Move up</button>
+              <button type="button" className="secondary" disabled={i === s.workout.moves.length - 1} aria-label={'Move ' + m.name + ' down'} onClick={() => reorder(i, i + 1)}>↓ Move down</button>
+              <button type="button" className="secondary" disabled={!canReplace} onClick={() => setReplaceIndex(replaceIndex === i ? undefined : i)}>Replace exercise</button>
+              <button type="button" className="secondary" disabled={!m.superset && (!s.workout.moves[i+1] || !!s.workout.moves[i+1].superset)}
+                onClick={() => update({ active: toggleSuperset(s, i, uid()) })}>{m.superset ? 'Remove superset' : 'Superset with next'}</button>
+            </div>
+            {!canReplace && <small>Completed sets protect this exercise from replacement or measurement changes.</small>}
+            <label>Measurement
+              <select value={kind} disabled={!canReplace} onChange={(event) => measure(i, event.target.value as TrackingKind)}>
+                <option value="strength">Weight &amp; repetitions</option>
+                <option value="duration">Duration</option>
+                <option value="distance">Distance &amp; duration</option>
+              </select>
+            </label>
+            <label>Exercise rest
+              <select value={m.restSeconds ?? ''} onChange={(event) => {
+                const value = event.target.value === '' ? undefined : Number(event.target.value)
+                if (value !== undefined && !validRest(value)) return
+                update({ active: { ...s, workout: { ...s.workout, moves: s.workout.moves.map((move, index) =>
+                  index === i ? { ...move, restSeconds: value } : move) } } })
+              }}>
+                <option value="">Use default</option>
+                {restChoices.map((value) => <option key={value} value={value}>{value ? value + ' sec' : 'Off'}</option>)}
+              </select>
+            </label>
+          </details>}
+          {replaceIndex === i && canReplace && <ExercisePicker room={1} close={() => setReplaceIndex(undefined)}
+        logs={data.logs} customExercises={data.customExercises} saveCustom={customExercises=>update({customExercises})}
+            guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
+            add={(moves) => {
+              if (moves.length !== 1) return
+              if (exerciseHasDraft(s, i) && !window.confirm('Replace this exercise and discard its unfinished values and notes?')) return
+              const next = replaceExercise(s, i, moves[0])
+              if (next !== s) { revise(i); update({ active: next }) }
+              setReplaceIndex(undefined)
+            }} />}
           <label>Exercise note
             <input maxLength={240} value={s.notes?.[i] ?? ''}
               onChange={(event) => update({ active: { ...s, notes: { ...s.notes, [i]: event.target.value } } })} />
           </label>
-          <div className="setRows" key={setRevision[i] ?? 0}>
+          <div className="setRows" key={(setRevision[i] ?? 0)+':'+preferences.weightUnit+':'+preferences.distanceUnit}>
             {Array.from({ length: m.sets }, (_, j) => {
               const id = i + '-' + j
               const done = s.done.includes(id)
@@ -607,48 +738,73 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               const last = previousId && previous?.log.done.includes(previousId) ? previous.log.sets?.[previousId] : undefined
               const set = s.sets?.[id]
               return (
-                <div className="setRow" key={id}>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <div className="setRow trackingSetRow" key={id}>
+                  <span className="setIndex">
                     Set {j + 1}
                     {!s.shared && m.sets > 1 && !done && <button type="button" className="textBtn"
                       aria-label={'Remove ' + m.name + ' set ' + (j + 1)} title={'Remove set ' + (j + 1)}
                       style={{ minHeight: 44, padding: 0 }} onClick={() => removeSet(i, j)}><Trash2 size={16} /></button>}
                   </span>
-                  {m.seconds ? <button type="button" className="secondary" style={{ gridColumn: 'span 2' }}
-                    onClick={() => {
-                      const start = Date.now()
-                      setNow(start)
-                      setIntervalTarget({ id, until: start + Math.min(600, m.seconds!) * 1000 })
-                    }}>
-                    {interval?.id === id ? intervalLeft ? duration(intervalLeft) : 'Repeat interval' : 'Start ' + m.seconds + ' sec'}
-                  </button> : (['kg', 'reps'] as const).map((field) => <label key={field}>
-                    {field === 'kg' ? 'Weight (kg)' : 'Reps'}
-                    <input type="number" min={field === 'kg' ? 0 : 1} max={999}
-                      step={field === 'kg' ? 'any' : 1} defaultValue={set?.[field]}
+                  {setFields.map(({field,label,min,max,step}) => <label key={field}>
+                    {label}
+                    <input type="number" min={min} max={max} step={step} defaultValue={set?.[field] === undefined ? undefined : field === 'kg' ? roundedDisplay(kgToDisplay(set[field]!, preferences.weightUnit)) : field === 'distanceKm' ? roundedDisplay(kmToDisplay(set[field]!, preferences.distanceUnit)) : set[field]}
+                      aria-label={m.name + ' set ' + (j + 1) + ' ' + label}
                       onChange={(event) => {
                         const input = event.currentTarget
                         if (input.validity.badInput || !input.validity.valid) return
-                        update({ active: { ...s, sets: { ...s.sets, [id]: {
-                          ...set, [field]: input.value === '' ? undefined : input.valueAsNumber,
-                        } } } })
+                        editSet(id, { [field]: input.value === '' ? undefined : field === 'kg' ? displayToKg(input.valueAsNumber,preferences.weightUnit) : field === 'distanceKm' ? displayToKm(input.valueAsNumber,preferences.distanceUnit) : input.valueAsNumber })
                       }} />
                   </label>)}
-                <button
-                  className="secondary"
-                  aria-label={m.name + ' set ' + (j + 1)}
-                  aria-pressed={done}
-                  onClick={(event) => {
-                    const inputs = event.currentTarget.parentElement?.querySelectorAll('input')
-                    if (!done && inputs && [...inputs].some((input) => !input.reportValidity())) return
-                    if (interval?.id === id) setIntervalTarget(undefined)
-                    update({ active: { ...s, done: toggle(s.done, id),
-                      restUntil: !done && restSeconds ? Date.now() + restSeconds * 1000 : s.restUntil } })
-                  }}
-                >
-                  {s.done.includes(id) ? <Check /> : j + 1}
-                </button>
-                {last && <small className="previousSet">Last time · {[last.kg != null ? last.kg + ' kg' : '',
-                  last.reps != null ? last.reps + ' reps' : ''].filter(Boolean).join(' · ')}</small>}
+                  <button
+                    className="secondary completeSet"
+                    aria-label={m.name + ' set ' + (j + 1)}
+                    aria-pressed={done}
+                    onClick={(event) => {
+                      const inputs = event.currentTarget.parentElement?.querySelectorAll('input')
+                      if (!done && inputs) {
+                        const invalid = [...inputs].find((input) => !input.validity.valid)
+                        if (invalid) {
+                          const details = invalid.closest('details')
+                          if (details) details.open = true
+                          invalid.reportValidity()
+                          return
+                        }
+                      }
+                      if (interval?.id === id) revise(i)
+                      const at = Date.now()
+                      setNow(at)
+                      update({active: completedSet({...s, restSeconds}, id, at)})
+                    }}
+                  >
+                    {done ? <Check /> : j + 1}
+                  </button>
+                  {kind !== 'strength' && !!m.seconds && !done && <button type="button" className="secondary setInterval"
+                    aria-label={'Start or repeat ' + m.name + ' set ' + (j + 1) + ' timer'}
+                    onClick={() => {
+                      const start = Date.now()
+                      setNow(start)
+                      update({ active: { ...s, interval: { id, started: start, until: start + Math.min(600, m.seconds!) * 1000 } } })
+                    }}>
+                    {interval?.id === id ? intervalLeft ? duration(intervalLeft) + ' · Restart' : 'Repeat interval' : 'Start ' + m.seconds + ' sec'}
+                  </button>}
+                  <details className="setExtras">
+                    <summary>{setKindLabel(set?.type)}{set?.rpe != null ? ' · RPE ' + set.rpe : ''} · Set details</summary>
+                    <div className="setDetailFields">
+                      <label>Set type<select value={set?.type ?? 'normal'} onChange={(event) =>
+                        editSet(id, { type: event.target.value as SetKind })}>
+                        {SET_TYPES.map((type) => <option key={type.kind} value={type.kind}>{type.label}</option>)}
+                      </select></label>
+                      <label>RPE (1–10)
+                        <input type="number" min={1} max={10} step={0.5} defaultValue={set?.rpe}
+                          onChange={(event) => {
+                            const input = event.currentTarget
+                            if (input.validity.badInput || !input.validity.valid) return
+                            editSet(id, { rpe: input.value === '' ? undefined : input.valueAsNumber })
+                          }} />
+                      </label>
+                    </div>
+                  </details>
+                  {last && describeSet(last, preferences) && <small className="previousSet">Last time · {describeSet(last, preferences)}</small>}
                 </div>
               )
             })}
@@ -660,7 +816,9 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
           </button>}
         </div>
       )})}
+      </div>
       {!s.shared && (picker ? <ExercisePicker room={50 - s.workout.moves.length} close={() => setPicker(false)}
+        logs={data.logs} customExercises={data.customExercises} saveCustom={customExercises=>update({customExercises})}
         guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
         add={(moves) => {
           update({ active: { ...s, workout: { ...s.workout, moves: [...s.workout.moves, ...moves] } } })
@@ -750,12 +908,18 @@ function WorkoutEditor({
   existing,
   save,
   remove,
+  logs,
+  customExercises,
+  saveCustom,
 }: {
   existing?: Workout
+  logs: Log[]
+  customExercises?: LibraryExercise[]
+  saveCustom: (exercises: LibraryExercise[]) => void
   save: (w: Workout) => void
   remove: (id: string) => void
 }) {
-  const [moves, setMoves] = useState(
+  const [moves, setMoves] = useState<(RoutineMove & {id: string})[]>(
     () =>
       existing?.moves.map((m) => ({ ...m, id: uid() })) ?? [],
   )
@@ -771,7 +935,7 @@ function WorkoutEditor({
           id: existing?.id ?? uid(),
           name: field('name'),
           minutes: Number(field('minutes')),
-          moves: moves.map(({ id, seconds }) => ({
+          moves: moves.map(({ id, seconds, tracking, superset, restSeconds }) => ({
             name: field(id),
             sets: Number(field(id + 'sets')),
             reps: seconds ? 1 : field(id + 'reps').includes('-')
@@ -779,6 +943,7 @@ function WorkoutEditor({
               : Number(field(id + 'reps')),
             perSide: form.has(id + 'side'),
             ...(seconds && { seconds: Number(field(id + 'seconds')) }),
+            ...(tracking&&{tracking}),...(superset&&{superset}),...(restSeconds!==undefined&&{restSeconds}),
           })),
         })
       }}
@@ -853,6 +1018,7 @@ function WorkoutEditor({
         {picker ? 'Hide exercise library' : 'Add exercises'}
       </button>
       {picker && <ExercisePicker room={50 - moves.length} close={() => setPicker(false)}
+        logs={logs} customExercises={customExercises} saveCustom={saveCustom}
         guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
         add={(added) => {
           setMoves([...moves, ...added.map((item) => ({ ...item, id: uid() }))])

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { client } from './client'
-import type { Data } from './model'
+import type { Data, Log } from './model'
+import { appendImportedWorkoutLogs } from './dataPortability'
 import type { ProgressCache } from './privateCache'
 import { combineProgress, recordChanges, type Entry, type Pending } from './progress'
 
@@ -126,5 +127,15 @@ export function useProgress(cache: ProgressCache, userId?: string) {
     if (userId && Object.keys(changes).length) setStatus('Syncing')
   }
 
-  return { data: snapshot.data, update, saveFailed, ready, status, sync }
+  function importWorkoutLogs(incoming: Log[]) {
+    const { data, pending } = current.current
+    const result = appendImportedWorkoutLogs(data, pending, incoming, Boolean(userId))
+    if (result.count) {
+      save({ data: result.data, pending: result.pending })
+      if (userId) setStatus('Syncing')
+    }
+    return result.count
+  }
+
+  return { data: snapshot.data, update, importWorkoutLogs, saveFailed, ready, status, sync }
 }

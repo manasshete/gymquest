@@ -1,0 +1,12 @@
+.activityInbox{display:grid;gap:12px;min-width:0}
+.activityInbox h2{display:flex;align-items:center;gap:8px}
+.inboxCount{font-size:.82rem;padding:3px 9px;border-radius:999px;background:var(--orange);color:white;min-width:24px;text-align:center}
+.inboxMuted,.activityInbox time,.activityInbox small{color:var(--muted);font-size:.85rem}
+.inboxItems{list-style:none;display:grid;gap:8px;padding:0;margin:0}
+.inboxEvent{display:grid;grid-template-columns:24px minmax(0,1fr) 10px;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px}
+.inboxEvent>svg{margin-top:3px}
+.inboxEventBody{min-width:0;overflow-wrap:anywhere;display:grid;gap:4px}
+.inboxUnread{border-color:var(--orange);box-shadow:inset 3px 0 var(--orange)}
+.inboxDot{width:8px;height:8px;border-radius:50%;background:var(--orange);margin-top:8px}
+.inboxActions{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.inboxActions button,.inboxActions a{min-height:44px;text-align:left}
