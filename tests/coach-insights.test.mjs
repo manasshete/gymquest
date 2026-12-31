@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildCoachReport, repRange } from '../src/coachInsights.ts'
+import { buildCoachReport, repRange } from '../src/coachReport.ts'
 const today = '2026-12-31'
 function session(day, values, options = {}) {
   const exercise = { name: 'Bench Press', sets: values.length, reps: '8–12', ...options.exercise }
