@@ -7,9 +7,60 @@
     <meta name="theme-color" content="#f1f4ef" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="/barbell.svg">
     <title>GymQuest · Workout & Habit Tracker</title>
+    <!-- Inline so the launch sequence works before the bundle loads and in the
+         signed, self-contained Android document. It never waits for auth. -->
+    <style>
+      #gq-launch-splash {
+        position: fixed; inset: 0; z-index: 2147483647;
+        display: grid; place-items: center; overflow: hidden;
+        background: #111614; color: #eff5ef;
+        animation: gq-launch-reveal 1.05s ease-out both;
+      }
+      #gq-launch-splash .gq-launch-brand {
+        display: flex; flex-direction: column; align-items: center; gap: 20px;
+        font: 750 clamp(26px, 7vw, 38px)/1.1 'DM Sans Variable', system-ui, sans-serif;
+        letter-spacing: -1.2px;
+        animation: gq-launch-glide .84s cubic-bezier(.18,.76,.23,1) both;
+        will-change: transform, opacity;
+      }
+      #gq-launch-splash .gq-launch-mark {
+        width: 94px; height: 94px; color: #b5f276;
+        background: radial-gradient(circle, currentColor 3.8px, transparent 4.2px) center / 12px 12px;
+        clip-path: polygon(40% 0,60% 0,100% 40%,100% 60%,60% 100%,40% 100%,0 60%,0 40%);
+        filter: drop-shadow(0 8px 18px #b5f27630);
+      }
+      #gq-launch-splash .gq-launch-name {text-align: center}
+      @media (prefers-color-scheme: light) {
+        html:not([data-theme="dark"]) #gq-launch-splash {background:#f1f4ef;color:#172820}
+        html:not([data-theme="dark"]) #gq-launch-splash .gq-launch-mark {color:#285c39}
+      }
+      html[data-theme="light"] #gq-launch-splash {background:#f1f4ef;color:#172820}
+      html[data-theme="light"] #gq-launch-splash .gq-launch-mark {color:#285c39}
+      @keyframes gq-launch-glide {
+        0% {transform:translate3d(-76vw,0,0);opacity:.1}
+        64% {transform:translate3d(0,-7px,0);opacity:1}
+        83% {transform:translate3d(0,-3px,0);opacity:1}
+        100% {transform:translate3d(0,0,0);opacity:1}
+      }
+      @keyframes gq-launch-reveal {
+        0%,79% {opacity:1;visibility:visible}
+        100% {opacity:0;visibility:hidden}
+      }
+      /* Keyboard users can immediately reach the loaded app. */
+      body:has(#root :focus-visible) #gq-launch-splash {display:none}
+      @media(prefers-reduced-motion:reduce) {
+        #gq-launch-splash {display:none;animation:none}
+      }
+    </style>
   </head>
   <body style="margin:0">
     <div id="root"></div>
+    <div id="gq-launch-splash" aria-hidden="true">
+      <div class="gq-launch-brand">
+        <div class="gq-launch-mark"></div>
+        <div class="gq-launch-name">GymQuest</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
