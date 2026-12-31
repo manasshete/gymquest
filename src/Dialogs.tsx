@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
-  BookOpen,
   Check,
   CircleCheck,
   Clock3,
@@ -18,7 +17,7 @@ import { addWorkoutSet, dayNames, duration, elapsedMs, MAX_EXERCISE_SETS, planne
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
 import { ProfilePicture } from './ProfilePicture'
-import { exerciseGuide } from './exerciseGuides'
+import { ExerciseMedia } from './ExerciseMedia'
 import { ExercisePicker } from './ExercisePicker'
 import type { LibraryExercise, RoutineMove } from './routineLibrary'
 import { ShareWorkout } from './Athletes'
@@ -354,7 +353,6 @@ export function Dialogs(props: Props) {
                     <p>Use a qualified coach and appropriate spotting. Review the readiness checklist before practising.</p>}
                   {practice.stages.map(stage => <div key={stage.id}>
                     <PracticeGuide stage={stage} />
-                    {exerciseGuide(stage.move.name) && <ExerciseHeading name={stage.move.name} reps={repLabel(stage.move)} />}
                   </div>)}
                 </> : <Moves workout={w} />}
                 {(p.kind === 'preview' || today === day) &&
@@ -411,35 +409,7 @@ export function Dialogs(props: Props) {
   )
 }
 function ExerciseHeading({ name, reps }: { name: string; reps: string }) {
-  const guide = exerciseGuide(name)
-  const title = (
-    <div>
-      <b>{name}</b>
-      <small>{reps}</small>
-    </div>
-  )
-  if (!guide) return title
-  return (
-    <details className="exerciseGuide" name="exercise-guides">
-      <summary>
-        {title}
-        <span><BookOpen /> How to</span>
-      </summary>
-      <div
-        className="exerciseImages"
-        role="img"
-        aria-label={name + ' starting position on the left and finishing position on the right'}
-        style={{
-          backgroundPosition: (guide.index % 4) * (100 / 3) + '% ' + Math.floor(guide.index / 4) * 12.5 + '%',
-        }}
-      />
-      <div className="exerciseLabels" aria-hidden="true">
-        <span>Start</span>
-        <span>Finish</span>
-      </div>
-      <p>{guide.instructions}</p>
-    </details>
-  )
+  return <ExerciseMedia name={name} title={<div><b>{name}</b><small>{reps}</small></div>}/>
 }
 
 function Moves({ workout, done }: { workout: Workout; done?: string[] }) {

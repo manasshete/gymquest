@@ -1,0 +1,1500 @@
+[
+  {
+    "slug": "active-hang",
+    "aliases": [
+      "Active hang"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.5
+  },
+  {
+    "slug": "back-extension",
+    "aliases": [
+      "Back extension"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/hyperextension.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 8.0
+  },
+  {
+    "slug": "band-assisted-pull-up",
+    "aliases": [
+      "Band-assisted pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-chest-press",
+    "aliases": [
+      "Band chest press"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-curl",
+    "aliases": [
+      "Band curl"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-good-morning",
+    "aliases": [
+      "Band good morning"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-overhead-press",
+    "aliases": [
+      "Band overhead press"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-pull-apart",
+    "aliases": [
+      "Band pull-apart"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-row",
+    "aliases": [
+      "Band row"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "band-squat",
+    "aliases": [
+      "Band squat"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "barbell-curl",
+    "aliases": [
+      "Barbell curl"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/91/view/",
+    "original": "https://wger.de/media/exercise-video/91/116bd377-03f1-4cbb-b766-0e7b71fedc77.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 11.22
+  },
+  {
+    "slug": "barbell-row",
+    "aliases": [
+      "Barbell row"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/83/view/",
+    "original": "https://wger.de/media/exercise-video/83/087194df-3359-4137-a902-9f8d20a79d1f.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 5.72
+  },
+  {
+    "slug": "bayesian-cable-curl",
+    "aliases": [
+      "Bayesian cable curl"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "bench-press",
+    "aliases": [
+      "Bench Press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/73/view/",
+    "original": "https://wger.de/media/exercise-video/73/332ccc3a-dd4d-4f75-b8b3-ef9dac393f66.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 15.83
+  },
+  {
+    "slug": "bicycle-crunch",
+    "aliases": [
+      "Bicycle Crunch"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "bird-dog",
+    "aliases": [
+      "Bird dog"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "bodyweight-squat",
+    "aliases": [
+      "Bodyweight squat"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "burpee",
+    "aliases": [
+      "Burpee"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 10.5
+  },
+  {
+    "slug": "cable-crunch",
+    "aliases": [
+      "Cable crunch"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/cable-crunch.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 6.67
+  },
+  {
+    "slug": "cable-curl",
+    "aliases": [
+      "Bicep Curl"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/95/view/",
+    "original": "https://wger.de/media/exercise-video/95/22181867-591a-4e3a-a548-f6ac18c1df8e.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 8.89
+  },
+  {
+    "slug": "cable-glute-kickback",
+    "aliases": [
+      "Cable glute kickback"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/cable-glute-kickback.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 6.83
+  },
+  {
+    "slug": "cable-kickback",
+    "aliases": [
+      "Cable triceps kickback"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "cable-lateral-raise",
+    "aliases": [
+      "Cable lateral raise"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "cable-row",
+    "aliases": [
+      "Seated Cable Row"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/1117/view/",
+    "original": "https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 12.11
+  },
+  {
+    "slug": "calf-raise",
+    "aliases": [
+      "Standing calf raise",
+      "Calf Raise"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/bodyweight-standing-calf-raise.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 3.0
+  },
+  {
+    "slug": "chair-squat",
+    "aliases": [
+      "Chair squat"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "chest-fly",
+    "aliases": [
+      "Chest Fly"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dumbbell-flys.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 5.0
+  },
+  {
+    "slug": "chest-supported-row",
+    "aliases": [
+      "Chest-supported row"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/chest-supported-dumbbell-row.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 5.67
+  },
+  {
+    "slug": "chin-up",
+    "aliases": [
+      "Chin-up"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/chin-up.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 4.67
+  },
+  {
+    "slug": "close-grip-push-up",
+    "aliases": [
+      "Close-grip push-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "conventional-deadlift",
+    "aliases": [
+      "Conventional deadlift"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/184/view/",
+    "original": "https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 19.78
+  },
+  {
+    "slug": "dead-bug",
+    "aliases": [
+      "Dead bug"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dead-bug.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 4.67
+  },
+  {
+    "slug": "dumbbell-bench-press",
+    "aliases": [
+      "Dumbbell bench press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/75/view/",
+    "original": "https://wger.de/media/exercise-video/75/e0877b54-4a5a-483f-8783-173a836b6fba.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 11.22
+  },
+  {
+    "slug": "dumbbell-curl",
+    "aliases": [
+      "Dumbbell curl"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/92/view/",
+    "original": "https://wger.de/media/exercise-video/92/4b2bd6aa-6104-48c1-a7db-4a333dc2aff0.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 10.94
+  },
+  {
+    "slug": "dumbbell-extension",
+    "aliases": [
+      "Dumbbell triceps extension"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/two-arm-dumbbell-extension.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 4.33
+  },
+  {
+    "slug": "dumbbell-floor-press",
+    "aliases": [
+      "Dumbbell floor press"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "dumbbell-romanian-deadlift",
+    "aliases": [
+      "Dumbbell Romanian deadlift"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dumbbell-romanian-deadlift.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 9.33
+  },
+  {
+    "slug": "dumbbell-row",
+    "aliases": [
+      "Dumbbell Row"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/81/view/",
+    "original": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 22.56
+  },
+  {
+    "slug": "dumbbell-split-squat",
+    "aliases": [
+      "Dumbbell split squat"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "eccentric-pull-up",
+    "aliases": [
+      "Eccentric pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "face-pull",
+    "aliases": [
+      "Face Pull"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/222/view/",
+    "original": "https://wger.de/media/exercise-video/222/4b173df5-6e30-4175-b3f7-5c70d254d9af.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 8.56
+  },
+  {
+    "slug": "farmer-carry",
+    "aliases": [
+      "Farmer carry"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/farmers-walk.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 6.5
+  },
+  {
+    "slug": "foot-assisted-dip",
+    "aliases": [
+      "Foot-assisted dip"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "foot-assisted-pull-up",
+    "aliases": [
+      "Foot-assisted pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "glute-bridge",
+    "aliases": [
+      "Glute Bridge"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/bodyweight-glute-bridge.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 6.5
+  },
+  {
+    "slug": "goblet-squat",
+    "aliases": [
+      "Goblet Squat"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dumbbell-goblet-squat.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 4.17
+  },
+  {
+    "slug": "hammer-curl",
+    "aliases": [
+      "Hammer Curl"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/272/view/",
+    "original": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 10.39
+  },
+  {
+    "slug": "hanging-knee-raise",
+    "aliases": [
+      "Hanging knee raise"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "hanging-leg-raise",
+    "aliases": [
+      "Hanging leg raise"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "high-knees",
+    "aliases": [
+      "High knees"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "high-pull-up",
+    "aliases": [
+      "High pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "hip-thrust",
+    "aliases": [
+      "Hip thrust"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/294/view/",
+    "original": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 26.11
+  },
+  {
+    "slug": "hollow-body-hold",
+    "aliases": [
+      "Hollow-body hold"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "incline-dumbbell-press",
+    "aliases": [
+      "Incline Dumbbell Press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/537/view/",
+    "original": "https://wger.de/media/exercise-video/537/e8987644-a057-43e4-a404-b9794dfe23ad.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 27.44
+  },
+  {
+    "slug": "incline-press",
+    "aliases": [
+      "Incline press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/538/view/",
+    "original": "https://wger.de/media/exercise-video/538/1add5513-4c51-49d1-affe-e8ccfc6a4526.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 19.89
+  },
+  {
+    "slug": "incline-push-up",
+    "aliases": [
+      "Incline push-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "independent-balance",
+    "aliases": [
+      "Independent balance"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "kettlebell-swing",
+    "aliases": [
+      "Kettlebell swing"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "l-sit",
+    "aliases": [
+      "L-sit"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "lat-pulldown",
+    "aliases": [
+      "Lat pulldown"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/355/view/",
+    "original": "https://wger.de/media/exercise-video/355/f4e760e3-bc34-4aa1-a1b4-650a07338377.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 19.17
+  },
+  {
+    "slug": "lateral-raise",
+    "aliases": [
+      "Lateral Raise"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/348/view/",
+    "original": "https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 18.28
+  },
+  {
+    "slug": "leg-extension",
+    "aliases": [
+      "Leg extension"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/leg-extension.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 5.0
+  },
+  {
+    "slug": "leg-press",
+    "aliases": [
+      "Leg Press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/371/view/",
+    "original": "https://wger.de/media/exercise-video/371/ead7ed04-41e9-46f2-86c4-72694229ba72.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 17.61
+  },
+  {
+    "slug": "low-bar-row",
+    "aliases": [
+      "Low-bar row"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/high-inverted-row.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 4.83
+  },
+  {
+    "slug": "low-bar-transition",
+    "aliases": [
+      "Low-bar transition"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "march-in-place",
+    "aliases": [
+      "March in place"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "mountain-climber",
+    "aliases": [
+      "Mountain climber"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "one-leg-l-sit",
+    "aliases": [
+      "One-leg L-sit"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 6.5
+  },
+  {
+    "slug": "overhead-cable-extension",
+    "aliases": [
+      "Overhead cable triceps extension",
+      "Tricep Extension"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "overhead-press",
+    "aliases": [
+      "Overhead Press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/687/view/",
+    "original": "https://wger.de/media/exercise-video/687/736a5e12-013b-4fdc-a053-c855757f706d.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 7.56
+  },
+  {
+    "slug": "parallel-support",
+    "aliases": [
+      "Parallel-bar support"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "paused-pull-up",
+    "aliases": [
+      "Paused pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 8.0
+  },
+  {
+    "slug": "pike-push-up",
+    "aliases": [
+      "Pike push-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "pike-support",
+    "aliases": [
+      "Pike support"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "plank",
+    "aliases": [
+      "Plank"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "prone-w-raise",
+    "aliases": [
+      "Prone W raise"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "pull-up",
+    "aliases": [
+      "Pull-up"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/475/view/",
+    "original": "https://wger.de/media/exercise-video/475/11ab2a25-ca6b-481f-9161-1043c17e2534.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 18.78
+  },
+  {
+    "slug": "push-up",
+    "aliases": [
+      "Push-up"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/push-up.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 6.67
+  },
+  {
+    "slug": "reverse-crunch",
+    "aliases": [
+      "Reverse Crunch"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "reverse-lunge",
+    "aliases": [
+      "Reverse lunge"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "reverse-pec-deck",
+    "aliases": [
+      "Reverse pec deck"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/1775/view/",
+    "original": "https://wger.de/media/exercise-video/1775/a0d24896-15c7-402b-ab00-3c8289b62615.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 9.78
+  },
+  {
+    "slug": "romanian-deadlift",
+    "aliases": [
+      "Romanian deadlift"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/507/view/",
+    "original": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 13.0
+  },
+  {
+    "slug": "row-machine",
+    "aliases": [
+      "Rowing machine"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/concept-2-rowing-machine.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 5.0
+  },
+  {
+    "slug": "scapular-pull-up",
+    "aliases": [
+      "Scapular pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "seated-band-row",
+    "aliases": [
+      "Seated band row"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "seated-cable-fly",
+    "aliases": [
+      "Seated cable fly"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "seated-calf-raise",
+    "aliases": [
+      "Seated calf raise"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/seated-calf-raise.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 5.5
+  },
+  {
+    "slug": "seated-compression",
+    "aliases": [
+      "Seated compression"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "seated-hamstring-curl",
+    "aliases": [
+      "Seated hamstring curl",
+      "Leg Curl"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/366/view/",
+    "original": "https://wger.de/media/exercise-video/366/b230ec0b-1c08-4578-9d27-7e7fd5ff6392.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 24.89
+  },
+  {
+    "slug": "seated-tuck-hold",
+    "aliases": [
+      "Seated tuck hold"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "shoulder-press",
+    "aliases": [
+      "Shoulder Press"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/567/view/",
+    "original": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 6.44
+  },
+  {
+    "slug": "side-plank",
+    "aliases": [
+      "Side plank"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "smith-squat",
+    "aliases": [
+      "Smith machine squat"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/1747/view/",
+    "original": "https://wger.de/media/exercise-video/1747/562c66ec-4428-4fad-9b6f-802270d6f81a.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 14.06
+  },
+  {
+    "slug": "squat",
+    "aliases": [
+      "Squat"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/615/view/",
+    "original": "https://wger.de/media/exercise-video/615/4a49b327-60a9-4e14-838f-42146a0f8c47.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 14.11
+  },
+  {
+    "slug": "standing-dumbbell-press",
+    "aliases": [
+      "Standing dumbbell press"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "stationary-cycling",
+    "aliases": [
+      "Stationary cycling"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "step-jack",
+    "aliases": [
+      "Step jack"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "step-up",
+    "aliases": [
+      "Step-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "straight-bar-dip",
+    "aliases": [
+      "Straight-bar dip"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "straight-bar-support",
+    "aliases": [
+      "Straight-bar support"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "strict-dip",
+    "aliases": [
+      "Strict dip"
+    ],
+    "author": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://wger.de/en/exercise/194/view/",
+    "original": "https://wger.de/media/exercise-video/194/7bd969ea-a602-420b-ab92-607388f2f91b.mp4",
+    "kind": "Filmed demonstration",
+    "seconds": 10.11
+  },
+  {
+    "slug": "strict-muscle-up",
+    "aliases": [
+      "Strict bar muscle-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "supported-tuck",
+    "aliases": [
+      "Supported tuck"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "suspension-assisted-squat",
+    "aliases": [
+      "Suspension-assisted squat"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "suspension-chest-press",
+    "aliases": [
+      "Suspension chest press"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "suspension-row",
+    "aliases": [
+      "Suspension row"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "suspension-y-raise",
+    "aliases": [
+      "Suspension Y raise"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "treadmill-walk",
+    "aliases": [
+      "Treadmill walk"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "tricep-pushdown",
+    "aliases": [
+      "Tricep Pushdown"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/cable-tricep-extension-with-v-bar.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 7.67
+  },
+  {
+    "slug": "unsupported-dumbbell-row",
+    "aliases": [
+      "Unsupported dumbbell row"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "wall-assisted-pike",
+    "aliases": [
+      "Wall-assisted pike"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "wall-handstand",
+    "aliases": [
+      "Wall handstand"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 3.0
+  },
+  {
+    "slug": "weighted-pull-up",
+    "aliases": [
+      "Weighted pull-up"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  },
+  {
+    "slug": "wrist-curl",
+    "aliases": [
+      "Wrist curl"
+    ],
+    "author": "namnq / GymPlan",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://github.com/namnq/workout-free-videos/tree/v2.2.0",
+    "original": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dumbbell-wrist-curl.mp4",
+    "kind": "AI-generated movement demonstration",
+    "seconds": 6.83
+  },
+  {
+    "slug": "wrist-rocks",
+    "aliases": [
+      "Wrist rocks"
+    ],
+    "author": "GymQuest",
+    "license": "Original illustration",
+    "licenseUrl": "",
+    "source": "",
+    "original": "",
+    "kind": "Illustrated position and movement guide",
+    "seconds": 5.5
+  }
+]

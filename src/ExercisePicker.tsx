@@ -5,6 +5,7 @@ import {
   makeCustomExercise, muscleGroups, type LibraryExercise,
 } from './routineLibrary'
 import { exerciseGuide } from './exerciseGuides'
+import { ExerciseMedia, hasExerciseMedia } from './ExerciseMedia'
 import { MuscleMap } from './MuscleMap'
 import './routine-library.css'
 import { usePreferences } from './PreferencesPanel'
@@ -33,15 +34,7 @@ export function ExerciseHistory({ logs, name }: { logs: Log[]; name: string }) {
 }
 
 function LibraryGuide({name,description}:{name:string;description:string}) {
-  const known=exerciseGuide(name)
-  const title=<div><b>{name}</b><small>{description}</small></div>
-  return known?<details className="exerciseGuide" name="library-guides">
-    <summary>{title}<span>How to</span></summary>
-    <div className="exerciseImages" role="img" aria-label={name+' starting position on the left and finishing position on the right'}
-      style={{backgroundPosition:(known.index%4)*(100/3)+'% '+Math.floor(known.index/4)*12.5+'%'}}/>
-    <div className="exerciseLabels" aria-hidden="true"><span>Start</span><span>Finish</span></div>
-    <p>{known.instructions}</p>
-  </details>:title
+  return <ExerciseMedia name={name} group="library-guides" title={<div><b>{name}</b><small>{description}</small></div>}/>
 }
 
 export function ExercisePicker({ add, close, room=0, guide, logs = [], customExercises = [], saveCustom, browseOnly=false }: {
@@ -114,7 +107,7 @@ export function ExercisePicker({ add, close, room=0, guide, logs = [], customExe
               {expanded===key&&<div className="exerciseDetails">
                 <MuscleMap primary={[item.muscle]} secondary={item.secondary}/>
                 {(item.instructions||exerciseGuide(item.name)?.instructions)&&<p>{item.instructions||exerciseGuide(item.name)?.instructions}</p>}
-                {!item.instructions&&!exerciseGuide(item.name)&&<p>No demonstration or instructions available for this exercise.</p>}
+                {!item.instructions&&!hasExerciseMedia(item.name)&&<p>No demonstration or instructions available for this exercise.</p>}
                 <ExerciseHistory logs={logs} name={item.name}/>
               </div>}
             </div>
