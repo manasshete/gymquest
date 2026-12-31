@@ -53,6 +53,8 @@ Open **Friends** while signed in. Share your friend code or enter a friend's cod
 
 **Friends XP leaderboard and profiles:** enable *Share my workout activity* to rank by synced XP (100 per logged workout, 10 per daily habit check). Accepted friends can see your level, current workout and recent exercise summaries; sharing is off by default and can be turned off at any time. Notes, weights, habit names and other private data are never included. Current workout status expires automatically if your device stops refreshing it.
 
+**Weekly workout challenges:** in Friends, invite an accepted friend to a seven-day XP battle (100 challenge XP per newly synced workout with a completed set) or a shared target of 4, 6, or 8 workouts. The challenge starts only after acceptance. Scores are private between participants; habit check-ins, previous days of history, notes, and weights are excluded. Expired results stay frozen until a rematch. Workout logs are self-reported.
+
 **Incoming calls:** Android uses the system ringtone on the new call-specific notification channel, with a bounded ring and stop events. OS notification permissions, existing channel preferences and Do Not Disturb are respected. Both updated clients and the new push migration support call IDs and remote cancellation. Real-device delivery and audible ring behavior should be checked on a pair of phones; browser and disposable database tests do not establish FCM delivery.
 Choose a workout in a conversation and tap **Start session**. Other members can tap **Join session** and track their own sets. Chat and participant counts refresh every few seconds while online. Each person saves their own workout to History. The host can end the shared session at any time. Sessions expire after 12 hours.
 

@@ -4,6 +4,7 @@ import type { Panel } from './Dialogs'
 import { ChallengeButton, type Challenges } from './Challenges'
 import { Athletes } from './Athletes'
 import { FriendActivityPanel } from './FriendActivity'
+import { WorkoutChallenges } from './WorkoutChallenges'
 import type { Data, Shared } from './model'
 import { Avatar } from './Icons'
 import { readMessages, type Message, type Room, type Social } from './useSocial'
@@ -89,6 +90,7 @@ export function Friends(props: Props) {
         <div className="panels">
           <div className="socialStack">
             <ChallengeButton challenges={props.challenges} open={() => props.open({ kind: 'challenges' })} />
+            <WorkoutChallenges key={userId} userId={userId} />
             <FriendActivityPanel social={social} />
             <Athletes />
             <section className="card">
