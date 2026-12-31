@@ -8,7 +8,7 @@ with sync_playwright() as p:
  base=os.environ.get('GYMQUEST_TEST_URL','http://127.0.0.1:4185')
  for width in (320,350,390,768,1280):
   for theme in ('light','dark'):
-   page=browser.new_page(viewport={'width':width,'height':844},color_scheme=theme)
+   page=browser.new_page(viewport={'width':width,'height':844},color_scheme=theme,reduced_motion='reduce')
    page.goto(base+'/#workouts')
    page.locator('.routineOpen').first.wait_for()
    # Seed a disposable guest snapshot with the same names and realistic long lists.
@@ -21,6 +21,9 @@ with sync_playwright() as p:
     for name in ('Gym Strength Basics','Upper Body A'):
      card=page.locator('.routineOpen').filter(has=page.get_by_role('heading',name=name,exact=True)).first
      card.wait_for()
+     article=card.locator('..')
+     assert article.get_by_role('button').count()==1
+     assert article.locator('.routineTools,.moveFolder').count()==0
      result=card.evaluate(r"""el=>{const head=el.querySelector('h2'), title=el.querySelector('.routineTitle'), meta=el.querySelector('p'), desc=el.querySelector('.routineExercises');
           const h=head.getBoundingClientRect(), t=title.getBoundingClientRect(), m=meta.getBoundingClientRect(), d=desc.getBoundingClientRect(), b=el.getBoundingClientRect();
           const oneWord=Math.max(...title.textContent.split(/\s+/).map(word=>{let c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(title).font;return c.measureText(word).width}));

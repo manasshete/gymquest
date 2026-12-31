@@ -11,7 +11,7 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 | Logging | Crash recovery, offline cache, progress sync | Partial | Browser reload/recovery and sync serialization verified; native process-kill not tested |
 | Logging | Session notes, finish confirmation, edit summary, PRs | Partial | Verified log note edit, PR summary, save as routine; full historical set editing open |
 | Library | Routine CRUD, schedule, split plans, explorer | Existing | Verified in existing and browser tests |
-| Library | Folders, duplicate, share/import routines | Open | Verified; metadata device-local, JSON transfer between devices |
+| Library | Folders, duplicate, share/import routines | Open | Folder filtering/create/delete and JSON import verified; per-card duplicate/share/move controls removed at owner request; existing metadata preserved, device-local |
 | Library | Comprehensive exercises, custom templates, primary+secondary muscle metadata, filters, history | Partial | Verified 88 catalog exercises and custom templates; not exhaustive |
 | Library | Original/licensed visual demonstrations + true muscle visualization | Partial | Existing demonstrations where mapped; original broad front/back schematic verified; additional demos open |
 | Analytics | Calendar, frequency, duration and volume, interactive ranges | Partial | Verified real log-derived charts and calendar drilldown |
@@ -20,7 +20,7 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 | Social | Accepted friends, profile, activity, XP, calls, chats/groups | Existing | Preserve privacy, regressions and deep links |
 | Social | Discovery, follows, explicit workout feed posts | Partial | Verified opt-in Home and Friends feeds, follow/remove |
 | Social | Weekly friend workout XP battle and shared target | Existing on PR #3 | Live since Dec 31, signed web update verified |
-| Social | Likes, comments, follower lists, detailed post views, routine sharing | Open/partial | Verified likes/comments/profile and owner-scoped connections, private routine JSON sharing; richer post detail/replies open |
+| Social | Likes, comments, follower lists, detailed post views, routine sharing | Open/partial | Verified likes/comments/profile and owner-scoped connections, routine JSON import retained; per-card sharing removed at owner request; richer post detail/replies open |
 | Social | Notification inbox, moderation, report/block, per-post visibility | Partial | Verified bounded in-app inbox/read receipts, comment removal; report/block and finer visibility open |
 | Settings | Account login/reset/signout, notification preferences | Existing | Regression required |
 | Settings | Theme, weight/distance units, timer defaults | Partial | Verified per-device preferences, canonical storage and unit roundtrip |

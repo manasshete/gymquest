@@ -52,10 +52,6 @@
   overflow-wrap:break-word;
   word-break:normal;
 }
-.routineTools { display:grid; gap:.4rem; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:.65rem; border-top:1px solid var(--gq-border); padding-top:.5rem; }
-.routineTools button { justify-content:center; min-height:44px; }
-.moveFolder { display:grid; grid-template-columns:auto 1fr; gap:.35rem; grid-column:1/-1; align-items:center; }
-.moveFolder select { grid-column:1/-1; }
 .exerciseDetailsToggle { min-height:44px; width:100%; text-align:left; }
 .exerciseDetails { margin-top:.25rem; border-color:currentColor; overflow-wrap:anywhere; }
 .exerciseDetails p { margin:0; }

@@ -2,37 +2,34 @@ import json, os
 from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),args=['--no-sandbox'])
- page=b.new_page(viewport={'width':390,'height':844})
+ page=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
  page.set_default_timeout(7000)
  page.goto(os.getenv('GYMQUEST_TEST_URL','http://127.0.0.1:4185')+'/#workouts')
  manager=page.locator('.routineManager')
  expect(manager.get_by_role('heading',name='My routines')).to_be_visible(timeout=20000)
+ card=manager.locator('.routineOpen').filter(has=page.get_by_role('heading',name='Upper Body',exact=True))
+ card.click()
+ expect(page.get_by_role('dialog').get_by_role('heading',name='Upper Body',exact=True)).to_be_visible()
+ page.get_by_role('dialog').get_by_role('button',name='Close',exact=True).click()
  manager.get_by_role('button',name='New folder').click()
  manager.get_by_label('Folder name').fill('Test folder')
  manager.get_by_role('button',name='Save folder').click()
  expect(manager.get_by_text('No routines in this view.',exact=False)).to_be_visible()
- manager.get_by_label('Routine folder',exact=True).select_option('all')
- manager.get_by_role('button',name='Duplicate Upper Body',exact=True).click()
- expect(manager.get_by_role('heading',name='Upper Body (copy)',exact=True)).to_be_visible()
- manager.get_by_label('Folder for Upper Body (copy)',exact=True).select_option(label='Test folder')
- manager.get_by_label('Routine folder',exact=True).select_option(label='Test folder')
- expect(manager.get_by_role('heading',name='Upper Body (copy)',exact=True)).to_be_visible()
- assert manager.locator('.routineManaged').count()==1
- manager.get_by_role('button',name='Share Upper Body (copy)',exact=True).click()
- exported=manager.get_by_label('Routine text',exact=True).input_value()
- assert json.loads(exported)['format']=='gymquest-routine'
- manager.get_by_role('button',name='Close',exact=True).click()
+ exported=json.dumps({'format':'gymquest-routine','version':1,'routine':{'name':'Imported Upper Body','minutes':30,'moves':[{'name':'Bench Press','sets':3,'reps':10}]}})
  manager.get_by_role('button',name='Import routine',exact=True).click()
  manager.get_by_label('Routine text',exact=True).fill(exported)
  manager.get_by_role('button',name='Import routine',exact=True).last.click()
  dialog=page.get_by_role('dialog')
- expect(dialog.get_by_role('heading',name='Upper Body (copy)',exact=True)).to_be_visible()
+ expect(dialog.get_by_role('heading',name='Imported Upper Body',exact=True)).to_be_visible()
  dialog.get_by_role('button',name='Close',exact=True).click()
- assert manager.locator('.routineManaged').count()==2
+ assert manager.locator('.routineManaged').count()==1
+ assert manager.locator('.routineManaged').get_by_role('button').count()==1
+ assert manager.locator('.routineTools,.moveFolder').count()==0
  manager.get_by_role('button',name='Delete folder',exact=True).click()
  manager.get_by_role('button',name='Delete folder',exact=True).last.click()
  expect(manager.get_by_text('Folder deleted. Routines kept.',exact=True)).to_be_visible()
- assert manager.get_by_role('heading',name='Upper Body (copy)',exact=True).count()==2
+ assert manager.get_by_role('heading',name='Imported Upper Body',exact=True).count()==1
+ expect(manager.get_by_role('heading',name='Upper Body',exact=True)).to_be_visible()
  page.get_by_role('button',name='New Workout',exact=True).click()
  dialog=page.get_by_role('dialog')
  dialog.get_by_label('Workout name').fill('Custom Test')
@@ -87,5 +84,5 @@ with sync_playwright() as p:
  expect(muscle.get_by_text('No specific muscle region highlighted.',exact=False)).to_be_visible()
  assert muscle.locator('[data-highlight="primary"],[data-highlight="secondary"]').count()==0
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
- print('PASS: mobile 390px guest actual app folder create/delete/move, duplicate, export/import, custom persistence, details/history')
+ print('PASS: mobile 390px guest actual app folder create/delete, import, simplified routine cards, custom persistence, details/history')
  b.close()
