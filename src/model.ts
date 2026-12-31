@@ -3,6 +3,7 @@ import type { RoutineMetadata } from './routineLibrary.ts'
 import type { BodyMeasurement } from './bodyMeasurements.ts'
 import type { Preferences } from './preferences.ts'
 import type { PracticePlan } from './calisthenics.ts'
+import type { FitnessProfile, FoodEntry } from './fitnessGoals.ts'
 
 export type TrackingKind = 'strength' | 'duration' | 'distance'
 export type SetKind = 'normal' | 'warmup' | 'failure' | 'drop'
@@ -87,6 +88,8 @@ export type FocusHabit = {
 export type Data = RoutineMetadata & {
   librarySyncVersion?: 1
   practice?: PracticePlan
+  fitness?: FitnessProfile
+  foods?: FoodEntry[]
   name: string
   goal: number
   avatar: number

@@ -69,6 +69,7 @@ import { useChallenges } from './Challenges'
 import { AppUpdate } from './AppUpdate'
 import { Explore } from './Explore'
 import { Calisthenics, practiceRoute } from './SkillTraining'
+import { FitnessGoals, FitnessLink } from './FitnessGoals'
 
 const pages = {
   Dashboard: House,
@@ -164,178 +165,7 @@ function App({
                   <span>{name === 'Dashboard' ? 'Home' : name}</span>
                 </a>
               ))}
-          </nav>
-          <div className="headerActions">
-            {userId&&<a href="#notifications" aria-label="Activity notifications" className="round"><Bell/></a>}
-            <a href="#history" aria-label="Workout history" className="round">
-              <History />
-            </a>
-            <a className="profile" href="#profile" aria-label="My profile">
-              <Avatar index={data.avatar} name={data.name} photo={data.photo} />
-            </a>
-          </div>
-        </div>
-      </header>
-      <main className="container">
-        {page === 'Dashboard' && !data.active && <AppUpdate />}
-        {saveFailed && (
-          <p className="note" role="alert">
-            Local storage is unavailable. Keep the app open until syncing finishes.
-          </p>
-        )}
-        {userId && status === 'Waiting to sync' && (
-          <button className="secondary" role="status" onClick={sync}>
-            Waiting to sync · Retry
-          </button>
-        )}
-        {page === 'Dashboard' && (
-          <>
-            <Onboarding data={data} update={update}/>
-            <div className="overview">
-              <div className="greeting">
-                <h1>
-                  Welcome, <b>{data.name}!</b>
-                </h1>
-                <p>
-                  {showDate(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-                </p>
-                <WorkoutSearch {...controls} />
-              </div>
-              <section className="snapshot">
-                <div className="sectionHead">
-                  <h2>Today’s stats</h2>
-                  <a href="#progress">
-                    View progress <ChevronRight />
-                  </a>
-                </div>
-                <Stats {...controls} />
-              </section>
-              <Hero {...controls} />
-            </div>
-            <div className="panels">
-              <Schedule {...controls} />
-              <Habits {...controls} />
-            </div>
-            {userId && <HomeActivityFeed/>}
-          </>
-        )}
-        {page === 'Workouts' && (route.split('/')[1] === 'calisthenics'
-          ? <Calisthenics {...controls} route={route} />
-          : <Library {...controls} />)}
-        {page === 'Friends' && (
-          <Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} />
-        )}
-        {page === 'Progress' && <AnalyticsScreen data={data} today={today} update={update} openLog={(log) => open({ kind: 'log', log })} />}
-        {page === 'History' && <HistoryList {...controls} />}
-        {page === 'Notifications' && <><h1>Notifications</h1>{userId?<ActivityInbox key={userId} userId={userId}/>:<section className="card"><p>Sign in to see your social activity and challenge invitations.</p><a className="secondary" href="#profile">Profile</a></section>}</>}
-        {page === 'Profile' && (
-          <Profile {...controls} importWorkoutLogs={importWorkoutLogs} email={email} status={userId ? status : undefined} notifications={notifications} />
-        )}
-      </main>
-      <CallOverlay calls={calls} userId={userId} />
-      {panel && (
-        <Dialogs {...controls} social={social} challenges={challenges} email={email} signOut={signOut} panel={panel}
-          close={() => {
-            if (location.hash === '#focus') history.replaceState(null, '', '#dashboard')
-            open(null)
-          }} />
-      )}
-    </PreferencesContext.Provider>
-  )
-}
-
-function WorkoutSearch({ data, open }: Controls) {
-  const [query, setQuery] = useState('')
-  const [expanded, setExpanded] = useState(false)
-  const search = query.trim().toLowerCase()
-  const matches = data.workouts.filter((w) =>
-    [w.name, ...w.moves.map((m) => m.name)].some((name) => name.toLowerCase().includes(search)),
-  )
-  return (
-    <div
-      className="search"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false)
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setExpanded(false)
-      }}
-    >
-      <Search />
-      <input
-        type="search"
-        aria-label="Search workouts"
-        placeholder="Search workouts or exercises"
-        value={query}
-        onFocus={() => setExpanded(true)}
-        onChange={(e) => {
-          setQuery(e.target.value)
-          setExpanded(true)
-        }}
-      />
-      {query && (
-        <button
-          aria-label="Clear search"
-          onClick={() => {
-            setQuery('')
-            setExpanded(false)
-          }}
-        >
-          <X />
-        </button>
-      )}
-      {expanded && (
-        <div className="results card">
-          {matches.length === 0 && <p>No matching workouts</p>}
-          {matches.map((workout) => (
-            <button
-              key={workout.id}
-              className="row option"
-              onClick={() => {
-                setExpanded(false)
-                open({ kind: 'preview', workout })
-              }}
-            >
-              <Dumbbell />
-              <div>{workout.name}</div>
-              <ChevronRight />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-function Profile(props: Controls & { email?: string; status?: string; importWorkoutLogs: (logs: Log[])=>number; notifications: ReturnType<typeof useNotifications> }) {
-  const { data, open, email } = props
-  return (
-    <>
-      <h1>Profile</h1>
-      <section className="card profileCard">
-        <button type="button" aria-label="Change profile picture" onClick={() => open({ kind: 'profile' })}>
-          <Avatar index={data.avatar} name={data.name} photo={data.photo} />
-        </button>
-        <div>
-          <h2>{data.name}</h2>
-          {email && <p className="accountEmail">{email}</p>}
-          {props.status && <p role="status">{props.status}</p>}
-        </div>
-        <button className="round" aria-label="Edit profile" onClick={() => open({ kind: 'profile' })}>
-          <Pencil />
-        </button>
-      </section>
-      <Stats {...props} />
-      <h2>Account & preferences</h2>
-      <PreferencesPanel preferences={data.preferences} change={(preferences)=>props.update({preferences})} />
-      <section className="card settings">
-          <AppUpdate profile />
-          {props.notifications?.settings && (
-            <button className="row" onClick={props.notifications.settings}>
-              <Bell />
-              Notifications · {props.notifications.status}
-              <ChevronRight />
-            </button>
-          )}
+          </…1746 tokens truncated…         )}
           {props.notifications?.testSound && (
             <button className="row" onClick={props.notifications.testSound}>
               <Volume2 />
@@ -655,7 +485,7 @@ function Habits({ data, today, open, update }: Controls) {
     </section>
   )
 }
-function Library({ data, open, update }: Controls) {
+function Library({ data, open, update, today }: Controls) {
   return (
     <>
       <div className="pageTitle">
@@ -688,6 +518,7 @@ function Library({ data, open, update }: Controls) {
         </div>
         <ChevronRight />
       </a>
+      <FitnessLink data={data} today={today}/>
       <Explore data={data} update={update} />
       <RoutineManager data={data} update={update} preview={workout=>open({ kind: 'preview', workout })} />
     </>

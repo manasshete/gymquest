@@ -1,0 +1,33 @@
+.gqGoalsScreen{display:grid;gap:16px;max-width:780px;margin:0 auto;padding-bottom:16px;min-width:0}
+.gqGoalsScreen h1,.gqGoalsScreen h2,.gqGoalsScreen p{margin:0}
+.gqGoalCard{display:grid;gap:14px;min-width:0}
+.gqGoalCard h2,.gqGoalTitle{display:flex;align-items:center;gap:10px}
+.gqGoalCard h2 svg{flex:none;width:21px;height:21px;color:var(--gq-accent)}
+.gqGoalTitle{justify-content:space-between;flex-wrap:wrap}
+.gqGoalGrid,.gqGoalMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.gqGoalGrid label,.gqGoalDate label{display:grid;gap:6px;min-width:0;font-size:.9rem;color:var(--gq-secondary)}
+.gqGoalGrid input,.gqGoalGrid select,.gqGoalDate input{width:100%;min-width:0;max-width:100%}
+.gqGoalMetrics>div{display:grid;gap:5px;background:var(--gq-raised);border:1px solid var(--gq-border);border-radius:var(--gq-radius-sm);padding:12px;overflow-wrap:anywhere}
+.gqGoalMetrics span,.gqGoalMetrics small,.gqGoalHelp{font-size:.84rem;color:var(--gq-secondary)}
+.gqGoalMetrics strong{font-size:1.25rem;color:var(--gq-text)}
+.gqGoalCheck{display:flex;align-items:flex-start;gap:8px}
+.gqGoalCheck input{width:18px;height:18px;flex:none}
+.gqGoalMeter>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gqGoalMeter progress{width:100%;height:10px;accent-color:var(--gq-accent);border:0;background:var(--gq-track);border-radius:20px;overflow:hidden}
+.gqGoalMeter progress::-webkit-progress-bar{background:var(--gq-track)}
+.gqGoalMeter progress::-webkit-progress-value{background:var(--gq-accent);border-radius:20px}
+.gqGoalWeek{display:grid;list-style:none;padding:0;margin:0;gap:0}
+.gqGoalWeek li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--gq-border);flex-wrap:wrap}
+.gqGoalWeek li:last-child{border-bottom:0}
+.gqGoalDate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:9px}
+.gqGoalDate button{min-width:44px}
+.gqFoodForm{display:grid;gap:12px;border-top:1px solid var(--gq-border);padding-top:12px}
+.gqFoodRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-top:1px solid var(--gq-border);padding:11px 0}
+.gqFoodRow>div{min-width:0;overflow-wrap:anywhere}
+.gqFoodRow small{display:block;color:var(--gq-secondary)}
+.gqFoodConfirm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.gqFoodConfirm p{flex-basis:100%}
+.gqGoalCard .actions{display:flex;flex-wrap:wrap;gap:8px}
+.gqGoalCard .actions button{flex:1 1 auto;min-width:0}
+.gqGoalCard a{color:var(--gq-link)}
+@media(max-width:420px){.gqGoalGrid{grid-template-columns:1fr}.gqGoalMetrics{gap:8px}.gqGoalGrid input,.gqGoalGrid select{font-size:1rem}.gqFoodRow{grid-template-columns:minmax(0,1fr) auto}.gqFoodRow>div{grid-column:1/-1}.gqFoodConfirm{grid-column:1/-1}}

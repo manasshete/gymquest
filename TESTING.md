@@ -56,3 +56,10 @@ The following reflects observed checks; fixture tests do not prove live mobile p
 - TypeScript, lint (no errors, one pre-existing Calls.tsx warning), Vite and portable builds passed. The local signed-page candidate is 10,739,238 bytes, under Android's 12 MiB limit, now enforced by the signing step.
 - Actual Chromium playback passed for the production-format web build **and** portable HTML, 320px dark/430px light: routine video plays and releases on close, playback-error still fallback, exercise-library and Calisthenics videos, including original illustrations, load and play. No external network requests in the isolated guest workflow.
 - A physical Android phone was not available to test its decoder directly; the existing APK remains unchanged. The original diagrams are illustrative, not filmed coaching or precise biomechanics.
+
+### Fitness goals and food diary (2026-12-31)
+- 102 automated tests pass, including BMI/energy guardrails, target-plan mapping, daily food totals, private account queue/tombstones.
+- TypeScript, Vite, portable Android HTML and lint checks passed (one pre-existing Calls.tsx warning).
+- Disposable PostgreSQL fitness, measurement and library migration suites pass, including authenticated ownership, invalid inputs and deleted-entry tombstones.
+- Mobile-width guest UI/portable HTML tested in both themes; see `tests/fitness-goals-smoke.py`. No physical-device, dietary diagnosis or food-database claims.
+- Two-browser `tests/fitness-sync-smoke/run.py` against isolated PostgREST transport passed: profile/food cross-cache sync, offline encrypted reload, independent food entries, deletion and profile removal preserving diary records.
