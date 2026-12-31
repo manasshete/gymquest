@@ -1,5 +1,5 @@
 import { storeKey, initial, dateKey, type Data } from './model.ts'
-import { importProgress, type Pending } from './progress.ts'
+import { importProgress, upgradeLibraryQueue, type Pending } from './progress.ts'
 
 type Snapshot = { data: Data; pending: Pending }
 export type ProgressCache = { snapshot: Snapshot; save: (snapshot: Snapshot) => Promise<void> }
@@ -58,7 +58,12 @@ export async function openCache(
   const saved: Data & { pending?: Pending } = text ? JSON.parse(text) : initial(dateKey())
   const { pending, ...data } = saved
   data.name = privateName(data.name, email)
-  const snapshot = { data, pending: userId ? pending ?? importProgress(data) : {} }
+  let queue = userId ? pending ?? importProgress(data) : {}
+  if (userId && data.librarySyncVersion !== 1) {
+    if (text) queue = upgradeLibraryQueue(data, queue)
+    data.librarySyncVersion = 1
+  }
+  const snapshot = { data, pending: queue }
   async function encode(next: Snapshot) {
     const json = JSON.stringify({ ...next.data, pending: next.pending })
     if (!secret) return json

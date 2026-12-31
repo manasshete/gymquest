@@ -41,3 +41,11 @@ The following reflects observed checks; fixture tests do not prove live mobile p
 - Advanced tracking and portability mobile browser checks passed against integrated build. Social feed fixture passed actual Friends route with likes/comments/following/follower management, no production account. Independent analytics and muscle-map mobile tests passed with fixture/guest transport.
 - Production deployment and native device verification remain a separate tracked release gate.
 - Browser evidence uses guest or isolated fixture data; not real athlete records or a claim of physical-device push delivery/60 FPS.
+
+### Owner-only routine library sync (2026-12-31)
+- 94 Node tests passed, including new per-entity merging, tombstoned deletion, stale import, independent concurrent edits, malformed row safety, encrypted legacy migration and separate accounts.
+- TypeScript and Vite/portable Android web content build passed; ESLint passed with no errors (one existing unused-disable warning in Calls.tsx).
+- Disposable PostgreSQL (PGlite, actual repository migrations; HTTP push disabled) passed the library RLS, validation, private-account, tombstone and import-conflict suite plus existing body measurement, friend activity, social engagement, activity inbox, workout challenge and call-ring SQL suites.
+- The real RoutineManager/useProgress browser harness exercised independent device caches, imported routine, folder and Unicode-safe custom exercise identity, offline rename and reload/retry, folder deletion and unfiled routine. The REST exchange used an isolated fixture, not production user records.
+- Guest mobile routine library and workout split selection/reload regression tests passed. Live two-device authentication/network behavior and native physical-device tests remain separate verification gates.
+- Calisthenics mobile regression passed four dark/light 320/430px and enlarged-text combinations; card readability passed all ten 320–1280px dark/light combinations.

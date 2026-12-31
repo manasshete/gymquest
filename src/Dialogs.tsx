@@ -252,7 +252,12 @@ export function Dialogs(props: Props) {
                 </select>
               </label>
             ))}
-            <button className="primary" onClick={() => save(draft)}>
+            <button className="primary" onClick={() => {
+              // The dialog's draft may predate a cloud refresh. Preserve
+              // remote additions/edits, adding only the selected split templates.
+              const workouts = split ? prepareSplit(splits[Number(split)], data.workouts).workouts : data.workouts
+              save({ workouts, plan: draft.plan.map(id => workouts.some(w=>w.id===id)?id:''), goal: draft.goal })
+            }}>
               Save Plan
             </button>
           </>
@@ -274,11 +279,15 @@ export function Dialogs(props: Props) {
             customExercises={data.customExercises}
             saveCustom={customExercises=>update({customExercises})}
             save={(workout) => {
-              const workouts = p.existing
-                ? data.workouts.map((item) => (item.id === workout.id ? workout : item))
-                : [workout, ...data.workouts]
+              const exists = data.workouts.some(item=>item.id===workout.id)
+              // If another device removed this routine while the editor was
+              // open, an explicit save keeps the edit under a new ID.
+              const saved = p.existing && !exists ? {...workout,id:uid()} : workout
+              const workouts = exists
+                ? data.workouts.map(item=>item.id===saved.id?saved:item)
+                : [saved,...data.workouts]
               update({ workouts })
-              open({ kind: 'preview', workout })
+              open({ kind: 'preview', workout:saved })
             }}
             remove={(id) =>
               save({

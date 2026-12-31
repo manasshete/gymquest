@@ -1,10 +1,11 @@
-import type { Data, FocusHabit, Habit, Log } from './model.ts'
+import { initial, type Data, type FocusHabit, type Habit, type Log } from './model.ts'
+import { libraryEntries, mergeLibrary, isLibraryKey, hasLibraryIdentity, type LibraryPayload } from './librarySync.ts'
 import { validateMeasurement, type BodyMeasurement } from './bodyMeasurements.ts'
 
 export type ProgressData = Data & { measurements?: BodyMeasurement[] }
 
 type FocusPlan = Omit<FocusHabit, 'days'>
-export type Entry = { entry_key: string; payload: Log | Habit | FocusPlan | BodyMeasurement | boolean | null }
+export type Entry = { entry_key: string; payload: Log | Habit | FocusPlan | BodyMeasurement | LibraryPayload | boolean | null }
 export type Pending = Record<string, { entry: Entry; importOnly: boolean }>
 
 function entries(data: ProgressData) {
@@ -24,6 +25,7 @@ function entries(data: ProgressData) {
   for (const [day, ids] of Object.entries(data.checks)) {
     for (const id of ids) all.set('check:' + day + ':' + id, true)
   }
+  for (const [key, value] of libraryEntries(data)) all.set(key, value)
   return all
 }
 
@@ -31,6 +33,7 @@ function entries(data: ProgressData) {
 export function importProgress(data: ProgressData): Pending {
   const pending: Pending = {}
   for (const [entry_key, payload] of entries(data)) {
+    if (isLibraryKey(entry_key)) continue
     pending[entry_key] = { entry: { entry_key, payload }, importOnly: true }
   }
   for (const id of ['water', 'protein', 'sleep']) {
@@ -40,12 +43,27 @@ export function importProgress(data: ProgressData): Pending {
   return pending
 }
 
+// Old encrypted snapshots already have a progress queue; add library seeds
+// once without overwriting pending explicit operations or server tombstones.
+export function upgradeLibraryQueue(data: ProgressData, previous: Pending): Pending {
+  const result = {...previous}
+  const defaults = libraryEntries(initial('2000-01-03'))
+  for (const [entry_key, payload] of libraryEntries(data)) {
+    // Built-in defaults already exist on every device. Do not upload an
+    // untouched default before an older device can import its edited version.
+    if (JSON.stringify(defaults.get(entry_key)) === JSON.stringify(payload)) continue
+    result[entry_key] ??= {entry:{entry_key,payload},importOnly:true}
+  }
+  return result
+}
+
 export function recordChanges(before: ProgressData, after: ProgressData, pending: Pending): Pending {
   const previous = entries(before)
   const next = entries(after)
   const result = { ...pending }
   for (const entry_key of new Set([...previous.keys(), ...next.keys()])) {
     const payload = next.get(entry_key) ?? null
+    if (payload === null && isLibraryKey(entry_key) && hasLibraryIdentity(after, entry_key)) continue
     if (JSON.stringify(previous.get(entry_key)) === JSON.stringify(next.get(entry_key))) continue
     result[entry_key] = { entry: { entry_key, payload }, importOnly: false }
   }
@@ -91,5 +109,5 @@ export function combineProgress(local: ProgressData, remote: Entry[], pending: P
   measurements.sort((a, b) => b.day.localeCompare(a.day))
   habits.reverse()
   const queue = [...focus.values()].sort((a, b) => a.created - b.created || a.id.localeCompare(b.id))
-  return { ...local, logs, measurements, habits: hasHabits ? habits : local.habits, checks, focus: queue }
+  return { ...local, ...mergeLibrary(local, merged), logs, measurements, habits: hasHabits ? habits : local.habits, checks, focus: queue }
 }

@@ -14,8 +14,8 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 | Logging | Crash recovery, offline cache, progress sync | Partial | Browser reload/recovery and sync serialization verified; native process-kill not tested |
 | Logging | Session notes, finish confirmation, edit summary, PRs | Partial | Verified log note edit, PR summary, save as routine; full historical set editing open |
 | Library | Routine CRUD, schedule, split plans, explorer | Existing | Verified in existing and browser tests |
-| Library | Folders, duplicate, share/import routines | Open | Folder filtering/create/delete and JSON import verified; per-card duplicate/share/move controls removed at owner request; existing metadata preserved, device-local |
-| Library | Comprehensive exercises, custom templates, primary+secondary muscle metadata, filters, history | Partial | Verified 88 catalog exercises and custom templates; not exhaustive |
+| Library | Folders, duplicate, share/import routines | Open | Folder filtering/create/delete and JSON import verified; per-card duplicate/share/move controls removed at owner request; existing metadata preserved; private per-entity routine/folder synchronization verified in tests, production migration required |
+| Library | Comprehensive exercises, custom templates, primary+secondary muscle metadata, filters, history | Partial | Verified 88 catalog exercises and custom templates; private custom templates sync verified in tests, not exhaustive |
 | Library | Original/licensed visual demonstrations + true muscle visualization | Partial | Existing demonstrations where mapped; original broad front/back schematic verified; additional demos open |
 | Analytics | Calendar, frequency, duration and volume, interactive ranges | Partial | Verified real log-derived charts and calendar drilldown |
 | Analytics | Strength trend, e1RM and PRs, muscle group distribution | Open | Verified; warmups excluded from working volume and strength PRs |
@@ -40,7 +40,7 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 
 ## Core release status
 
-Core web and signed Android content release candidate; native APK version remains 1.9.0 until a native build is required. Full parity is **not** claimed. Native integrations, external AI provider, physical-device tests, comprehensive catalog/media, advanced gestures and complete account/moderation work remain separate gates.
+Core web and signed Android content release candidate; native APK version remains 1.9.0 until a native build is required. Routine library sync extends the existing owner-only progress queue; plan selection and preferences remain device-local. Full parity is **not** claimed. Native integrations, external AI provider, physical-device tests, comprehensive catalog/media, advanced gestures and complete account/moderation work remain separate gates.
 
 ## Additional benchmark items
 - Plate calculator, ramped warm-up calculator, prior values by routine or all history, yearly records and monthly/yearly reports.
