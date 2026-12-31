@@ -1,4 +1,15 @@
 # GymQuest premium overhaul — implementation plan
+
+## Calisthenics on the 1.9.1 baseline
+
+Workouts → Calisthenics opens six skill paths with 35 levels and two beginner workouts. See the [implementation plan](docs/CALISTHENICS.md). The route uses the existing Workouts tab. The module creates ordinary workout snapshots at preview time, with stable IDs and unique log IDs at finish. It never inserts templates into the routine library or writes the weekly plan, swaps or gym goal.
+
+The optional `Data.practice` field keeps a goal, chosen levels, readiness checks, self-reports and one date per skill in the existing local account cache. Dates appear in the directory without notification scheduling. The signed-in progress queue syncs finished logs through the existing owner-scoped policy. No SQL migration is needed. A different device can derive history from those logs and choose its own levels.
+
+The dashboard uses completed sets from known practice IDs. It groups best recorded sets by exercise and unit, counts distinct practice days in the last 28 days and shows up to eight recent sessions and trend points. A partial session counts once. A completed set without a measurement contributes no personal best. The exercise note carries assistance details, so users should compare like-for-like conditions.
+
+The release uses the existing web build and Vercel signing step. Android 1.9.1 receives the signed page through its normal updater. The APK, trust anchor and signing identity are retained.
+
 **Goal:** an original, polished fitness product with comprehensive feasible parity. No production replacement before an integrated, tested release gate. Retain 1.9.0 accounts, local encrypted cache, Supabase progress and private social workflows, APK signing trust anchor and Android deep links.
 
 ## Release workstreams

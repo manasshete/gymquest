@@ -26,6 +26,17 @@ test('neither account imports the unowned guest slot', async () => {
   }
   assert.ok(saved.has(storeKey))
 })
+test('skill choices and planned practice stay in the owner’s offline cache', async () => {
+  const a = await open('a')
+  const practice = { goal: 'handstand', skills: { handstand: { stage: 'pike', date: '2027-01-01', unlocked: true } } }
+  await a.save({ ...a.snapshot, data: { ...a.snapshot.data, practice } })
+  assert.doesNotMatch(saved.get(storeKey + ':a'), /handstand|pike/)
+  assert.deepEqual((await open('a', offline)).snapshot.data.practice, practice)
+  lockOtherAccounts('b')
+  assert.equal((await open('b')).snapshot.data.practice, undefined)
+  assert.equal((await open(undefined)).snapshot.data.practice, undefined)
+  assert.deepEqual((await open('a')).snapshot.data.practice, practice)
+})
 test('encrypts an existing account, locks on logout, and recovers pending workouts after login', async () => {
   const account = { ...initial('2026-12-01'), name: 'private', logs: [{ id: 'pending-workout' }] }
   saved.set(storeKey + ':a', JSON.stringify(account))

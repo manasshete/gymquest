@@ -1,4 +1,13 @@
 # GymQuest release verification log
+
+## Calisthenics on the 1.9.1 baseline
+
+- Node 24.20.0 ran all 86 tests successfully with `npm test`. The new cases cover stable IDs, export and import, measured sets, omitted values, partial sessions, consistency, interval recovery, repeatable levels, the six-day split, sync retry XP and encrypted account isolation.
+- `npm run build:web` passed TypeScript, Vite, portable packaging and APK metadata validation. Vite reported a 710 kB main bundle. The isolated ESLint configuration passed with zero errors and one existing unused directive warning in Calls.tsx.
+- `tests/calisthenics-smoke.py` passed on a guest production build in Chrome with touch emulation and reduced motion. Both themes passed at 320 × 820 with 125% root text and 430 × 820 with default text. Checks included goal and date selection, equipment filtering, holds, rest, reload recovery, offline finish, history, trends, reps, assistance notes, previous values, active-session protection and unchanged gym plans. Screenshots were reviewed and a narrow card layout issue was fixed before rerunning.
+- To repeat the browser checks, serve a guest build with both Vite Supabase variables empty. Point `GYMQUEST_URL` at that server and set `CHROMIUM_EXECUTABLE` for a local Chrome installation. Run the script with Python Playwright. Screenshots go to a temporary directory.
+- No schema changes. The account and sync tests use isolated fixtures. Live account writes and physical Android installation were outside this run. Production signing uses the existing server key. Verify downloaded `mobile.gq` and `mobile.html` together with `tests/SignedPageTest.java` and the Android `SignedPage` class.
+
 The following reflects observed checks; fixture tests do not prove live mobile push or physical FPS.
 
 ## Baseline — 1.9.0 plus separate workout challenges

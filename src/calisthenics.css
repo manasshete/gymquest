@@ -1,0 +1,239 @@
+.practiceEntry,
+.skillContinue,
+.skillRow,
+.skillBack,
+.skillGoal,
+.skillPage h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.practiceEntry,
+.skillContinue {
+  padding: 16px;
+  border-radius: var(--gq-radius);
+  background: var(--gq-accent-soft);
+  color: var(--gq-text);
+  border: 1px solid var(--gq-border);
+}
+.practiceEntry > div,
+.skillContinue > div,
+.skillRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.practiceEntry > svg:first-child {
+  width: 28px;
+  height: 28px;
+  color: var(--gq-link);
+}
+.practiceEntry small,
+.skillPage small,
+.practiceGuide small {
+  display: block;
+  font-size: .875rem;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.skillPage {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 760px);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.skillPage p,
+.practiceGuide p {
+  margin: 10px 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.skillPage h1 {
+  font-size: 2rem;
+}
+.skillPage h2 {
+  font-size: 1.25rem;
+}
+.skillPage h3 {
+  font-size: 1.1rem;
+  margin: 16px 0 8px;
+}
+.skillPage .card {
+  min-width: 0;
+  padding: clamp(16px, 4vw, 24px);
+}
+.skillPage .card > p:last-child,
+.skillHero > p:last-child {
+  margin-bottom: 0;
+}
+.skillBack,
+.skillGoal {
+  min-height: var(--gq-tap-target);
+  width: fit-content;
+  font-weight: 650;
+  color: var(--gq-link);
+}
+.skillHero {
+  padding: clamp(18px, 5vw, 28px);
+  background: linear-gradient(125deg, #173323, #243e2a);
+  color: var(--gq-hero-text);
+  border-radius: var(--gq-radius-lg);
+  box-shadow: var(--gq-shadow);
+}
+.skillPage .skillHero p {
+  color: var(--gq-hero-secondary);
+}
+.skillGoal,
+.skillPage .skillContinue small {
+  color: var(--gq-hero-button);
+}
+.skillContinue {
+  background: #0e251c;
+  color: var(--gq-hero-text);
+  border-color: #47634c;
+}
+.skillContinue > svg {
+  color: var(--gq-hero-button);
+}
+.skillTrack {
+  display: flex;
+  gap: 4px;
+  margin: 7px 0 12px;
+}
+.skillTrack span {
+  background: var(--gq-track);
+  border-radius: 6px;
+  height: 5px;
+  flex: 1;
+}
+.skillTrack .current,
+.skillBar span {
+  background: var(--gq-accent);
+}
+.skillHero .skillTrack .current {
+  background: var(--gq-hero-button);
+}
+.skillFilter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 10px 14px;
+}
+.skillFilter select,
+.skillSchedule input {
+  max-width: 100%;
+  min-height: 44px;
+  min-width: 0;
+}
+.skillSchedule input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.skillGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 12px;
+}
+.skillTile {
+  display: block;
+  text-align: left;
+}
+.skillTile > span {
+  font-weight: 600;
+}
+.skillTile .skillRow {
+  border: 0;
+  padding: 0 0 10px;
+}
+.skillRow {
+  width: 100%;
+  min-height: 44px;
+  justify-content: space-between;
+  text-align: left;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--gq-border);
+}
+.skillRow:last-child {
+  border-bottom: 0;
+}
+.skillTile .skillRow b {
+  flex: 1;
+  font-size: 1.1rem;
+}
+.skillTile .skillRow svg:first-child,
+.skillRow[aria-pressed="true"] {
+  color: var(--gq-link);
+}
+.skillPage summary {
+  cursor: pointer;
+  color: var(--gq-link);
+  padding-block: 12px;
+  font-weight: 650;
+  min-height: 44px;
+}
+.skillPage .skillCheck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.skillCheck input {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: none;
+  accent-color: var(--gq-accent);
+}
+.skillPage .primary {
+  width: 100%;
+  padding-block: 12px;
+  font-size: 1rem;
+}
+.skillCurrent .primary {
+  margin-top: 8px;
+}
+.skillPage .secondary {
+  padding-block: 8px;
+}
+.skillPage .skillWarning {
+  color: var(--gq-warning);
+  font-weight: 650;
+}
+.skillBar {
+  background: var(--gq-track);
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 1;
+  min-width: 16px;
+}
+.skillBar span {
+  display: block;
+  height: 8px;
+}
+.skillTrend .skillRow {
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.practiceGuide {
+  padding: 16px;
+  border-radius: var(--gq-radius);
+  background: var(--gq-field);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.practiceGuide p:last-child {
+  margin-bottom: 0;
+}
+@media (hover: hover) {
+  .skillPage a:hover,
+  .practiceEntry:hover {
+    border-color: var(--gq-accent);
+  }
+}

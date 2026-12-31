@@ -5,6 +5,9 @@ Status: **Existing** means baseline code exists (not a physical-device claim); *
 
 | Domain | Capability | Baseline | Overhaul status |
 |---|---|---|---|
+| Calisthenics | Six paths, 35 levels, two starter sessions, equipment filter and coaching cues | Open | Verified in mobile Chrome and model tests. Mapped exercises use existing guides. Other demonstrations remain open. |
+| Calisthenics | Skill goals, readiness checklist, manual levels and practice dates | Open | Verified device-local choices. One date per skill, without reminders. Unlocks are self-reported. |
+| Calisthenics | Reps, holds, previous values, session history, best sets and consistency | Partial | Verified with real browser logging, recovery and sync fixtures. History uses practice workout IDs. Physical Android testing remains open. |
 | Logging | Live weight/reps, editable unfinished sets, previous values, notes | Existing | Verified in browser and model tests |
 | Logging | Set type (warm-up/failure/drop), RPE, time, distance | Open | Verified, backwards-compatible optional fields |
 | Logging | Supersets, safe reorder/replace, configurable persistent rest | Partial | Verified for solo sessions; shared workout shapes protected |

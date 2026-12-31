@@ -2,6 +2,7 @@ import { prepareSplit, splits } from './splits.ts'
 import type { RoutineMetadata } from './routineLibrary.ts'
 import type { BodyMeasurement } from './bodyMeasurements.ts'
 import type { Preferences } from './preferences.ts'
+import type { PracticePlan } from './calisthenics.ts'
 
 export type TrackingKind = 'strength' | 'duration' | 'distance'
 export type SetKind = 'normal' | 'warmup' | 'failure' | 'drop'
@@ -84,6 +85,7 @@ export type FocusHabit = {
   days: Record<string, boolean>
 }
 export type Data = RoutineMetadata & {
+  practice?: PracticePlan
   name: string
   goal: number
   avatar: number

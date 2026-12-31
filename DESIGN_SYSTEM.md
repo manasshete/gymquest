@@ -1,5 +1,12 @@
 # GymQuest Design System — Questline
 
+## Calisthenics
+
+The Workouts entry opens a nested route using the existing tab highlight. A forest header holds the current goal, and a lime segment marks the selected level. Each path uses a text label and numbered position so color carries no unique information. Readiness checks and self-reported unlocks use native checkboxes. The history bars show actual values with dates and units alongside them.
+
+The layout uses the shared surface, border, field, text and accent tokens. Skill cards stack on narrow screens and can form two columns when space permits. The module inherits reduced motion, preserves 44 px control targets and uses scalable text. Mobile Chrome checks covered both themes at 320 px with 125% root text and 430 px with default text.
+
+
 Status: foundation implemented on the existing React/Vite UI. Page-specific flows,
 new domain features, native iOS and Android device validation must be tracked
 separately. This is an original visual system, not a recreation of Hevy.
