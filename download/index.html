@@ -3,141 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ecf8f5">
-  <meta name="description" content="Preview GymQuest for Android. Plan workouts, learn exercises and track habits with friends. Download the APK directly.">
-  <title>GymQuest — Download for Android</title>
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="GymQuest is your training companion for the gym and calisthenics. Log sets, follow routines, track progress and challenge your friends. Download for Android or try in your browser.">
+  <meta property="og:title" content="GymQuest — Make every workout count">
+  <meta property="og:description" content="Your training, progress and gym buddies in one focused app. Try GymQuest on Android or the web.">
+  <meta property="og:type" content="website">
+  <title>GymQuest — Make every workout count</title>
   <link rel="icon" href="/barbell.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./tour.js"></script>
 </head>
 <body>
-  <div class="hero" id="preview">
-    <header>
-      <a class="brand" href="#preview"><span aria-hidden="true"></span>GymQuest</a>
-      <nav><a href="#preview">App preview</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav>
-      <a class="web" href="/">Open web app <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-    </header>
-    <main>
-      <div class="intro">
-        <div class="eyebrow"><i></i> Available on Android</div>
-        <h1>Build strength.<br><em>Build habits.</em></h1>
-        <p>Plan your workouts, track every set and stay consistent with friends. All in one fitness app.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="#top"><img src="/barbell.svg" width="38" height="38" alt="">GymQuest<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#preview">App preview</a><a href="#install">Install</a></nav>
+    <a class="header-link" href="/">Open app <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="main">
+    <section class="hero shell" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> YOUR TRAINING COMPANION</div>
+        <h1>Make every<br>workout <em>count.</em></h1>
+        <p class="lead">Plan your sessions, log every rep and see how far you've come. Build strength, unlock skills and stay consistent with friends.</p>
         <div class="actions">
-          <a class="cta" href="/GymQuest.apk" download="GymQuest.apk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18a10 10 0 0 1 20 0Z" fill="currentColor"/><path d="m5 5 3 5m11-5-3 5"/><path stroke="#0b3939" stroke-width="2.4" d="M7.5 14h.1m8.8 0h.1"/></svg>
-            Download APK
-          </a>
-          <button id="play"><span><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></span><b>Play tour</b></button>
+          <a class="button primary" href="/GymQuest.apk" download="GymQuest.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg> Download for Android</a>
+          <a class="button secondary" href="/">Try in browser <span aria-hidden="true">↗</span></a>
         </div>
-        <small>Free download <span>·</span> Android 8.0+ <span>·</span> <span id="size">APK</span></small>
+        <p class="release-line"><span id="version">Android release</span><span aria-hidden="true">·</span> Android 8.0+ <span aria-hidden="true">·</span> Free download</p>
       </div>
-      <section id="gallery" aria-label="Interactive app preview" aria-roledescription="carousel">
-        <div class="stage">
-          <div class="orbit"></div><div class="orbit two"></div>
-          <div class="phones">
-            <button class="phone center" data-name="Dashboard" aria-label="Dashboard" aria-pressed="true"><img src="../docs/screenshots/dashboard.png" alt="Today's workout, weekly schedule and daily habits"></button>
-            <button class="phone right" data-name="Progress" aria-label="Progress" aria-pressed="false"><img src="../docs/screenshots/progress.png" alt="Weekly set counts and all-time training totals"></button>
-            <button class="phone left" data-name="Exercise guide" aria-label="Exercise guide" aria-pressed="false"><img src="../docs/screenshots/exercise-guide.png" alt="Incline press with start and finish photos"></button>
-          </div>
-        </div>
-        <div class="controls">
-          <button aria-label="Previous screen" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-          <div aria-live="polite"><strong>Dashboard</strong><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
-          <button aria-label="Next screen" id="next"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-        </div>
-      </section>
-    </main>
-  </div>
-  <section class="features" id="features" aria-label="Features">
-    <article><svg viewBox="0 0 24 24"><path d="m7 7 10 10M3 6l3-3 3 3-3 3ZM15 18l3-3 3 3-3 3ZM2 3l1-1m18 20 1-1"/></svg><h2>Workout plans</h2><p>Pick a split or build your own weekly routine.</p></article>
-    <article><svg viewBox="0 0 24 24"><path d="M4 20v-6m8 6V4m8 16V9"/></svg><h2>Progress tracking</h2><p>Review sets, training time and weekly trends.</p></article>
-    <article><svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 1-6-7.5M8 11l4 4 9-11"/></svg><h2>Daily habits</h2><p>Build streaks and break one bad habit at a time.</p></article>
-    <article><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg><h2>Train together</h2><p>Chat with friends and join a shared workout.</p></article>
-  </section>
-  <div class="walkthrough">
-    <section id="habits" class="chapter">
-      <div>
-        <div class="eyebrow">01 &nbsp; / &nbsp; Break a habit</div>
-        <h2>One change <em>at a time.</em></h2>
-        <p>Pick a habit to break, set a goal of 1 to 365 days and choose what to do instead. Queue the next habit for when you finish.</p>
-        <h3>Make every check-in count</h3>
-        <p>Log today or yesterday and review your history. A slip resets your streak. Every successful day still counts toward your goal.</p>
-        <h3>Compete with a friend</h3>
-        <p>Once your friend accepts, you each have seven days to earn one point per day you avoid your habit. You share scores while your habit stays private.</p>
-      </div>
-      <div class="scene" aria-label="Sample habit check-in">
-        <div class="sample">
-          <small>Try a check-in · Demo</small>
-          <h3>Late-night scrolling</h3>
-          <p>Try instead · Read a chapter</p>
-          <div class="week" aria-hidden="true"><span>✓</span><span>✓</span><span>✓</span><span>✓</span><span>5</span><span>6</span><span>7</span></div>
-          <strong id="result" aria-live="polite">4 of 7 days · 4-day streak</strong>
-          <div class="choices"><button aria-pressed="false">I avoided it</button><button aria-pressed="false">I slipped</button></div>
-        </div>
+      <div class="hero-visual">
+        <div class="hero-accent" aria-hidden="true"></div>
+        <div class="hero-label"><span class="status-dot"></span> ACTIVE SESSION</div>
+        <figure class="phone hero-phone"><img src="./screens/workout.webp" width="390" height="844" alt="Live workout screen with editable weight, reps, set completion, exercise video and rest timer" fetchpriority="high"></figure>
+        <div class="float-chip"><span class="chip-icon" aria-hidden="true">✓</span><div><strong>Set complete</strong><small>Keep moving. Keep improving.</small></div></div>
+        <p class="demo-label">Actual GymQuest screens · example training data</p>
       </div>
     </section>
-    <section id="friends" class="chapter">
-      <div>
-        <div class="eyebrow">02 &nbsp; / &nbsp; Friends &amp; groups</div>
-        <h2>From group chat <em>to gym floor.</em></h2>
-        <p>Trade friend codes, accept a request and start a direct chat. Invite your training partners into a private group to plan the next session.</p>
-        <h3>Start a workout in the conversation</h3>
-        <p>Choose a routine and tap Start session. Friends can join from chat and see how many people are training. The host can end the session, or it expires after 12 hours.</p>
-        <h3>Train at your own pace</h3>
-        <p>Everyone checks off their own sets and saves their own session to History. Your training time and totals stay yours.</p>
-      </div>
-      <div class="scene" aria-label="Sample group chat">
-        <div class="sample chat">
-          <small>Private group · Demo</small>
-          <h3>Morning crew</h3>
-          <p><b>Ari</b>Upper body today?</p>
-          <p>Count me in!</p>
-          <div><strong>Upper Body A</strong><br><small aria-live="polite" id="count">2 training · 45 min</small>
-          <button id="join" aria-pressed="false">Join session</button></div>
-        </div>
+    <section class="trust-strip shell" aria-label="GymQuest highlights">
+      <div><span class="metric">88</span><span>library exercises</span></div>
+      <div><span class="metric">6</span><span>calisthenics skill paths</span></div>
+      <div><span class="metric">Offline</span><span>workout logging</span></div>
+    </section>
+    <section class="section shell" id="features">
+      <div class="section-heading"><span class="eyebrow">TRAIN YOUR WAY</span><h2>Everything you need.<br><em>Nothing in your way.</em></h2><p>From your first workout to your next personal best, keep the important things together.</p></div>
+      <div class="feature-grid">
+        <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M3 6l3-3 3 3-3 3Zm12 12 3-3 3 3-3 3ZM2 3l1-1m18 20 1-1"/></svg></div><h3>Workout logging</h3><p>Editable sets, previous weights, reps, RPE, supersets, rest timers and personal records. Pick a routine or build your own.</p></article>
+        <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-9M15 5h5v5"/></svg></div><h3>Progress you can see</h3><p>Review strength trends, workout history, volume, calendar, body measurements and interactive muscle-group charts.</p></article>
+        <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M7 5v5l5 3 5-3V5M12 13v7M8 20l4-4 4 4"/><circle cx="12" cy="8" r="2"/></svg></div><h3>Calisthenics journey</h3><p>Practise pull-ups, muscle-ups, handstands and more through trackable skill levels, practice routines and movement guides.</p></article>
+        <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m12 12 8-8"/></svg></div><h3>Goals &amp; nutrition</h3><p>Set a fitness goal, get a suggested training plan, review BMI and estimated calorie targets when appropriate, and log food and protein.</p></article>
+        <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="10" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m1-5a5 5 0 0 1 7 5"/></svg></div><h3>Better with friends</h3><p>Private chats and shared sessions, XP leaderboards, seven-day challenges and opt-in workout activity. Support each other's consistency.</p></article>
+        <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="m3 9 9 3 9-3M12 8v7l-5 6m5-6 5 6"/></svg></div><h3>Prepare &amp; recover</h3><p>Follow guided warm-ups and cooldowns, watch video or illustrated exercise demos, and build everyday habits alongside your training.</p></article>
       </div>
     </section>
-    <section id="training" class="chapter">
-      <div>
-        <div class="eyebrow">03 &nbsp; / &nbsp; Workout planning</div>
-        <h2>Your week, <em>your split.</em></h2>
-        <p>Choose three full-body days, four upper/lower days or a three- or six-day push/pull/legs split. Swap a single day or change your repeating schedule.</p>
-        <h3>Build your own routine</h3>
-        <p>Search by exercise or workout. Set a duration, choose exercises and specify sets, rep ranges and per-side targets.</p>
-        <h3>See the movement</h3>
-        <p>Follow start and finish photos with form cues. Check off sets, pause the timer and resume from Home. Short on time? Save a partial workout.</p>
+    <section class="section preview shell" id="preview">
+      <div class="section-heading"><span class="eyebrow">INSIDE GYMQUEST</span><h2>See it in action.</h2><p>Actual app screens with example data. Explore the experience before you download.</p></div>
+      <div class="preview-grid">
+        <figure><div class="phone"><img src="./screens/home.webp" loading="lazy" width="390" height="844" alt="Home dashboard with a workout shortcut and weekly goal"></div><figcaption><span>01</span><strong>Start your day</strong><small>Today's workout, at a glance.</small></figcaption></figure>
+        <figure><div class="phone"><img src="./screens/progress.webp" loading="lazy" width="390" height="844" alt="Interactive bench press strength progression chart"></div><figcaption><span>02</span><strong>Watch yourself grow</strong><small>Personal records and trends.</small></figcaption></figure>
+        <figure><div class="phone"><img src="./screens/skills.webp" loading="lazy" width="390" height="844" alt="Calisthenics directory showing bar muscle-up and pull-up skill levels"></div><figcaption><span>03</span><strong>Unlock new skills</strong><small>Progress at your own pace.</small></figcaption></figure>
+        <figure><div class="phone"><img src="./screens/goals.webp" loading="lazy" width="390" height="844" alt="Fitness goals dashboard with illustrative weight, BMI and energy estimates"></div><figcaption><span>04</span><strong>Train with a purpose</strong><small>Targets that fit your goals.</small></figcaption></figure>
       </div>
-      <div class="scene"><img loading="lazy" src="../docs/screenshots/exercise-guide.png" alt="Incline press instructions and upper body workout in GymQuest"></div>
     </section>
-    <section id="progress" class="chapter">
-      <div>
-        <div class="eyebrow">04 &nbsp; / &nbsp; Progress &amp; daily habits</div>
-        <h2>See the work <em>add up.</em></h2>
-        <p>Set a target of one to seven training days a week. Compare workouts, sets and minutes across weeks, then open History to see exactly what you did.</p>
-        <h3>Keep a daily checklist</h3>
-        <p>Track water, protein and sleep, or create habits with your own names and icons. Check them off from Home alongside your workout streak.</p>
-        <h3>Level up as you go</h3>
-        <p>Earn 100 XP for each saved workout and 10 XP for each daily habit checkmark. Every 500 XP takes you up a level.</p>
+    <section class="section shell" id="install">
+      <div class="install-panel">
+        <div><span class="eyebrow">READY WHEN YOU ARE</span><h2>Start your next<br><em>workout today.</em></h2><p>Try the browser version without installing anything, or download the signed Android app.</p><div class="actions"><a class="button primary" href="/GymQuest.apk" download="GymQuest.apk">Download APK <span aria-hidden="true">↓</span></a><a class="button secondary" href="/">Open web app <span aria-hidden="true">↗</span></a></div><a class="release-link" href="https://github.com/manasshete/gymquest/releases/latest">Release notes &amp; alternate download ↗</a></div>
+        <ol class="steps"><li><span>01</span><div><h3>Download</h3><p>Save GymQuest.apk to an Android 8.0+ phone.</p></div></li><li><span>02</span><div><h3>Install</h3><p>Open the file and approve installation. Android may ask you to allow installs from your browser.</p></div></li><li><span>03</span><div><h3>Get moving</h3><p>Choose your routine and log your first session. Allow the app to update when connected.</p></div></li></ol>
       </div>
-      <div class="scene"><img loading="lazy" src="../docs/screenshots/progress.png" alt="Weekly sets chart with training totals and level progress"></div>
+      <p class="compatibility"><strong>Using iPhone or desktop?</strong> Use GymQuest in your browser. The downloadable APK is Android-only; a native iOS version is not available.</p>
     </section>
-  </div>
-  <section class="extras">
-    <div>
-      <h2>Between <em>workouts.</em></h2>
-      <p><b>Android reminders</b>Choose workout and habit reminders separately. They run offline around 8 am, noon, 4 pm and 8 pm, skipping rest days for workouts and tasks you’ve finished.</p>
-      <p><b>Messages and alerts</b>Turn on notifications for requests, chats and session starts. Tap an alert to open the conversation or Friends. Message text stays out of the notification.</p>
-      <p><b>Your profile and progress</b>Use a photo or colored initials. Import earlier records, sign in across devices and check sync status in Profile. Offline progress syncs when you reconnect. Photos, plans and active sessions stay on each device.</p>
-      <a class="cta" download="GymQuest.apk" href="/GymQuest.apk">Download APK ↓</a>
-    </div>
-  </section>
-  <section id="faq">
-    <h2>Questions? <em>Answered.</em></h2>
-    <details><summary>How do I install GymQuest on Android?</summary><p>Tap <a download="GymQuest.apk" href="/GymQuest.apk">Download APK</a> on your phone. Open GymQuest.apk from Downloads and tap Install. If prompted, allow your browser to install this app. You can turn that permission off again afterwards.</p></details>
-    <details><summary>Can I use GymQuest on iPhone or desktop?</summary><p>Yes. <a href="/">Open the web app</a> in your browser. The APK is for Android phones running Android 8.0 or newer.</p></details>
-    <details><summary>Can I keep my progress across devices?</summary><p>Sign in with the same email and password on each device to sync saved workouts and habits. Use the password reset option if you lose access.</p></details>
-    <details><summary>How do I get updates?</summary><p>GymQuest checks for web updates when you open or return to the app. For a new Android release, tap Update now on Home or Check for updates in Profile. Approve the installation when Android asks.</p></details>
-  </section>
-  <footer><a class="brand" href="#preview"><span aria-hidden="true"></span>GymQuest</a><a href="#preview">Back to top ↑</a></footer>
+    <section class="section faq shell" id="faq">
+      <div class="section-heading"><span class="eyebrow">GOOD TO KNOW</span><h2>Frequently asked questions.</h2></div>
+      <div class="faq-list">
+        <details><summary>Can I try GymQuest before downloading?</summary><p>Yes. <a href="/">Open the web app</a> on your phone or desktop. You can explore the app first, without sideloading anything.</p></details>
+        <details><summary>Does GymQuest work offline?</summary><p>Saved routines and workout logging work offline after the app is loaded. Social features, cloud sync and updates require an internet connection. Sign in on each device to sync supported saved data.</p></details>
+        <details><summary>How do I update the Android app?</summary><p>GymQuest checks for signed web updates when you open it online. When a new native APK is available, use Check for updates in Profile or return to this page. Android asks you to approve the install.</p></details>
+        <details><summary>What about my data and privacy?</summary><p>Your fitness measurements and food entries are private to your account. Workout sharing is opt-in. You can export your workout data from Profile settings.</p></details>
+        <details><summary>How can I send feedback?</summary><p>Have a bug or a suggestion? <a href="https://github.com/manasshete/gymquest/issues">Open an issue on GitHub</a>. Please avoid including personal fitness or account information in a public report.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><a class="brand" href="#top"><img src="/barbell.svg" width="34" height="34" alt="">GymQuest<span>.</span></a><p>Train. Track. Repeat.</p><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
