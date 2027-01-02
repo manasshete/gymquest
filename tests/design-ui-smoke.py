@@ -36,7 +36,7 @@ try:
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base, wait_until="networkidle")
                 page.get_by_role("heading", name="This week").wait_for()
-                expected = "rgb(17, 22, 20)" if mode == "dark" else "rgb(241, 244, 239)"
+                expected = "rgb(16, 17, 20)" if mode == "dark" else "rgb(241, 244, 239)"
                 assert page.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundColor") == expected
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert page.locator("nav a").count() == 5

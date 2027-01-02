@@ -5,17 +5,17 @@
  */
 :root {
   color-scheme: dark;
-  --gq-canvas: #111614;
-  --gq-surface: #1b2520;
-  --gq-raised: #222f28;
-  --gq-field: #15201a;
-  --gq-border: #46594e;
-  --gq-text: #eff5ef;
-  --gq-secondary: #b6c7b9;
-  --gq-muted: #9caf9e;
+  --gq-canvas: #101114;
+  --gq-surface: #1b1d23;
+  --gq-raised: #252830;
+  --gq-field: #15171b;
+  --gq-border: #424650;
+  --gq-text: #f2f4f8;
+  --gq-secondary: #b8beca;
+  --gq-muted: #a4adbb;
   --gq-accent: #b5f276;
   --gq-accent-ink: #18270f;
-  --gq-accent-soft: #304d27;
+  --gq-accent-soft: #303c28;
   --gq-link: #b5f276;
   --gq-success: #83dfa1;
   --gq-success-soft: #254832;
@@ -23,11 +23,11 @@
   --gq-danger: #ffb0a5;
   --gq-danger-fill: #a93327;
   --gq-danger-text: #fff9f7;
-  --gq-chart: #668c70;
-  --gq-track: #34453b;
+  --gq-chart: #7b9b9f;
+  --gq-track: #343840;
   --gq-shadow: 0 8px 28px #00000030;
   --gq-elevation: 0 20px 55px #00000066;
-  --gq-scrim: #090f0bd4;
+  --gq-scrim: #08090bd9;
   --gq-radius-sm: 10px;
   --gq-radius: 16px;
   --gq-radius-lg: 24px;
@@ -43,12 +43,15 @@
   --gq-ease: cubic-bezier(.22,.7,.2,1);
   --gq-tap-target: 44px;
   --gq-hero-text: #f6f9f2;
-  --gq-hero-secondary: #d6e5d2;
-  --gq-hero-scrim: #17251af5;
-  --gq-hero-mid: #17251abf;
-  --gq-hero-edge: #17251a45;
+  --gq-hero-secondary: #d7dce5;
+  --gq-hero-scrim: #121419f5;
+  --gq-hero-mid: #121419bf;
+  --gq-hero-edge: #12141945;
   --gq-hero-button: #b5f276;
   --gq-hero-button-ink: #18270f;
+  --gq-hero-secondary-fill: #23262de6;
+  --gq-hero-secondary-border: #a6afc1b3;
+  --gq-video-surface: #101114;
 }
 /* Automatic system appearance is the default. A persisted preference can set
  * data-theme="light" or "dark" on <html> without duplicating component styles.
@@ -79,6 +82,13 @@
     --gq-shadow: 0 8px 24px #243d2c10;
     --gq-elevation: 0 20px 55px #17282035;
     --gq-scrim: #101a15ae;
+    --gq-hero-secondary: #d6e5d2;
+    --gq-hero-scrim: #17251af5;
+    --gq-hero-mid: #17251abf;
+    --gq-hero-edge: #17251a45;
+    --gq-hero-secondary-fill: #1b2b20e6;
+    --gq-hero-secondary-border: #abc7acb3;
+    --gq-video-surface: #101614;
   }
 }
 :root[data-theme='light'] {
@@ -106,6 +116,13 @@
   --gq-shadow: 0 8px 24px #243d2c10;
   --gq-elevation: 0 20px 55px #17282035;
   --gq-scrim: #101a15ae;
+  --gq-hero-secondary: #d6e5d2;
+  --gq-hero-scrim: #17251af5;
+  --gq-hero-mid: #17251abf;
+  --gq-hero-edge: #17251a45;
+  --gq-hero-secondary-fill: #1b2b20e6;
+  --gq-hero-secondary-border: #abc7acb3;
+  --gq-video-surface: #101614;
 }
 /* Existing layout styles remain responsible for positioning. All shared
  * semantics (surfaces, control states, type, focus, motion) live here. */
@@ -176,7 +193,7 @@
 :root .hero h1 { max-width: 74%; }
 :root .hero p, :root .hero .details { color: var(--gq-hero-secondary); }
 :root .hero .primary { color: var(--gq-hero-button-ink); background: var(--gq-hero-button); }
-:root .hero .secondary { color: var(--gq-hero-text); background: #1b2b20e6; border-color: #abc7acb3; }
+:root .hero .secondary { color: var(--gq-hero-text); background: var(--gq-hero-secondary-fill); border-color: var(--gq-hero-secondary-border); }
 
 :root button,
 :root a,
@@ -421,7 +438,7 @@
 :root .callOverlay { background: var(--gq-scrim); }
 :root .callPanel { background: var(--gq-surface); color: var(--gq-text); border: 1px solid var(--gq-border); }
 :root .callPanel p { color: var(--gq-secondary); }
-:root .callVideo { background: #101614; }
+:root .callVideo { background: var(--gq-video-surface); }
 
 :root nav {
   background: var(--gq-surface);

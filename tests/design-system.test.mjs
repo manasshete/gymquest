@@ -47,3 +47,18 @@ test('automatic and explicit light palettes stay aligned',()=>{
   const autoBlock=css.match(/:root:not\(\[data-theme='dark'\]\)\s*\{([^}]*)\}/)?.[1]
   assert.deepEqual(tokens(autoBlock),tokens(lightBlock))
 })
+
+test('midnight canvas and its neutral surfaces are applied without changing light mode',()=>{
+  const dark=tokens(darkBlock),light=tokens(lightBlock)
+  assert.equal(dark.canvas,'#101114')
+  assert.equal(dark.surface,'#1b1d23')
+  assert.equal(dark.raised,'#252830')
+  assert.equal(dark.accent,'#b5f276')
+  assert.equal(light.canvas,'#f1f4ef')
+  assert.equal(light.surface,'#ffffff')
+  assert.equal(light.accent,'#285c39')
+  for(const key of ['canvas','surface','raised','field']) {
+    const rgb=dark[key].slice(1).match(/../g).map(h=>parseInt(h,16))
+    assert.ok(Math.max(...rgb)-Math.min(...rgb)<=12,'neutral '+key)
+  }
+})
