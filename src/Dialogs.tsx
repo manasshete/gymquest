@@ -36,6 +36,8 @@ import { newPersonalRecords } from './analytics'
 import { duplicateRoutine } from './routineLibrary'
 import { findPractice, needsCoach } from './calisthenics'
 import { PracticeGuide } from './SkillTraining'
+import { MobilityGuide } from './MobilityGuide'
+import { completedWorkout } from './mobility'
 
 export type Panel =
   | { kind: 'profile' | 'goal' | 'schedule' | 'habits' | 'session' | 'focus' | 'challenges' }
@@ -347,6 +349,7 @@ export function Dialogs(props: Props) {
                 <p>
                   {w.minutes} min · {totalSets(w)} sets · <span className="gold">+100 XP</span>
                 </p>
+                {!data.active && (p.kind === 'preview' || today === day) && <MobilityGuide key={w.id} workout={w} phase="warmup" custom={data.customExercises}/>}
                 {practice ? <>
                   <p>Warm up first. Stop if anything hurts or your form breaks down.</p>
                   {practice.skill && needsCoach(practice.skill, practice.stages[0]) &&
@@ -399,6 +402,7 @@ export function Dialogs(props: Props) {
             recordsBefore={data.logs.slice(Math.max(0,data.logs.findIndex(l=>l.id===p.log.id)+1))}
             saveNote={(note)=>update({logs:data.logs.map(l=>l.id===p.log.id?{...l,workoutNote:note}:l)})}
             saveRoutine={()=>update({workouts:[duplicateRoutine(p.log.workout,uid),...data.workouts]})}
+            custom={data.customExercises}
             signedIn={!!props.social.userId}
             close={close}
             remove={() => save({ logs: data.logs.filter((l) => l.id !== p.log.id) })}
@@ -427,7 +431,7 @@ function Moves({ workout, done }: { workout: Workout; done?: string[] }) {
     </>
   )
 }
-function Summary({ log, close, remove, signedIn, recordsBefore, saveNote, saveRoutine }: { log: Log; close: () => void; remove: () => void; signedIn: boolean; recordsBefore:Log[]; saveNote:(note:string)=>void; saveRoutine:()=>void }) {
+function Summary({ log, close, remove, signedIn, recordsBefore, saveNote, saveRoutine, custom }: { custom?: LibraryExercise[]; log: Log; close: () => void; remove: () => void; signedIn: boolean; recordsBefore:Log[]; saveNote:(note:string)=>void; saveRoutine:()=>void }) {
   const preferences = usePreferences()
   const [confirm, setConfirm] = useState(false)
   const [editing,setEditing]=useState(false)
@@ -445,6 +449,7 @@ function Summary({ log, close, remove, signedIn, recordsBefore, saveNote, saveRo
         {showDate(log.day, { dateStyle: 'medium' })} · {duration(log.seconds)} · {log.done.length} of{' '}
         {totalSets(log.workout)} sets
       </p>
+      {log.done.length>0 && <MobilityGuide key={log.id} workout={completedWorkout(log)} phase="cooldown" custom={custom}/>}
       {trainingVolume(log) > 0 && <p>Volume · {formatWeight(trainingVolume(log), preferences.weightUnit)}</p>}
       {records.length>0&&<section className="recordCelebration" aria-label="Workout achievements"><h3>Personal records</h3>{records.map(r=><div key={r.name+r.type}><b>{r.name}</b><span>{r.type==='weight'?'Best recorded load':'Estimated 1RM'} · {formatWeight(r.value,preferences.weightUnit)}</span></div>)}</section>}
       {log.workoutNote && <p className="workoutNote"><b>Workout note:</b> {log.workoutNote}</p>}
@@ -593,6 +598,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
   const nextInSuperset = s.done.length ? supersetNext(s, s.done.at(-1)!) : undefined
   return (
     <>
+      {!s.done.length && <MobilityGuide workout={s.workout} phase="warmup" custom={data.customExercises}/>}
       <div className="clock">
         <Clock3 />
         {duration(seconds)}
