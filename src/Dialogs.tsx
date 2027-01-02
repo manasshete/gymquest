@@ -4,7 +4,7 @@ import {
   Check,
   CircleCheck,
   Clock3,
-  ChevronLeft, ChevronRight,
+  ChevronLeft, ChevronRight, Trophy, Sparkles,
   Dumbbell,
   Moon,
   Pause,
@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import type { Active, Data, Habit, Log, SetKind, SetRecord, TrackingKind, Workout } from './model'
+import { confirmSetFeedback } from './interactionFeedback'
 import { addWorkoutSet, dayNames, duration, elapsedMs, MAX_EXERCISE_SETS, planned, previousExercise, removeWorkoutSet, repLabel, showDate, totalSets, trainingVolume, uid } from './model'
 import { prepareSplit, splits } from './splits'
 import { HabitIcon } from './Icons'
@@ -27,7 +28,7 @@ import { privateName } from './privateCache'
 import type { Social } from './useSocial'
 import { FocusPanel } from './FocusHabit'
 import { ChallengeButton, ChallengePanel, type Challenges } from './Challenges'
-import { changeTrackingKind, completedSet, describeSet, exerciseHasCompleted, exerciseHasDraft,
+import { changeTrackingKind, compactPreviousSet, completedSet, describeSet, exerciseHasCompleted, exerciseHasDraft,
   hasSetData, MAX_DISTANCE_KM, MAX_SET_SECONDS, reorderExercise, replaceExercise, sessionLog,
   SET_TYPES, setKindLabel, supersetNext, toggleSuperset, trackingKind, validRest } from './tracking'
 import './tracking.css'
@@ -452,7 +453,9 @@ function Summary({ log, close, remove, signedIn, recordsBefore, saveNote, saveRo
       </p>
       {log.done.length>0 && <MobilityGuide key={log.id} workout={completedWorkout(log)} phase="cooldown" custom={custom}/>}
       {trainingVolume(log) > 0 && <p>Volume · {formatWeight(trainingVolume(log), preferences.weightUnit)}</p>}
-      {records.length>0&&<section className="recordCelebration" aria-label="Workout achievements"><h3>Personal records</h3>{records.map(r=><div key={r.name+r.type}><b>{r.name}</b><span>{r.type==='weight'?'Best recorded load':'Estimated 1RM'} · {formatWeight(r.value,preferences.weightUnit)}</span></div>)}</section>}
+      {records.length>0&&<section className="recordCelebration" aria-label="Workout achievements">
+        <div className="recordCelebrationHeading"><div className="recordMedal"><Trophy aria-hidden="true"/><Sparkles aria-hidden="true"/></div><div><small>MILESTONE</small><h3>{records.length===1?'New personal record':'New personal records'}</h3><p>{records.length} recorded best{records.length===1?'':'s'} in this workout.</p></div></div>
+        {records.map(r=><div className="recordAchievement" key={r.name+r.type}><b>{r.name}</b><span>{r.type==='weight'?'Best recorded load':'Estimated 1RM'} · {formatWeight(r.value,preferences.weightUnit)}</span></div>)}</section>}
       {log.workoutNote && <p className="workoutNote"><b>Workout note:</b> {log.workoutNote}</p>}
       {editing?<div><label>Workout note<textarea value={note} maxLength={500} rows={3} onChange={e=>setNote(e.target.value)}/></label><div className="actions"><button className="secondary" onClick={()=>setEditing(false)}>Cancel</button><button className="primary" onClick={()=>{saveNote(note.trim());setEditing(false)}}>Save note</button></div></div>:<button className="textBtn" onClick={()=>{setNote(log.workoutNote??'');setEditing(true)}}>{log.workoutNote?'Edit workout note':'Add workout note'}</button>}
       {!findPractice(log.workout.id) && <button className="secondary" disabled={savedRoutine||log.workout.moves.length===0} onClick={()=>{saveRoutine();setSavedRoutine(true)}}>{savedRoutine?'Routine saved':'Save as new routine'}</button>}
@@ -627,15 +630,6 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </button>
       </div>
       {s.shared && <TrainingTogether social={social} shared={s.shared} close={close} />}
-      {!!s.workout.moves.length && (rest>0||nextInSuperset) && <section className="trackingRest">
-        {rest > 0 && <div className="trackingRestTimer">
-          <span role="timer" aria-label="Rest remaining">Rest {duration(rest)}</span>
-          <button className="secondary" aria-label="Add 15 seconds to rest" onClick={() =>
-            update({ active: { ...s, restUntil: Math.min(Date.now() + 600000, (s.restUntil ?? Date.now()) + 15000) } })}>+15s</button>
-          <button className="secondary" onClick={() => update({ active: { ...s, restUntil: undefined } })}>Skip</button>
-        </div>}
-        {nextInSuperset && <p className="trainingHint">Superset: next, {nextInSuperset} before resting.</p>}
-      </section>}
       <details className="session-options">
         <summary>Workout options</summary>
         {!s.done.length && <MobilityGuide workout={s.workout} phase="warmup" custom={data.customExercises}/>}
@@ -705,6 +699,95 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               }}><span aria-hidden="true">↕</span></button>}
           </div>
           {supersetNames.length > 0 && <small className="trainingHint">Superset with {supersetNames.join(', ')}</small>}
+          {practice && <small>{kind === 'duration' ? 'Enter your actual hold time or use the timer.' :
+            'Record actual reps. Leave weight blank for bodyweight, or enter added load only.'}</small>}
+          <div className={"setRows workoutSetTable "+kind} aria-label={m.name+" set table"} key={(setRevision[i] ?? 0)+':'+preferences.weightUnit+':'+preferences.distanceUnit}>
+            <div className="setTableHeader" aria-hidden="true">
+              <span>Set</span><span>Previous</span>
+              {setFields.map(({field})=><span key={field}>{field==='kg'?preferences.weightUnit:field==='distanceKm'?preferences.distanceUnit:field==='seconds'?'Sec':'Reps'}</span>)}
+              <span>Done</span>
+            </div>
+            {Array.from({ length: m.sets }, (_, j) => {
+              const id = i + '-' + j
+              const done = s.done.includes(id)
+              const previousId = previous && previous.index + '-' + j
+              const last = previousId && previous?.log.done.includes(previousId) ? previous.log.sets?.[previousId] : undefined
+              const set = s.sets?.[id]
+              return (
+                <div className="setRow trackingSetRow" key={id} data-complete={done}>
+                  <span className="setIndex" title={'Set '+(j+1)}>{j+1}</span>
+                  <span className="previousCell" title={last?describeSet(last,preferences):'No previous recorded values'}><span className="focusOnlySr">Previous set: </span>{compactPreviousSet(last,kind,preferences)}</span>
+                  {setFields.map(({field,label,min,max,step}) => <label key={field} className="setValue">
+                    <span className="focusOnlySr">{label}</span>
+                    <input type="number" min={min} max={max} step={step} defaultValue={set?.[field] === undefined ? undefined : field === 'kg' ? roundedDisplay(kgToDisplay(set[field]!, preferences.weightUnit)) : field === 'distanceKm' ? roundedDisplay(kmToDisplay(set[field]!, preferences.distanceUnit)) : set[field]}
+                      aria-label={m.name + ' set ' + (j + 1) + ' ' + label}
+                      onChange={(event) => {
+                        const input = event.currentTarget
+                        if (input.validity.badInput || !input.validity.valid) return
+                        editSet(id, { [field]: input.value === '' ? undefined : field === 'kg' ? displayToKg(input.valueAsNumber,preferences.weightUnit) : field === 'distanceKm' ? displayToKm(input.valueAsNumber,preferences.distanceUnit) : input.valueAsNumber })
+                      }} />
+                  </label>)}
+                  <button
+                    className="secondary completeSet"
+                    aria-label={m.name + ' set ' + (j + 1)}
+                    aria-pressed={done}
+                    onClick={(event) => {
+                      const inputs = event.currentTarget.parentElement?.querySelectorAll('input')
+                      if (!done && inputs) {
+                        const invalid = [...inputs].find((input) => !input.validity.valid)
+                        if (invalid) {
+                          const details = invalid.closest('details')
+                          if (details) details.open = true
+                          invalid.reportValidity()
+                          return
+                        }
+                      }
+                      if (interval?.id === id) revise(i)
+                      const at = Date.now()
+                      setNow(at)
+                      update({active: completedSet({...s, restSeconds}, id, at)})
+                      if(!done)confirmSetFeedback(preferences.haptics)
+                    }}
+                  >
+                    <Check aria-hidden="true"/>
+                  </button>
+                  {kind !== 'strength' && !!m.seconds && !done && <button type="button" className="secondary setInterval"
+                    aria-label={'Start or repeat ' + m.name + ' set ' + (j + 1) + ' timer'}
+                    onClick={() => {
+                      const start = Date.now()
+                      setNow(start)
+                      update({ active: { ...s, interval: { id, started: start, until: start + Math.min(600, m.seconds!) * 1000 } } })
+                    }}>
+                    {interval?.id === id ? intervalLeft ? duration(intervalLeft) + ' · Restart' : 'Repeat interval' : 'Start ' + m.seconds + ' sec'}
+                  </button>}
+                  <details className="setExtras">
+                    <summary>{setKindLabel(set?.type)}{set?.rpe != null ? ' · RPE ' + set.rpe : ''} · Set details</summary>
+                    <div className="setDetailFields">
+                      <label>Set type<select value={set?.type ?? 'normal'} onChange={(event) =>
+                        editSet(id, { type: event.target.value as SetKind })}>
+                        {SET_TYPES.map((type) => <option key={type.kind} value={type.kind}>{type.label}</option>)}
+                      </select></label>
+                      <label>RPE (1–10)
+                        <input type="number" min={1} max={10} step={0.5} defaultValue={set?.rpe}
+                          onChange={(event) => {
+                            const input = event.currentTarget
+                            if (input.validity.badInput || !input.validity.valid) return
+                            editSet(id, { rpe: input.value === '' ? undefined : input.valueAsNumber })
+                          }} />
+                      </label>
+                    </div>
+                    {!s.shared&&m.sets>1&&!done&&<button type="button" className="textBtn removeSetAction" aria-label={'Remove '+m.name+' set '+(j+1)} onClick={()=>removeSet(i,j)}><Trash2/> Remove set</button>}
+                    {last&&describeSet(last,preferences)&&<small className="previousSet">Last time · {describeSet(last,preferences)}</small>}
+                  </details>
+                </div>
+              )
+            })}
+          </div>
+          {!s.shared && <button type="button" className="textBtn" style={{ maxWidth: 'none', minHeight: 44 }}
+            aria-label={'Add set to ' + m.name} disabled={m.sets >= MAX_EXERCISE_SETS}
+            onClick={() => update({ active: addWorkoutSet(s, i) })}>
+            <Plus /> {m.sets >= MAX_EXERCISE_SETS ? '12-set limit reached' : 'Add set'}
+          </button>}
           {!s.shared && <details className="exerciseSettings">
             <summary>Exercise options</summary>
             <div className="exerciseActions">
@@ -744,102 +827,13 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
               if (next !== s) { revise(i); update({ active: next }) }
               setReplaceIndex(undefined)
             }} />}
-          {practice && <small>{kind === 'duration' ? 'Enter your actual hold time or use the timer.' :
-            'Record actual reps. Leave weight blank for bodyweight, or enter added load only.'}</small>}
           <details className="session-options"><summary>{practice?'Assistance / exercise note':'Exercise note'}{s.notes?.[i]?' · saved':''}</summary><label>{practice ? 'Assistance, resistance or exercise note' : 'Exercise note'}
             <input maxLength={240} value={s.notes?.[i] ?? ''}
               onChange={(event) => update({ active: { ...s, notes: { ...s.notes, [i]: event.target.value } } })} />
           </label></details>
-          <div className="setRows" key={(setRevision[i] ?? 0)+':'+preferences.weightUnit+':'+preferences.distanceUnit}>
-            {Array.from({ length: m.sets }, (_, j) => {
-              const id = i + '-' + j
-              const done = s.done.includes(id)
-              const previousId = previous && previous.index + '-' + j
-              const last = previousId && previous?.log.done.includes(previousId) ? previous.log.sets?.[previousId] : undefined
-              const set = s.sets?.[id]
-              return (
-                <div className="setRow trackingSetRow" key={id}>
-                  <span className="setIndex">
-                    Set {j + 1}
-                    {!s.shared && m.sets > 1 && !done && <button type="button" className="textBtn"
-                      aria-label={'Remove ' + m.name + ' set ' + (j + 1)} title={'Remove set ' + (j + 1)}
-                      style={{ minHeight: 44, padding: 0 }} onClick={() => removeSet(i, j)}><Trash2 size={16} /></button>}
-                  </span>
-                  {setFields.map(({field,label,min,max,step}) => <label key={field}>
-                    {label}
-                    <input type="number" min={min} max={max} step={step} defaultValue={set?.[field] === undefined ? undefined : field === 'kg' ? roundedDisplay(kgToDisplay(set[field]!, preferences.weightUnit)) : field === 'distanceKm' ? roundedDisplay(kmToDisplay(set[field]!, preferences.distanceUnit)) : set[field]}
-                      aria-label={m.name + ' set ' + (j + 1) + ' ' + label}
-                      onChange={(event) => {
-                        const input = event.currentTarget
-                        if (input.validity.badInput || !input.validity.valid) return
-                        editSet(id, { [field]: input.value === '' ? undefined : field === 'kg' ? displayToKg(input.valueAsNumber,preferences.weightUnit) : field === 'distanceKm' ? displayToKm(input.valueAsNumber,preferences.distanceUnit) : input.valueAsNumber })
-                      }} />
-                  </label>)}
-                  <button
-                    className="secondary completeSet"
-                    aria-label={m.name + ' set ' + (j + 1)}
-                    aria-pressed={done}
-                    onClick={(event) => {
-                      const inputs = event.currentTarget.parentElement?.querySelectorAll('input')
-                      if (!done && inputs) {
-                        const invalid = [...inputs].find((input) => !input.validity.valid)
-                        if (invalid) {
-                          const details = invalid.closest('details')
-                          if (details) details.open = true
-                          invalid.reportValidity()
-                          return
-                        }
-                      }
-                      if (interval?.id === id) revise(i)
-                      const at = Date.now()
-                      setNow(at)
-                      update({active: completedSet({...s, restSeconds}, id, at)})
-                    }}
-                  >
-                    {done ? <Check /> : j + 1}
-                  </button>
-                  {kind !== 'strength' && !!m.seconds && !done && <button type="button" className="secondary setInterval"
-                    aria-label={'Start or repeat ' + m.name + ' set ' + (j + 1) + ' timer'}
-                    onClick={() => {
-                      const start = Date.now()
-                      setNow(start)
-                      update({ active: { ...s, interval: { id, started: start, until: start + Math.min(600, m.seconds!) * 1000 } } })
-                    }}>
-                    {interval?.id === id ? intervalLeft ? duration(intervalLeft) + ' · Restart' : 'Repeat interval' : 'Start ' + m.seconds + ' sec'}
-                  </button>}
-                  <details className="setExtras">
-                    <summary>{setKindLabel(set?.type)}{set?.rpe != null ? ' · RPE ' + set.rpe : ''} · Set details</summary>
-                    <div className="setDetailFields">
-                      <label>Set type<select value={set?.type ?? 'normal'} onChange={(event) =>
-                        editSet(id, { type: event.target.value as SetKind })}>
-                        {SET_TYPES.map((type) => <option key={type.kind} value={type.kind}>{type.label}</option>)}
-                      </select></label>
-                      <label>RPE (1–10)
-                        <input type="number" min={1} max={10} step={0.5} defaultValue={set?.rpe}
-                          onChange={(event) => {
-                            const input = event.currentTarget
-                            if (input.validity.badInput || !input.validity.valid) return
-                            editSet(id, { rpe: input.value === '' ? undefined : input.valueAsNumber })
-                          }} />
-                      </label>
-                    </div>
-                  </details>
-                  {last && describeSet(last, preferences) && <small className="previousSet">Last time · {describeSet(last, preferences)}</small>}
-                </div>
-              )
-            })}
-          </div>
-          {!s.shared && <button type="button" className="textBtn" style={{ maxWidth: 'none', minHeight: 44 }}
-            aria-label={'Add set to ' + m.name} disabled={m.sets >= MAX_EXERCISE_SETS}
-            onClick={() => update({ active: addWorkoutSet(s, i) })}>
-            <Plus /> {m.sets >= MAX_EXERCISE_SETS ? '12-set limit reached' : 'Add set'}
-          </button>}
         </div>
       )})}
       </div>
-      {!allExercises&&s.workout.moves.length>1&&<div className="session-navigation-buttons">
-        <button type="button" className="secondary" disabled={currentIndex===0} onClick={()=>{setFocusIndex(currentIndex-1);setReplaceIndex(undefined);document.querySelector('.session-navigation')?.scrollIntoView({block:'start'})}}><ChevronLeft/> Previous</button>
-        <button type="button" className="primary" disabled={currentIndex===s.workout.moves.length-1} onClick={()=>{setFocusIndex(currentIndex+1);setReplaceIndex(undefined);document.querySelector('.session-navigation')?.scrollIntoView({block:'start'})}}>Next exercise <ChevronRight/></button></div>}
       {!s.shared && (picker ? <ExercisePicker room={50 - s.workout.moves.length} close={() => setPicker(false)}
         logs={data.logs} customExercises={data.customExercises} saveCustom={customExercises=>update({customExercises})}
         guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
@@ -850,28 +844,23 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         }} /> : <button className="secondary" disabled={s.workout.moves.length >= 50} onClick={() => setPicker(true)}>
           <Plus /> Add exercises
         </button>)}
-      <button
-        className="primary"
-        disabled={!s.done.length}
-        onClick={() => {
-          if (s.done.length === total) finish()
-          else {
-            pause()
-            setMode('finish')
-          }
-        }}
-      >
-        Finish Workout
-      </button>
-      <button
-        className="subtle"
-        onClick={() => {
-          pause()
-          setMode('discard')
-        }}
-      >
-        Discard workout
-      </button>
+      <button className="subtle" onClick={()=>{pause();setMode('discard')}}>Discard workout</button>
+      <section className="workoutDock" aria-label="Workout controls">
+        {rest>0&&<div className="dockRest">
+          <div><small>REST TIMER</small><span role="timer" aria-label="Rest remaining">{duration(rest)}</span></div>
+          <button type="button" className="secondary" aria-label="Add 15 seconds to rest" onClick={()=>update({active:{...s,restUntil:Math.min(Date.now()+600000,(s.restUntil??Date.now())+15000)}})}>+15s</button>
+          <button type="button" className="textBtn" onClick={()=>update({active:{...s,restUntil:undefined}})}>Skip</button>
+        </div>}
+        {nextInSuperset&&<p className="trainingHint">Superset: next, {nextInSuperset} before resting.</p>}
+        <div className="dockActions">
+          {!allExercises&&s.workout.moves.length>1&&<button type="button" className="secondary dockPrevious" aria-label="Previous exercise" disabled={currentIndex===0} onClick={()=>{setFocusIndex(currentIndex-1);setReplaceIndex(undefined);document.querySelector('.session-navigation')?.scrollIntoView({block:'start'})}}><ChevronLeft/></button>}
+          {!allExercises&&currentIndex<s.workout.moves.length-1&&<button type="button" className="primary dockNext" onClick={()=>{setFocusIndex(currentIndex+1);setReplaceIndex(undefined);document.querySelector('.session-navigation')?.scrollIntoView({block:'start'})}} aria-label="Next exercise">Next <ChevronRight/></button>}
+          <button className={!allExercises&&currentIndex<s.workout.moves.length-1?'secondary dockFinish':'primary dockFinish'} aria-label="Finish Workout" disabled={!s.done.length} onClick={()=>{
+            if(s.done.length===total)finish()
+            else{pause();setMode('finish')}
+          }}>{!allExercises&&currentIndex<s.workout.moves.length-1?'Finish':'Finish Workout'}</button>
+        </div>
+      </section>
     </>
   )
 }

@@ -85,6 +85,7 @@ export function PreferencesPanel({ preferences, change }: Props) {
             <option value={seconds} key={seconds}>{seconds ? seconds + ' seconds' : 'Off'}</option>)}
         </select>
       </label>
+      <label className="row preferenceHaptics"><span>Set completion haptics</span><input type="checkbox" checked={value.haptics} onChange={e=>set('haptics',e.target.checked)}/></label>
       <small>Your preferences are saved for this account on this device. Switching units does not change your saved workout values.</small>
     </section>
   )

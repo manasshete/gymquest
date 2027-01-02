@@ -16,6 +16,8 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
+import android.view.HapticFeedbackConstants;
+import android.os.SystemClock;
 import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -100,6 +102,21 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private long lastHaptic;
+    private final class HapticBridge {
+        @JavascriptInterface public void completeSet() {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || !hasWindowFocus() || webView == null
+                        || webView.getUrl() == null || !HOME.equals(webView.getUrl().split("#", 2)[0])) return;
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastHaptic < 100) return;
+                lastHaptic = now;
+                // Respect Android's touch-feedback setting. No vibrator permission or custom pattern.
+                webView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            });
+        }
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -109,6 +126,7 @@ public final class MainActivity extends Activity {
         notifications = new NotificationBridge(this);
         webView.addJavascriptInterface(notifications, "GymQuestNotifications");
         webView.addJavascriptInterface(new CallBridge(), "GymQuestCalls");
+        webView.addJavascriptInterface(new HapticBridge(), "GymQuestHaptics");
         appUpdates = new AppUpdates(this, webView, updates);
         webView.addJavascriptInterface(appUpdates, "GymQuestUpdates");
         pendingDestination = PushService.destination(getIntent(), this);

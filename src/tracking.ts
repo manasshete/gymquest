@@ -1,4 +1,4 @@
-import { formatDistance, formatWeight, normalizePreferences, type Preferences } from './preferences.ts'
+import { formatDistance, formatWeight, kgToDisplay, kmToDisplay, roundedDisplay, normalizePreferences, type Preferences } from './preferences.ts'
 import type { Active, Exercise, Log, SetKind, SetRecord, TrackingKind } from './model.ts'
 import { elapsedMs, toggle } from './model.ts'
 
@@ -144,4 +144,20 @@ export function describeSet(set: SetRecord, preferences: Preferences = normalize
     set.distanceKm != null ? formatDistance(set.distanceKm, preferences.distanceUnit) : '',
     set.rpe != null ? 'RPE ' + set.rpe : '',
   ].filter(Boolean).join(' · ')
+}
+
+
+/** Compact previous-set cell; only display values actually recorded for the
+ * current tracking kind. Unit labels are in the table header. */
+export function compactPreviousSet(set: SetRecord | undefined, kind: TrackingKind, preferences: Preferences = normalizePreferences(undefined)) {
+  if(!set)return '—'
+  if(kind==='strength'){
+    const weight=set.kg==null?'':String(roundedDisplay(kgToDisplay(set.kg,preferences.weightUnit)))
+    const reps=set.reps==null?'':String(set.reps)
+    return weight&&reps?weight+' × '+reps:weight?weight+' '+preferences.weightUnit:reps?reps+' reps':'—'
+  }
+  const time=set.seconds==null?'':set.seconds+'s'
+  if(kind==='duration')return time||'—'
+  const distance=set.distanceKm==null?'':String(roundedDisplay(kmToDisplay(set.distanceKm,preferences.distanceUnit)))+' '+preferences.distanceUnit
+  return [distance,time].filter(Boolean).join(' / ')||'—'
 }

@@ -69,6 +69,7 @@ import { Calisthenics, practiceRoute } from './SkillTraining'
 import { FitnessGoals } from './FitnessGoals'
 import { BackLink, PageHeading, MenuGroup, MenuLink, MenuButton } from './FocusNavigation'
 import './focus-navigation.css'
+import './polish.css'
 
 const pages = {
   Dashboard: House,
@@ -134,6 +135,13 @@ function App({
       window.removeEventListener('hashchange', navigate)
     }
   }, [choose])
+  useEffect(()=>{
+    if(!ready||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const content=document.querySelector('main.container > .focusPage')
+    if(!content||content.querySelector('.conversation')||typeof content.animate!=='function')return
+    const animation=content.animate([{opacity:.72,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.22,.7,.2,1)'})
+    return ()=>animation.cancel()
+  },[route,ready])
   if (!ready)
     return (
       <main className="auth">

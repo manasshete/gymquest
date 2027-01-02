@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { muscleHighlights, muscleIntensity, type MuscleValue, type SchematicMuscle } from './muscleMapData'
 import './muscle-map.css'
 
@@ -49,9 +49,14 @@ type MapProps = {
 }
 export function MuscleMap({primary=[], secondary=[], values, unclassified=0}:MapProps) {
   const heading=useId()
+  const [picked,setPicked]=useState<string>()
   const distribution=values!==undefined
   const {main,supporting,notMapped}=muscleHighlights(primary,secondary)
   const intensity=muscleIntensity(values??[])
+  const mappedSorted=[...intensity.mapped].sort((a,b)=>b[1]-a[1])
+  const active=distribution?(picked??mappedSorted[0]?.[0]):undefined
+  const activeCount=active?(intensity.mapped.find(([name])=>name===active)?.[1]??0):0
+  const total=intensity.mapped.reduce((sum,[,count])=>sum+count,0)+intensity.notMapped.reduce((sum,[,count])=>sum+count,0)+unclassified
   const hasHighlights=distribution?intensity.mapped.length>0:main.length+supporting.length>0
   function diagram(regions:Region[],label:string) {
     return <div className="muscleMapView">
@@ -61,23 +66,31 @@ export function MuscleMap({primary=[], secondary=[], values, unclassified=0}:Map
           const ratio=intensity.ratios[muscle]??0
           const state=distribution?(ratio?'intensity':'neutral'):main.includes(muscle)?'primary':supporting.includes(muscle)?'secondary':'neutral'
           return <path key={muscle} d={path} className={'muscleRegion muscle-'+state} data-muscle={muscle}
-            data-highlight={state} style={state==='intensity'?{fillOpacity:0.18+ratio*0.82}:undefined}/>
+            data-highlight={state} data-selected={distribution&&active===muscle?'true':undefined}
+            onClick={distribution?()=>setPicked(muscle):undefined}
+            style={state==='intensity'?{fillOpacity:0.22+ratio*0.78}:undefined}><title>{muscle}{distribution?': '+(intensity.mapped.find(([name])=>name===muscle)?.[1]??0)+' recorded sets':''}</title></path>
         })}
       </svg>
       <span>{label}</span>
     </div>
   }
-  return <figure className="muscleMap" aria-labelledby={heading}>
+  return <figure className={distribution?"muscleMap muscleHeatmap":"muscleMap"} aria-labelledby={heading}>
     <figcaption id={heading}>
       <b>{distribution?'Training distribution':'Muscle groups'}</b>
       <small>Schematic front and back views; broad regions, not anatomical precision.</small>
     </figcaption>
     <div className="muscleMapViews">{diagram(front,'Front')}{diagram(back,'Back')}</div>
     {distribution ? <div className="muscleLegend">
-      {intensity.mapped.map(([group,count])=><span key={group}><i className="muscleSwatch intensity" style={{opacity:0.18+intensity.ratios[group]*0.82}} aria-hidden="true"/>{group}: {count} {count===1?'set':'sets'}</span>)}
-      {intensity.notMapped.map(([group,count])=><span key={group}>{group}: {count} {count===1?'set':'sets'} (not a single muscle region)</span>)}
-      {unclassified>0&&<span>{unclassified} unclassified {unclassified===1?'set':'sets'}</span>}
-      {hasHighlights&&<small>Darker regions have more cataloged completed sets.</small>}
+      {hasHighlights&&<><div className="heatScale" aria-label="Relative set count heat scale"><span>Fewer sets</span><div aria-hidden="true">{[.22,.45,.7,1].map(opacity=><i key={opacity} style={{opacity}}/>)}</div><span>More sets</span></div>
+        <p className="heatSelection" aria-live="polite"><b>{active}</b><strong>{activeCount} set{activeCount===1?'':'s'}</strong><small>{total?Math.round(activeCount/total*100):0}% of recorded sets</small></p>
+        <div className="heatGroups" aria-label="Muscle group counts">
+          {mappedSorted.map(([group,count])=><button key={group} type="button" className="heatGroup" aria-pressed={active===group} onClick={()=>setPicked(group)}>
+            <i className="muscleSwatch intensity" style={{opacity:0.22+intensity.ratios[group]*0.78}} aria-hidden="true"/><b>{group}</b><span>{count}</span></button>)}
+        </div><small>Select a muscle in the figure or list. Color is relative to the highest count, not muscle activation or recovery.</small></>}
+      {(intensity.notMapped.length>0||unclassified>0)&&<details className="heatOther"><summary>Other / unclassified sets</summary>
+        {intensity.notMapped.map(([group,count])=><span key={group}>{group}: {count} set{count===1?'':'s'} (not a single muscle region)</span>)}
+        {unclassified>0&&<span>{unclassified} unclassified set{unclassified===1?'':'s'}</span>}
+      </details>}
     </div> : <div className="muscleLegend">
       {main.length>0&&<span><i className="muscleSwatch primary" aria-hidden="true"/><b>Primary</b> {main.join(', ')}</span>}
       {supporting.length>0&&<span><i className="muscleSwatch secondary" aria-hidden="true"/><b>Secondary</b> {supporting.join(', ')}</span>}
