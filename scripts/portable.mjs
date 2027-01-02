@@ -5,6 +5,7 @@ const dataURI = (type, path) =>
   'data:' + type + ';base64,' + readFileSync('dist/' + path).toString('base64')
 const icon = dataURI('image/svg+xml', 'barbell.svg')
 const html = read('index.html')
+  .replace(/\n[ \t]*<script\b(?=[^>]*\bdata-web-only\b)[^>]*><\/script>/g, '')
   .replace(/<link rel="stylesheet"[^>]+href="\/([^"]+)"[^>]*>/, (_, path) => {
     const css = read(path).replace(
       /url\(["']?\/([^"')]+)["']?\)/g,
