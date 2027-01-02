@@ -37,14 +37,14 @@ styles can retain their layout and stable selectors during the migration.
 
 | Role | Dark | Light | Usage |
 | --- | --- | --- | --- |
-| Canvas | #111614 | #f1f4ef | Page background |
-| Surface | #1b2520 | #ffffff | Cards, dialogs, navigation |
-| Raised | #222f28 | #ebf1e9 | Secondary control, grouped items |
-| Field | #15201a | #f5f8f3 | Text entry, grouped selector |
-| Border | #46594e | #bac8bc | Separators, outlines (not sole focus signal) |
-| Text | #eff5ef | #172820 | Primary text |
-| Secondary | #b6c7b9 | #3d5547 | Body copy |
-| Muted | #9caf9e | #4f6758 | Placeholder and subdued descriptions |
+| Canvas | #101114 | #f1f4ef | Page background |
+| Surface | #1b1d23 | #ffffff | Cards, dialogs, navigation |
+| Raised | #252830 | #ebf1e9 | Secondary control, grouped items |
+| Field | #15171b | #f5f8f3 | Text entry, grouped selector |
+| Border | #424650 | #bac8bc | Separators, outlines (not sole focus signal) |
+| Text | #f2f4f8 | #172820 | Primary text |
+| Secondary | #b8beca | #3d5547 | Body copy |
+| Muted | #a4adbb | #4f6758 | Placeholder and subdued descriptions |
 | Accent | #b5f276 | #285c39 | Primary action, selected tab |
 | Accent ink | #18270f | #ffffff | Text on primary action |
 | Success | #83dfa1 | #21633b | Completed set/status |
@@ -52,10 +52,11 @@ styles can retain their layout and stable selectors during the migration.
 | Danger | #ffb0a5 | #97362a | Error/alert text |
 | Danger fill | #a93327 | #a93327 | Destructive action (white text) |
 
+The original forest-green light theme is unchanged. The dark theme uses neutral midnight charcoal surfaces, cool-gray text and the existing lime brand accent.
+
 Theme defaults follow the device `prefers-color-scheme`; explicit
 `html[data-theme="light"]` and `html[data-theme="dark"]` override the system.
-A persisted manual theme control is a separate settings integration, not
-claimed complete here.
+The manual theme selector is in Profile → Preferences.
 
 Spacing steps: 4, 8, 12, 16, 24 and 32 px. Small controls 10 px radius, cards
 16 px, sheets 24 px. Semantic spacing prevents one-off margins. Use DM Sans

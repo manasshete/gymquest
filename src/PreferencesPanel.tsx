@@ -22,7 +22,7 @@ export function useAppearance(appearance?: Appearance) {
       root.setAttribute('data-theme', theme)
       // Override both system-media fallback tags while a manual preference
       // is active; OS appearance remains automatic if the choice is system.
-      meta.forEach((tag) => { tag.content = theme === 'dark' ? '#111614' : '#f1f4ef' })
+      meta.forEach((tag) => { tag.content = theme === 'dark' ? '#101114' : '#f1f4ef' })
     }
     return () => {
       root.removeAttribute('data-theme')
