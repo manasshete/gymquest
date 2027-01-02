@@ -47,6 +47,44 @@ try:
             assert not errors, errors
             print('PASS', width, scale, flush=True)
             page.close()
+        # Motion must be scroll-triggered and run once. Default content is
+        # visible without JS, and reduced-motion users receive no animation.
+        for width in (390, 1280):
+            page = browser.new_page(viewport={'width': width, 'height': 850}, reduced_motion='no-preference')
+            page.add_init_script("window.reveals=[];window.lastFeatureReveals=0;document.addEventListener('animationstart',e=>{window.reveals.push(e.animationName);if(e.target.matches('.feature:last-child'))window.lastFeatureReveals++})")
+            page.goto(base+'download/')
+            expect(page.locator('.hero-copy')).to_have_class('hero-copy motion-enter')
+            feature = page.locator('.feature').last
+            assert 'motion-enter' not in (feature.get_attribute('class') or '')
+            feature.scroll_into_view_if_needed()
+            expect(feature).to_have_class('feature motion-enter')
+            page.wait_for_function("window.reveals.includes('landing-rise')")
+            assert feature.evaluate("e=>getComputedStyle(e).animationName") == 'landing-rise'
+            page.wait_for_function("getComputedStyle(document.querySelector('.feature:last-child')).opacity === '1'")
+            page.locator('.hero-copy').scroll_into_view_if_needed()
+            before = page.evaluate('window.lastFeatureReveals')
+            assert before == 1
+            feature.scroll_into_view_if_needed()
+            page.wait_for_timeout(700)
+            assert page.evaluate('window.lastFeatureReveals') == before
+            assert feature.evaluate("e=>e.getAnimations().every(a=>a.playState==='finished')")
+            page.emulate_media(reduced_motion='reduce')
+            assert feature.evaluate("e=>getComputedStyle(e).animationName") == 'none'
+            page.close()
+        page = browser.new_page(viewport={'width':390,'height':850}, reduced_motion='reduce')
+        page.goto(base+'download/')
+        assert page.locator('.motion-enter').count() == 0
+        assert page.locator('.feature').last.evaluate("e=>getComputedStyle(e).opacity") == '1'
+        assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor") == 'rgb(247, 249, 244)'
+        page.close()
+        no_js = browser.new_context(java_script_enabled=False, viewport={'width':390,'height':850})
+        page = no_js.new_page()
+        page.goto(base+'download/')
+        expect(page.get_by_role('link',name='Download for Android')).to_be_visible()
+        expect(page.locator('.feature').last).to_be_visible()
+        expect(page.locator('.faq-list')).to_be_visible()
+        no_js.close()
+        print('PASS scroll reveals, light palette, reduced motion, and no-JS fallback', flush=True)
         browser.close()
 finally:
     server.shutdown()
