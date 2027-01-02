@@ -114,3 +114,14 @@
 :root .session-options summary { min-height:36px; padding-block:6px; }
 :root .trackingMove .exerciseSettings { margin-top:10px; }
 .analyticsMethod summary { font-size:.85rem; color:var(--gq-secondary); cursor:pointer; padding-block:8px; min-height:44px; }
+
+/* One explicit thumb-friendly log action; suggested metrics are not persisted
+   until this action (or its matching set checkmark) is confirmed. */
+:root .workoutDock .quickLogSet { width:100%; max-width:none; min-height:60px; margin:0; display:grid; gap:2px; justify-items:center; align-content:center; padding:10px 12px; line-height:1.2; white-space:normal; }
+.quickLogSet span { display:flex; gap:6px; align-items:center; font-size:.8rem; font-weight:650; }
+.quickLogSet span svg { width:16px; height:16px; }
+.quickLogSet strong { font-size:1.1rem; font-variant-numeric:tabular-nums; }
+.quickLogUndo { display:flex; align-items:center; justify-content:space-between; color:var(--gq-secondary); font-size:.82rem; min-height:40px; }
+.quickLogUndo button { min-height:44px; min-width:60px; color:var(--gq-link); margin:0; }
+:root .workoutSetTable .setValue input::placeholder { color:var(--gq-secondary); opacity:.85; }
+:root dialog:has(.quickLogSet) { scroll-padding-bottom:230px; }

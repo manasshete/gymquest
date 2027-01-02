@@ -63,3 +63,9 @@ The following reflects observed checks; fixture tests do not prove live mobile p
 - Disposable PostgreSQL fitness, measurement and library migration suites pass, including authenticated ownership, invalid inputs and deleted-entry tombstones.
 - Mobile-width guest UI/portable HTML tested in both themes; see `tests/fitness-goals-smoke.py`. No physical-device, dietary diagnosis or food-database claims.
 - Two-browser `tests/fitness-sync-smoke/run.py` against isolated PostgREST transport passed: profile/food cross-cache sync, offline encrypted reload, independent food entries, deletion and profile removal preserving diary records.
+
+### Fast between-set logging (2027-01-02)
+- 118 Node tests passed, including five new cases covering history/current-set selection, explicit empty and manual values, stale candidates, exact unit storage, incomplete/special records, shared/superset rest policy and Undo.
+- TypeScript, Vite and portable builds passed. Actual-browser touch smoke tests at 320px dark, 390px light portable HTML and 430px dark confirmed one-tap logging and rest, immediate persisted values, rapid duplicate prevention, reload/recovery, Undo, single-field adjustment retaining the other metric and no horizontal overflow.
+- A physical-phone, sweaty-hand timed test is still required before claiming the five-second target in actual gym conditions.
+- Existing polished workout UI smoke passed 320px dark, 430px light portable and desktop; lint passed with the single existing Calls.tsx warning.
