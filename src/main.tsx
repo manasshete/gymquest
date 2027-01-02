@@ -192,7 +192,7 @@ function App({
         {page === 'Dashboard' && <Dashboard {...controls} section={section} signedIn={!!userId}/>}
         {page === 'Workouts' && <WorkoutPages {...controls} section={section} route={route}/>}
         {page === 'Friends' && (
-          <div className="focusPage"><Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} section={section}/></div>
+          <Friends calls={calls} social={social} challenges={challenges} data={data} update={update} open={open} section={section}/>
         )}
         {page === 'Progress' && (
           <div className="focusPage">{['goals','nutrition','target-plan'].includes(section)
