@@ -40,7 +40,7 @@ export function Friends(props: Props) {
   const [groups, setGroups] = useState(false)
   const [copied, setCopied] = useState(false)
   const [creating, setCreating] = useState(false)
-  if (!userId) return <><PageHeading title="Friends"/><section className="card"><h2>Sign in to train with friends</h2><p>Connect with friends and track progress together.</p><a className="secondary" href="#profile">Profile</a></section></>
+  if (!userId) return <div className="focusPage"><PageHeading title="Friends"/><section className="card"><h2>Sign in to train with friends</h2><p>Connect with friends and track progress together.</p><a className="secondary" href="#profile">Profile</a></section></div>
   const rooms = directory?.rooms ?? []
   const room = rooms.find((r) => r.id === selected && ready(r))
   const friends = rooms.filter((r) => !r.title && ready(r)).map((r) => partner(r, userId)!)
@@ -53,6 +53,8 @@ export function Friends(props: Props) {
     location.hash = 'friends/' + id
   }
 
+  // Full-screen Conversation must not be nested in the directory layout: the
+  // immersive chat CSS hides other main children while a conversation is open.
   if (room) {
     return <Conversation key={room.id} {...props} room={room} friends={friends} back={() => {
       setGroups(!!room.title)
@@ -79,7 +81,7 @@ export function Friends(props: Props) {
   const titles:Record<string,string>={add:'Add friends',leaderboard:'Friends leaderboard',challenges:'Challenges',athletes:'Find athletes',feed:'Activity feed'}
   const focused=Object.hasOwn(titles,section)
   return (
-    <div className="social">
+    <div className="focusPage"><div className="social">
       <PageHeading title={focused?titles[section]:'Friends'} back={focused?{to:'#friends',label:'Friends'}:undefined}/>
       {props.data.active&&<button className="secondary" onClick={()=>props.open({kind:'session'})}><Dumbbell/> Resume workout</button>}
       {error && <p className="card" role="alert">{error}</p>}
@@ -179,7 +181,7 @@ export function Friends(props: Props) {
           </MenuGroup></>}
         </div>
       )}
-    </div>
+    </div></div>
   )
 }
 

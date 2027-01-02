@@ -143,8 +143,9 @@
 body:has(.conversation) {
   overflow: hidden;
 }
+/* Never hide a parent of the conversation if a future layout wraps it. */
 body:has(.conversation) #root > header,
-body:has(.conversation) main.container > :not(.conversation) {
+body:has(.conversation) main.container > :not(.conversation):not(:has(.conversation)) {
   display: none;
 }
 .social.conversation {
