@@ -12,8 +12,8 @@ function RoutineDetails({ workout }: { workout: Workout }) {
     <li key={index}>{move.name} · {move.sets} × {repLabel(move)}</li>)}</ul>
 }
 
-export function Explore({ data, update }: { data: Data; update: (change: Partial<Data>) => void }) {
-  const [open, setOpen] = useState(() => !!fromLink() || location.hash === trainerLink)
+export function Explore({ data, update, standalone=false }: { data: Data; update: (change: Partial<Data>) => void; standalone?:boolean }) {
+  const [open, setOpen] = useState(() => standalone || !!fromLink() || location.hash === trainerLink)
   const [training, setTraining] = useState(() => location.hash === trainerLink)
   const [id, select] = useState(fromLink)
   const [level, setLevel] = useState('')
@@ -52,11 +52,12 @@ export function Explore({ data, update }: { data: Data; update: (change: Partial
       <button className="textBtn" onClick={() => {
         if (training) {
           setTraining(false)
-          if (location.hash === trainerLink) location.hash = '#workouts'
+          if (location.hash === trainerLink) location.hash = standalone?'#workouts/explore':'#workouts'
         } else if (id) {
           select(undefined)
-          if (fromLink()) location.hash = '#workouts'
-        } else setOpen(false)
+          if (fromLink()) location.hash = standalone?'#workouts/explore':'#workouts'
+        } else if(standalone) location.hash='#workouts'
+        else setOpen(false)
         setReplace(false)
         setNotice('')
         setShareUrl('')
@@ -109,7 +110,7 @@ export function Explore({ data, update }: { data: Data; update: (change: Partial
       {!matches.length && <p>No programs match these choices. Try changing one filter.</p>}
       <div className="exploreResults">
         {matches.map((item) => <button className="row option" key={item.id} onClick={() => {
-          select(item.id); setNotice('')
+          if(standalone)location.hash='#workouts/program/'+item.id;else select(item.id); setNotice('')
         }}><span>{item.name}<small>{item.level} · {item.equipment} · {item.workouts.length} {item.workouts.length === 1 ? 'routine' : 'routines'}</small></span></button>)}
       </div>
       <h3>Routine categories</h3>

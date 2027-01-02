@@ -35,13 +35,13 @@ try:
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base, wait_until="networkidle")
-                page.get_by_role("heading", name="Today’s stats").wait_for()
+                page.get_by_role("heading", name="This week").wait_for()
                 expected = "rgb(17, 22, 20)" if mode == "dark" else "rgb(241, 244, 239)"
                 assert page.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundColor") == expected
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert page.locator("nav a").count() == 5
                 assert page.locator("nav a span").evaluate_all("(els)=>els.every(e=>getComputedStyle(e).display!=='none')")
-                assert page.locator(".overview").evaluate("(e)=>parseFloat(getComputedStyle(e).animationDuration) < 0.1")
+                assert page.locator(".focusHome").evaluate("(e)=>parseFloat(getComputedStyle(e).animationDuration) < 0.1")
                 page.screenshot(path=str(OUT/f"{mode}-{width}-dashboard.png"), full_page=True)
                 for route in ("Workouts", "Progress", "Profile"):
                     page.get_by_role("link", name=route, exact=True).click()

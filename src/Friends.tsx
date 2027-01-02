@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Phone, Video, Plus, Send, UserPlus, Users } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Copy, Dumbbell, MessageCircle, Phone, Video, Plus, Send, UserPlus, Users, Trophy, Activity, Target } from 'lucide-react'
 import type { Panel } from './Dialogs'
 import { ChallengeButton, type Challenges } from './Challenges'
-import { Athletes } from './Athletes'
+import { Athletes, HomeActivityFeed } from './Athletes'
+import { PageHeading, MenuLink, MenuGroup } from './FocusNavigation'
 import { FriendActivityPanel } from './FriendActivity'
 import { WorkoutChallenges } from './WorkoutChallenges'
 import type { Data, Shared } from './model'
@@ -12,6 +13,7 @@ import './friends.css'
 import type { Calling } from './Calls'
 
 type Props = {
+  section?:string
   social: Social
   calls: Calling
   challenges: Challenges
@@ -38,7 +40,7 @@ export function Friends(props: Props) {
   const [groups, setGroups] = useState(false)
   const [copied, setCopied] = useState(false)
   const [creating, setCreating] = useState(false)
-  if (!userId) return <section className="card"><h2>Sign in to train with friends</h2></section>
+  if (!userId) return <><PageHeading title="Friends"/><section className="card"><h2>Sign in to train with friends</h2><p>Connect with friends and track progress together.</p><a className="secondary" href="#profile">Profile</a></section></>
   const rooms = directory?.rooms ?? []
   const room = rooms.find((r) => r.id === selected && ready(r))
   const friends = rooms.filter((r) => !r.title && ready(r)).map((r) => partner(r, userId)!)
@@ -55,7 +57,7 @@ export function Friends(props: Props) {
     return <Conversation key={room.id} {...props} room={room} friends={friends} back={() => {
       setGroups(!!room.title)
       choose()
-      history.replaceState(null, '', '#friends')
+      location.hash='#friends'
     }} />
   }
 
@@ -73,14 +75,13 @@ export function Friends(props: Props) {
     setCreating(false)
     openRoom(result.rooms.find((r) => !rooms.some((old) => old.id === r.id))?.id)
   }
+  const section=props.section??''
+  const titles:Record<string,string>={add:'Add friends',leaderboard:'Friends leaderboard',challenges:'Challenges',athletes:'Find athletes',feed:'Activity feed'}
+  const focused=Object.hasOwn(titles,section)
   return (
     <div className="social">
-      <div className="sectionHead">
-        <h1>Friends</h1>
-        {props.data.active && <button className="secondary" onClick={() => props.open({ kind: 'session' })}>
-          <Dumbbell /> Resume workout
-        </button>}
-      </div>
+      <PageHeading title={focused?titles[section]:'Friends'} back={focused?{to:'#friends',label:'Friends'}:undefined}/>
+      {props.data.active&&<button className="secondary" onClick={()=>props.open({kind:'session'})}><Dumbbell/> Resume workout</button>}
       {error && <p className="card" role="alert">{error}</p>}
       {offline && <div className="card">
         <p role="status">Could not refresh friends. Check your connection and try again.</p>
@@ -88,11 +89,11 @@ export function Friends(props: Props) {
       </div>}
       {!directory ? !offline && <p role="status">Loading friends…</p> : (
         <div className="panels">
-          <div className="socialStack">
-            <ChallengeButton challenges={props.challenges} open={() => props.open({ kind: 'challenges' })} />
-            <WorkoutChallenges key={userId} userId={userId} />
-            <FriendActivityPanel social={social} />
-            <Athletes />
+          {section==='challenges'&&<div className="socialStack"><ChallengeButton challenges={props.challenges} open={()=>props.open({kind:'challenges'})}/><WorkoutChallenges key={userId} userId={userId}/></div>}
+          {section==='leaderboard'&&<FriendActivityPanel social={social}/>}
+          {section==='athletes'&&<Athletes showFeed={false}/>}
+          {section==='feed'&&<HomeActivityFeed/>}
+          {section==='add'&&<div className="socialStack">
             <section className="card">
               <h2><UserPlus /> Add friends</h2>
               <p>Share your code with a friend or enter theirs.</p>
@@ -133,8 +134,8 @@ export function Friends(props: Props) {
                 </div>
               ))}
             </section>}
-          </div>
-          <section className="card">
+          </div>}
+          {!focused&&<><section className="card">
             <div className="socialTabs">
               <button aria-pressed={!groups} onClick={() => setGroups(false)}>Friends</button>
               <button aria-pressed={groups} onClick={() => setGroups(true)}>Groups</button>
@@ -169,6 +170,13 @@ export function Friends(props: Props) {
               )
             })}
           </section>
+          <MenuGroup title="Train together">
+            <MenuLink to="#friends/add" icon={UserPlus} title="Add friends" detail={requests.length?requests.length+' pending request'+(requests.length===1?'':'s'):'Share a code or send a request'}/>
+            <MenuLink to="#friends/leaderboard" icon={Trophy} title="Friends leaderboard"/>
+            <MenuLink to="#friends/challenges" icon={Target} title="Challenges"/>
+            <MenuLink to="#friends/feed" icon={Activity} title="Activity feed"/>
+            <MenuLink to="#friends/athletes" icon={Users} title="Find athletes"/>
+          </MenuGroup></>}
         </div>
       )}
     </div>

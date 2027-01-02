@@ -16,6 +16,9 @@ with sync_playwright() as p:
   splash.wait_for(state='hidden',timeout=3500)
   page.get_by_role('link',name='Workouts',exact=True).click()
   assert not splash.is_visible(), 'Navigation should not replay splash'
+  page.get_by_label('Search my routines').focus()
+  page.get_by_label('Search my routines').blur()
+  assert not splash.is_visible(), 'Typing and blurring must not replay splash'
   page.reload(wait_until='domcontentloaded')
   assert splash.count()==1
   splash.wait_for(state='hidden',timeout=3500)

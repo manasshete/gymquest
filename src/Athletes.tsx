@@ -46,7 +46,7 @@ export function ShareWorkout({ id }: { id: string }) {
   </section>
 }
 
-export function Athletes() {
+export function Athletes({showFeed=true}:{showFeed?:boolean}={}) {
   const [directory, setDirectory] = useState<Directory>()
   const [search, setSearch] = useState('')
   const [searched, setSearched] = useState('')
@@ -122,7 +122,7 @@ export function Athletes() {
         </li>)}
       </ul>
       <AthleteConnections revision={revision} onProfile={setProfileId} />
-      <WorkoutFeed {...feedProps} />
+      {showFeed&&<WorkoutFeed {...feedProps} />}
     </>}
   </section>
 }
@@ -149,6 +149,6 @@ export function HomeActivityFeed() {
       onProfile={setProfileId} onBack={() => setProfileId(undefined)}
       onRemove={key => change('unpublish', key)}
       onFollow={(id, following) => change(following ? 'unfollow' : 'follow', '', id)} />
-    {!profileId && <a className="secondary" href="#friends">Discover athletes and manage connections</a>}
+    {!profileId && <a className="secondary" href="#friends/athletes">Discover athletes and manage connections</a>}
   </section>
 }

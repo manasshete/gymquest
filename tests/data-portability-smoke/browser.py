@@ -16,7 +16,7 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':390,'height':844},accept_downloads=True)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(os.getenv('GYMQUEST_TEST_URL','http://127.0.0.1:4184').rstrip('/')+'/#profile')
+  page.goto(os.getenv('GYMQUEST_TEST_URL','http://127.0.0.1:4184').rstrip('/')+'/#profile/data')
   card=page.locator('.dataPortability')
   card.get_by_text('Import workout history',exact=True).click(timeout=20000)
   with tempfile.TemporaryDirectory() as directory:

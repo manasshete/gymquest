@@ -4,6 +4,7 @@ import {
   Check,
   CircleCheck,
   Clock3,
+  ChevronLeft, ChevronRight,
   Dumbbell,
   Moon,
   Pause,
@@ -350,14 +351,6 @@ export function Dialogs(props: Props) {
                   {w.minutes} min · {totalSets(w)} sets · <span className="gold">+100 XP</span>
                 </p>
                 {!data.active && (p.kind === 'preview' || today === day) && <MobilityGuide key={w.id} workout={w} phase="warmup" custom={data.customExercises}/>}
-                {practice ? <>
-                  <p>Warm up first. Stop if anything hurts or your form breaks down.</p>
-                  {practice.skill && needsCoach(practice.skill, practice.stages[0]) &&
-                    <p>Use a qualified coach and appropriate spotting. Review the readiness checklist before practising.</p>}
-                  {practice.stages.map(stage => <div key={stage.id}>
-                    <PracticeGuide stage={stage} />
-                  </div>)}
-                </> : <Moves workout={w} />}
                 {(p.kind === 'preview' || today === day) &&
                   (data.active ? (
                     <button className="primary" onClick={() => open({ kind: 'session' })}>
@@ -375,6 +368,14 @@ export function Dialogs(props: Props) {
                       Begin Workout
                     </button>
                   ))}
+                {practice ? <>
+                  <p>Warm up first. Stop if anything hurts or your form breaks down.</p>
+                  {practice.skill && needsCoach(practice.skill, practice.stages[0]) &&
+                    <p>Use a qualified coach and appropriate spotting. Review the readiness checklist before practising.</p>}
+                  {practice.stages.map(stage => <div key={stage.id}>
+                    <PracticeGuide stage={stage} />
+                  </div>)}
+                </> : <Moves workout={w} />}
               </>
             ) : (
               <p>No workout planned.</p>
@@ -502,6 +503,12 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
   const [replaceIndex, setReplaceIndex] = useState<number>()
   const [setRevision, setSetRevision] = useState<Record<number, number>>({})
   const [moveRevision, setMoveRevision] = useState(0)
+  const [allExercises,setAllExercises]=useState(false)
+  const [focusIndex,setFocusIndex]=useState(()=>{
+    const i=s.workout.moves.findIndex((move,index)=>Array.from({length:move.sets},(_,j)=>index+'-'+j).some(id=>!s.done.includes(id)))
+    return i<0?0:i
+  })
+  const currentIndex=Math.min(focusIndex,Math.max(0,s.workout.moves.length-1))
   const [dragging, setDragging] = useState<number>()
   const [dragTarget, setDragTarget] = useState<number>()
   const dropIndex = (x: number, y: number) => {
@@ -526,6 +533,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
     if (reordered === s) return
     setReplaceIndex(undefined)
     setMoveRevision((revision) => revision + 1)
+    if(!allExercises)setFocusIndex(to)
     update({ active: reordered })
   }
   function measure(index: number, kind: TrackingKind) {
@@ -598,7 +606,6 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
   const nextInSuperset = s.done.length ? supersetNext(s, s.done.at(-1)!) : undefined
   return (
     <>
-      {!s.done.length && <MobilityGuide workout={s.workout} phase="warmup" custom={data.customExercises}/>}
       <div className="clock">
         <Clock3 />
         {duration(seconds)}
@@ -620,15 +627,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </button>
       </div>
       {s.shared && <TrainingTogether social={social} shared={s.shared} close={close} />}
-      {!!s.workout.moves.length && <section className="trackingRest">
-        <label>Default rest between sets
-          <select value={restSeconds} onChange={(event) => {
-            const value = Number(event.target.value)
-            if (validRest(value)) update({ active: { ...s, restSeconds: value } })
-          }}>
-            {restChoices.map((value) => <option key={value} value={value}>{value ? value + ' sec' : 'Off'}</option>)}
-          </select>
-        </label>
+      {!!s.workout.moves.length && (rest>0||nextInSuperset) && <section className="trackingRest">
         {rest > 0 && <div className="trackingRestTimer">
           <span role="timer" aria-label="Rest remaining">Rest {duration(rest)}</span>
           <button className="secondary" aria-label="Add 15 seconds to rest" onClick={() =>
@@ -637,14 +636,36 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </div>}
         {nextInSuperset && <p className="trainingHint">Superset: next, {nextInSuperset} before resting.</p>}
       </section>}
-      <label>Workout note (optional)
+      <details className="session-options">
+        <summary>Workout options</summary>
+        {!s.done.length && <MobilityGuide workout={s.workout} phase="warmup" custom={data.customExercises}/>}
+        {!!s.workout.moves.length&&<label>Default rest between sets
+          <select value={restSeconds} onChange={(event) => {
+            const value = Number(event.target.value)
+            if (validRest(value)) update({ active: { ...s, restSeconds: value } })
+          }}>
+            {restChoices.map((value) => <option key={value} value={value}>{value ? value + ' sec' : 'Off'}</option>)}
+          </select>
+        </label>}
+        <label>Workout note (optional)
         <textarea maxLength={500} rows={2} value={s.workoutNote ?? ''}
           onChange={(event) => update({ active: { ...s, workoutNote: event.target.value } })} />
       </label>
+      </details>
       <p>Tap each set when you finish it. {s.done.length} of {total} complete.</p>
       {s.shared && <small>Exercise order and set counts are fixed in a shared workout so friends stay in sync.</small>}
+      {s.workout.moves.length>0&&<section className="session-navigation" aria-label="Workout exercise navigation">
+        <div className="session-navigation-top"><b>{allExercises?s.workout.moves.length+' exercises':'Exercise '+(currentIndex+1)+' of '+s.workout.moves.length}</b><button type="button" className="textBtn" onClick={()=>setAllExercises(v=>!v)}>{allExercises?'Focus view':'Show all exercises'}</button></div>
+        {!allExercises&&<>
+          <label><span className="focusOnlySr">Jump to exercise</span><select aria-label="Jump to exercise" value={currentIndex} onChange={event=>{setFocusIndex(Number(event.target.value));setReplaceIndex(undefined)}}>
+            {s.workout.moves.map((move,i)=><option key={i} value={i}>{i+1}. {move.name} ({s.done.filter(id=>id.startsWith(i+'-')).length}/{move.sets})</option>)}
+          </select></label>
+
+        </>}
+      </section>}
       <div key={moveRevision}>
       {s.workout.moves.map((m, i) => {
+        if(!allExercises&&i!==currentIndex)return null
         const previous = previousExercise(data.logs, m.name)
         const kind = trackingKind(m)
         const canReplace = !s.shared && !exerciseHasCompleted(s, i)
@@ -658,7 +679,7 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
           (dragging === i ? ' isDragging' : '') + (dragTarget === i && dragging !== i ? ' isDragTarget' : '')}>
           <div className="trackingExerciseHeading">
             <ExerciseHeading name={m.name} reps={repLabel(m) + (m.perSide ? '' : ' per set')} />
-            {!s.shared && s.workout.moves.length > 1 && <button className="secondary dragExercise" type="button"
+            {allExercises && !s.shared && s.workout.moves.length > 1 && <button className="secondary dragExercise" type="button"
               aria-label={'Drag ' + m.name + ' to reorder, or use arrow keys'}
               title="Drag to reorder"
               onPointerDown={(event) => {
@@ -725,10 +746,10 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
             }} />}
           {practice && <small>{kind === 'duration' ? 'Enter your actual hold time or use the timer.' :
             'Record actual reps. Leave weight blank for bodyweight, or enter added load only.'}</small>}
-          <label>{practice ? 'Assistance, resistance or exercise note' : 'Exercise note'}
+          <details className="session-options"><summary>{practice?'Assistance / exercise note':'Exercise note'}{s.notes?.[i]?' · saved':''}</summary><label>{practice ? 'Assistance, resistance or exercise note' : 'Exercise note'}
             <input maxLength={240} value={s.notes?.[i] ?? ''}
               onChange={(event) => update({ active: { ...s, notes: { ...s.notes, [i]: event.target.value } } })} />
-          </label>
+          </label></details>
           <div className="setRows" key={(setRevision[i] ?? 0)+':'+preferences.weightUnit+':'+preferences.distanceUnit}>
             {Array.from({ length: m.sets }, (_, j) => {
               const id = i + '-' + j
@@ -816,10 +837,14 @@ function Session({ active: s, update, data, today, open, close, social }: Props 
         </div>
       )})}
       </div>
+      {!allExercises&&s.workout.moves.length>1&&<div className="session-navigation-buttons">
+        <button type="button" className="secondary" disabled={currentIndex===0} onClick={()=>{setFocusIndex(currentIndex-1);setReplaceIndex(undefined);document.querySelector('.session-navigation')?.scrollIntoView({block:'start'})}}><ChevronLeft/> Previous</button>
+        <button type="button" className="primary" disabled={currentIndex===s.workout.moves.length-1} onClick={()=>{setFocusIndex(currentIndex+1);setReplaceIndex(undefined);document.querySelector('.session-navigation')?.scrollIntoView({block:'start'})}}>Next exercise <ChevronRight/></button></div>}
       {!s.shared && (picker ? <ExercisePicker room={50 - s.workout.moves.length} close={() => setPicker(false)}
         logs={data.logs} customExercises={data.customExercises} saveCustom={customExercises=>update({customExercises})}
         guide={(name, description) => <ExerciseHeading name={name} reps={description} />}
         add={(moves) => {
+          setFocusIndex(s.workout.moves.length)
           update({ active: { ...s, workout: { ...s.workout, moves: [...s.workout.moves, ...moves] } } })
           setPicker(false)
         }} /> : <button className="secondary" disabled={s.workout.moves.length >= 50} onClick={() => setPicker(true)}>

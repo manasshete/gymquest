@@ -87,7 +87,7 @@ export function ActivityInbox({ userId }: { userId: string }) {
                 {item.kind === 'workout_challenge' && item.mode === 'goal' && item.target !== null && <> Shared goal: {item.target} workouts.</>}</p>
               <time dateTime={item.occurred}>{new Date(item.occurred).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>
               <div className="inboxActions">
-                <a className="textBtn" href="#friends">{challenge ? 'View invitations in Friends' : 'Open Friends activity'}</a>
+                <a className="textBtn" href={challenge?"#friends/challenges":"#friends/feed"}>{challenge ? 'View invitations in Friends' : 'Open Friends activity'}</a>
                 {!item.read && <button className="textBtn" type="button" disabled={busy}
                   onClick={() => void load('read', item.id)}>Mark as read</button>}
                 {item.read && <small>Read</small>}

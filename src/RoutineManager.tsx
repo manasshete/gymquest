@@ -10,7 +10,8 @@ import { ExercisePicker } from './ExercisePicker'
 import './routine-library.css'
 
 type RoutineData = Data & RoutineMetadata
-export function RoutineManager({ data, update, preview }: {
+export function RoutineManager({ data, update, preview, view='routines' }: {
+  view?:'routines'|'folders'|'import'|'exercises'
   data: RoutineData
   update: (change: Partial<RoutineData>) => void
   preview: (workout: Workout) => void
@@ -20,10 +21,9 @@ export function RoutineManager({ data, update, preview }: {
   const [folder,setFolder]=useState('all')
   const [name,setName]=useState('')
   const [query,setQuery]=useState('')
+  const [limit,setLimit]=useState(12)
   const [creating,setCreating]=useState(false)
-  const [browsing,setBrowsing]=useState(false)
   const [renaming,setRenaming]=useState(false)
-  const [importing,setImporting]=useState(false)
   const [importText,setImportText]=useState('')
   const [error,setError]=useState('')
   const [message,setMessage]=useState('')
@@ -50,7 +50,7 @@ export function RoutineManager({ data, update, preview }: {
     try{
       const w=importRoutine(importText,uid)
       update({workouts:[w,...data.workouts],...(currentFolder&&{routineAssignments:{...assignments,[w.id]:currentFolder.id}})})
-      setImporting(false);setImportText('');notify('Imported '+w.name+'.')
+      setImportText('');notify('Imported '+w.name+'.')
       preview(w)
     }catch(e){fail(e)}
   }
@@ -61,19 +61,15 @@ export function RoutineManager({ data, update, preview }: {
     catch(e){fail(e)}
     finally{e.target.value=''}
   }
+  const folderFilter=<label>Folder<select aria-label="Routine folder" value={folder} onChange={e=>{setFolder(e.target.value);setDeleteFolder(false);setRenaming(false);setCreating(false);setLimit(12)}}>
+      <option value="all">All routines</option><option value="none">Unfiled</option>
+      {folders.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}
+    </select></label>
+  if(view==='exercises')return <section className="card"><ExercisePicker browseOnly close={()=>location.hash='#workouts/tools'} logs={data.logs} customExercises={data.customExercises} saveCustom={customExercises=>update({customExercises})}/></section>
   return <section className="routineManager" aria-label="Routine library">
-    <div className="sectionHead"><h2>My routines</h2><small>{data.workouts.length} saved</small></div>
-    <div className="routineBar">
-      <label>Folder<select aria-label="Routine folder" value={folder} onChange={e=>{setFolder(e.target.value);setDeleteFolder(false);setRenaming(false);setCreating(false)}}>
-        <option value="all">All routines</option><option value="none">Unfiled</option>
-        {folders.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}
-      </select></label>
-      <button className="secondary" type="button" onClick={()=>{setCreating(!creating);setRenaming(false);setName('')}}><FolderPlus/> New folder</button>
-      <button className="secondary" type="button" onClick={()=>{setImporting(!importing);setError('')}}>Import routine</button>
-      <button className="secondary" type="button" aria-expanded={browsing} onClick={()=>setBrowsing(!browsing)}>Browse exercises</button>
-    </div>
-    {browsing&&<ExercisePicker browseOnly close={()=>setBrowsing(false)} logs={data.logs} customExercises={data.customExercises} saveCustom={customExercises=>update({customExercises})}/>}
-    {currentFolder&&<div className="actions">
+    {view==='routines'&&<><div className="sectionHead"><h2>My routines</h2><small>{data.workouts.length} saved</small></div>{folders.length>0&&folderFilter}</>}
+    {view==='folders'&&<>{folderFilter}<button className="secondary" type="button" onClick={()=>{setCreating(!creating);setRenaming(false);setName('')}}><FolderPlus/> New folder</button></>}
+    {view==='folders'&&currentFolder&&<div className="actions">
       <button type="button" className="textBtn" onClick={()=>{setRenaming(true);setCreating(false);setName(currentFolder.name)}}>Rename folder</button>
       <button type="button" className="textBtn" onClick={()=>setDeleteFolder(!deleteFolder)}>Delete folder</button>
     </div>}
@@ -86,18 +82,19 @@ export function RoutineManager({ data, update, preview }: {
       <input maxLength={32} value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();saveFolder()}}}/>
       </label><div className="actions"><button type="button" className="primary" disabled={!name.trim()} onClick={saveFolder}>Save folder</button>
       <button type="button" className="secondary" onClick={()=>{setCreating(false);setRenaming(false)}}>Cancel</button></div></div>}
-    {importing&&<div className="routineBox">
+    {view==='import'&&<div className="routineBox">
       <p>Paste shared GymQuest routine text or choose an exported JSON file. Imported routines get their own ID and never affect your existing schedule.</p>
+      {folders.length>0&&<label>Import into folder<select aria-label="Import into folder" value={folder} onChange={e=>setFolder(e.target.value)}><option value="all">Unfiled</option>{folders.map(f=><option value={f.id} key={f.id}>{f.name}</option>)}</select></label>}
       <label>Routine file<input type="file" accept=".json,application/json,text/plain" onChange={readImport}/></label>
       <label>Routine text<textarea aria-label="Routine text" rows={5} maxLength={MAX_ROUTINE_IMPORT_BYTES} value={importText} onChange={e=>setImportText(e.target.value)}/></label>
       <button className="primary" type="button" disabled={!importText.trim()} onClick={addImport}>Import routine</button>
     </div>}
     {error&&<p role="alert" className="routineError">{error}</p>}
     {message&&<p role="status" className="routineNotice">{message}</p>}
-    <label>Search my routines<input type="search" placeholder="Name or exercise" value={query} onChange={e=>setQuery(e.target.value)} /></label>
+    {view==='routines'&&<><label>Search my routines<input type="search" placeholder="Name or exercise" value={query} onChange={e=>{setQuery(e.target.value);setLimit(12)}} /></label>
     {!filtered.length&&<p>No routines in this view. Create or import a routine.</p>}
     <div className="library routineGrid">
-      {filtered.map(w=><article className="card routine routineManaged" key={w.id}>
+      {filtered.slice(0,limit).map(w=><article className="card routine routineManaged" key={w.id}>
         <button className="routineOpen" type="button" onClick={()=>preview(w)}>
           <h2><Dumbbell aria-hidden="true"/><span className="routineTitle">{w.name}</span><ArrowRight aria-hidden="true"/></h2>
           <p>{w.moves.length} exercise{w.moves.length===1?'':'s'} · {totalSets(w)} sets · {w.minutes} min</p>
@@ -105,6 +102,7 @@ export function RoutineManager({ data, update, preview }: {
         </button>
       </article>)}
     </div>
-    <small>Routine organization and custom exercise templates are stored on this device.</small>
+    {filtered.length>limit&&<button className="secondary" onClick={()=>setLimit(n=>n+12)}>Show more routines ({filtered.length-limit} remaining)</button>}</>}
+    {view==='folders'&&<p>Use the folder filter in My routines to view workouts by folder. Your existing routines and history are unchanged.</p>}
   </section>
 }

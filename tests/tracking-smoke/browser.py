@@ -9,6 +9,8 @@ with sync_playwright() as p:
   page.goto(os.getenv('GYMQUEST_TEST_URL','http://127.0.0.1:4183').rstrip('/')+'/#workouts')
   page.locator('.routineOpen').filter(has=page.get_by_role('heading',name='Upper Body',exact=True)).click(timeout=15000)
   page.get_by_role('button',name='Begin Workout').click()
+  page.get_by_role('button',name='Show all exercises').click()
+  page.get_by_text('Workout options',exact=True).click()
   move=page.locator('.trackingMove').first
   assert move.get_by_text('Bench Press',exact=True).count()==1
   page.get_by_label('Workout note (optional)').fill('Training test')
@@ -47,6 +49,8 @@ with sync_playwright() as p:
   page.wait_for_timeout(500)
   page.reload()
   page.get_by_role('button',name='Resume Upper Body').click(timeout=15000)
+  page.get_by_role('button',name='Show all exercises').click()
+  page.get_by_text('Workout options',exact=True).click()
   assert page.get_by_label('Default rest between sets').input_value()=='45'
   assert page.get_by_label('Workout note (optional)').input_value()=='Training test'
   assert page.locator('.trackingMove').nth(1).locator('.trackingSetRow').first.get_by_label('Bench Press set 1 Weight (kg)').input_value()=='25'
