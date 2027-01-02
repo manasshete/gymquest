@@ -1,5 +1,5 @@
 import {useState,type FormEvent} from 'react'
-import {Target,ChevronRight,Scale,Plus,Pencil,ArrowLeft,CalendarDays,Utensils} from 'lucide-react'
+import {Target,ChevronRight,Scale,Plus,Pencil,CalendarDays,Utensils} from 'lucide-react'
 import {type Data,dayNames,uid,shift,showDate,weekOf} from './model'
 import {activityLevels,calorieSexes,fitnessGoals,mealTypes,validateFitness,validateFood,bmi,bmiCategory,currentWeight,energyEstimate, nutritionTotals,targetPlan,type FitnessProfile,type FoodEntry} from './fitnessGoals'
 import {trainerLevels,trainerEquipment} from './trainer'
@@ -7,6 +7,7 @@ import {saveRoutines} from './programs'
 import {usePreferences} from './PreferencesPanel'
 import {displayToKg,kgToDisplay,formatWeight,roundedDisplay} from './preferences'
 import './fitness-goals.css'
+import { PageHeading, MenuGroup, MenuLink } from './FocusNavigation'
 
 export const fitnessRoute='#progress/goals'
 type Props={data:Data;today:string;update:(change:Partial<Data>)=>void}
@@ -119,13 +120,16 @@ function FoodDiary({data,today,update,profile}:Props&{profile?:FitnessProfile}){
     <details><summary>7-day food log</summary><ul className="gqGoalWeek">{week.map(d=>{const t=nutritionTotals(foods,d);return <li key={d}><span>{showDate(d)}</span><b>{t.count?fmt(t.kcal)+' kcal':'Not logged'}</b></li>})}</ul></details>
   </section>
 }
-export function FitnessGoals(props:Props){
+export function FitnessGoals(props:Props & {section?:string}){
   const {data,today,update}=props, profile=validProfile(data), [editing,setEditing]=useState(false), [deleteConfirm,setDeleteConfirm]=useState(false)
   const {weightUnit}=usePreferences(), current=profile&&currentWeight(data,profile,today)
   const value=profile&&current&&profile.age>=20?bmi(current.kg,profile.heightCm):undefined
   const estimate=profile&&current&&energyEstimate(profile,current.kg)
+  const back={to:'#progress',label:'Progress'}
+  if(props.section==='nutrition')return <div className="gqGoalsScreen"><PageHeading title="Nutrition" back={back}/><FoodDiary {...props} profile={profile}/><MenuGroup><MenuLink to="#progress/goals" icon={Target} title="Fitness goals" detail="Set calorie and protein targets"/></MenuGroup></div>
+  if(props.section==='target-plan')return <div className="gqGoalsScreen"><PageHeading title="Training target" back={back}/>{profile&&profile.age>=20?<PlanCard {...props} key={JSON.stringify(profile)} profile={profile}/>:<section className="card gqGoalCard"><p>Set up an eligible adult fitness profile to get a goal-based plan.</p><a className="primary" href="#progress/goals">Fitness profile</a></section>}</div>
   return <div className="gqGoalsScreen">
-    <a className="textBtn" href="#progress"><ArrowLeft/> Back to progress</a><h1>Fitness goals</h1>
+    <PageHeading title="Fitness goals" back={back}/>
     {editing?<ProfileForm {...props} close={()=>setEditing(false)}/>:!profile?<section className="card gqGoalCard"><h2>Set your personal targets</h2><p>Choose your training goal and optionally enable BMI and energy estimates.</p><button className="primary" onClick={()=>setEditing(true)}>Set up fitness profile</button></section>:<section className="card gqGoalCard">
       <div className="gqGoalTitle"><h2><Target/> Your targets</h2><button className="textBtn" onClick={()=>setEditing(true)}><Pencil/> Edit</button></div>
       <div className="gqGoalMetrics">
@@ -135,11 +139,10 @@ export function FitnessGoals(props:Props){
         {estimate&&<div><span>Estimated daily energy</span><strong>{fmt(estimate.suggested)} kcal</strong><small>Maintenance estimate: {fmt(estimate.maintenance)} kcal</small></div>}
       </div>
       <p className="gqGoalHelp">{value===undefined?'Adult BMI categories are only shown for ages 20+.':'BMI is a screening measure, not a diagnosis or a measure of muscle or body fat.'} {estimate?'Energy targets use the Mifflin–St Jeor estimate and an activity factor; actual needs vary.':'No automatic calorie target is set.'} <a href="https://www.cdc.gov/bmi/about/index.html" target="_blank" rel="noreferrer">About BMI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">Energy formula</a></p>
-      <a href="#progress">Log weight and view trends in Progress</a>
+      <a href="#progress/measurements">Log weight and view trends in Progress</a>
       {deleteConfirm?<><p>Remove your fitness profile? Food entries, body measurements and workouts will remain.</p><div className="actions"><button className="secondary" onClick={()=>setDeleteConfirm(false)}>Cancel</button><button className="secondary" onClick={()=>{update({fitness:undefined});setDeleteConfirm(false);setEditing(false)}}>Remove profile</button></div></>:<button className="textBtn" onClick={()=>setDeleteConfirm(true)}>Clear fitness profile</button>}
     </section>}
-    {profile&&profile.age>=20&&!editing&&<PlanCard {...props} key={JSON.stringify(profile)} profile={profile}/>}
-    <FoodDiary {...props} profile={profile}/>
+    {!editing&&<MenuGroup><MenuLink to="#progress/target-plan" icon={CalendarDays} title="Training target"/><MenuLink to="#progress/nutrition" icon={Utensils} title="Food diary"/></MenuGroup>}
     <p className="gqGoalHelp">Your profile, food entries and body measurements are private to your account; never included in the friends feed. Guest data stays on this device.</p>
   </div>
 }

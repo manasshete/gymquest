@@ -12,7 +12,7 @@
     <style>
       #gq-launch-splash {
         position: fixed; inset: 0; z-index: 2147483647;
-        display: grid; place-items: center; overflow: hidden;
+        display: grid; place-items: center; overflow: hidden; pointer-events: none;
         background: #111614; color: #eff5ef;
         animation: gq-launch-reveal 1.05s ease-out both;
       }
@@ -47,7 +47,7 @@
         100% {opacity:0;visibility:hidden}
       }
       /* Keyboard users can immediately reach the loaded app. */
-      body:has(#root :focus-visible) #gq-launch-splash {display:none}
+      #gq-launch-splash[data-dismissed] {display:none}
       @media(prefers-reduced-motion:reduce) {
         #gq-launch-splash {display:none;animation:none}
       }

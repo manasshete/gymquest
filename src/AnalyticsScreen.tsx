@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Activity, CalendarDays, ChevronLeft, ChevronRight, Clock3, Dumbbell, Medal, Plus, Scale, Trash2, TrendingUp } from 'lucide-react'
+import { Activity, CalendarDays, ChevronLeft, ChevronRight, Clock3, Dumbbell, Medal, Plus, Scale, Trash2, TrendingUp, Target, Utensils, History, Sparkles } from 'lucide-react'
 import type { Log } from './model'
 import { dateOf, showDate, stats, shift, dateKey } from './model'
 import type { ProgressData } from './progress'
@@ -10,11 +10,14 @@ import {
 } from './analytics'
 import { measurementFields, measurementSeries, validateMeasurement, type BodyMeasurement, type MeasurementKey } from './bodyMeasurements'
 import './analytics.css'
+import { PageHeading, MenuGroup, MenuLink } from './FocusNavigation'
+import { CoachInsights } from './CoachInsights'
 import { MuscleMap } from './MuscleMap'
 import { usePreferences } from './PreferencesPanel'
 import { kgToDisplay, displayToKg, formatWeight, formatDistance, roundedDisplay } from './preferences'
 
 type Props = {
+  section?:string
   data: ProgressData
   today: string
   update: (values: Partial<ProgressData>) => void
@@ -244,7 +247,7 @@ function BodyCard({ data, today, update }: Pick<Props, 'data' | 'today' | 'updat
   </section>
 }
 
-export function AnalyticsScreen({ data, today, update, openLog }: Props) {
+export function AnalyticsScreen({ data, today, update, openLog, section='' }: Props) {
   const {weightUnit,distanceUnit} = usePreferences()
   const [period, setPeriod] = useState(30)
   const [metric, setMetric] = useState<Metric>('workouts')
@@ -254,12 +257,40 @@ export function AnalyticsScreen({ data, today, update, openLog }: Props) {
   const { xp, level, streak, weekly } = stats(data, today)
   const custom = (data as ProgressData & { customExercises?: LibraryExercise[] }).customExercises
   const timeline = useMemo(() => periodTimeline(logs, today, period, metric), [logs, today, period, metric])
+  const back={to:'#progress',label:'Progress'}
+  const titles:Record<string,string>={activity:'Training activity',calendar:'Workout calendar',strength:'Strength',muscles:'Muscle distribution',records:'Personal records',measurements:'Body measurements',achievements:'Achievements',insights:'Training insights'}
+  if(!titles[section])return <div className="analyticsScreen">
+    <PageHeading title="Progress" description="See how your training is going."/>
+    <section className="card analyticsCard" aria-label="Last 30 days">
+      <h2>Last 30 days</h2>
+      <div className="focusOverviewStats">
+        <div><Dumbbell/><strong>{summary.workouts}</strong><small>Workouts</small></div>
+        <div><Clock3/><strong>{timeLabel(summary.seconds)}</strong><small>Training time</small></div>
+        <div><Activity/><strong>{summary.sets}</strong><small>Sets</small></div>
+      </div>
+    </section>
+    <MenuGroup title="Training">
+      <MenuLink to="#progress/activity" icon={Activity} title="Training activity" detail="Volume, frequency and trends"/>
+      <MenuLink to="#progress/calendar" icon={CalendarDays} title="Workout calendar"/>
+      <MenuLink to="#progress/strength" icon={TrendingUp} title="Strength progression"/>
+      <MenuLink to="#progress/records" icon={Medal} title="Personal records"/>
+      <MenuLink to="#progress/muscles" icon={Dumbbell} title="Muscle distribution"/>
+    </MenuGroup>
+    <MenuGroup title="Your goals">
+      <MenuLink to="#progress/measurements" icon={Scale} title="Body measurements"/>
+      <MenuLink to="#progress/goals" icon={Target} title="Fitness goals & nutrition" detail="BMI, targets and training plan"/>
+      <MenuLink to="#progress/nutrition" icon={Utensils} title="Food diary"/>
+      <MenuLink to="#progress/insights" icon={Sparkles} title="Training insights"/>
+      <MenuLink to="#progress/achievements" icon={Medal} title="Achievements"/>
+      <MenuLink to="#history" icon={History} title="Workout history"/>
+    </MenuGroup>
+  </div>
+  const range=<div className="analyticsSegment analyticsPeriods" role="group" aria-label="Date range">{periodOptions.map(({label,days})=><button key={days} type="button" aria-pressed={period===days} onClick={()=>setPeriod(days)}>{label}</button>)}</div>
   return <div className="analyticsScreen">
-    <div className="analyticsIntro"><h1>Progress</h1><p>Turn completed training into measurable progress.</p></div>
+    <PageHeading title={titles[section]} back={back}/>
+    {section==='activity'&&<>
     <section className="card analyticsOverview">
-      <div className="analyticsHeader"><span className="analyticsEyebrow">Your training · Last {period} days</span><div className="analyticsSegment analyticsPeriods" role="group" aria-label="Date range">
-        {periodOptions.map(({ label, days }) => <button type="button" key={days} aria-pressed={period === days} onClick={() => setPeriod(days)}>{label}</button>)}
-      </div></div>
+      <div className="analyticsHeader"><span className="analyticsEyebrow">Your training · Last {period} days</span>{range}</div>
       <div className="analyticsSummary">
         <div><Dumbbell /><span>Workouts</span><strong>{summary.workouts}</strong></div>
         <div><CalendarDays /><span>Training days</span><strong>{summary.days}</strong></div>
@@ -270,7 +301,6 @@ export function AnalyticsScreen({ data, today, update, openLog }: Props) {
       </div>
       <p className="analyticsHint">Working volume = recorded external load × repetitions × sides, excluding warm-ups. {summary.volumeSets} working sets contain enough data to calculate it. Total recorded volume (including warm-ups): {summary.totalVolumeSets ? formatWeight(summary.totalVolume,weightUnit) : 'not recorded'}.{summary.distanceKm > 0 ? ' Distance logged: ' + formatDistance(summary.distanceKm,distanceUnit) + '.' : ''}{summary.timedSeconds > 0 ? ' Timed sets: ' + timeLabel(summary.timedSeconds) + '.' : ''}</p>
     </section>
-    <div className="analyticsSections">
       <section className="card analyticsCard">
         <h2><Activity /> Training activity</h2>
         <div className="analyticsSegment" role="group" aria-label="Training metric">
@@ -278,11 +308,14 @@ export function AnalyticsScreen({ data, today, update, openLog }: Props) {
         </div>
         <AnalyticsChart key={period + metric} points={metric==='volume'?timeline.map(p=>({...p,value:kgToDisplay(p.value,weightUnit)})):timeline} unit={metric === 'volume' ? weightUnit : metric} caption="Training activity chart" />
       </section>
-      <TrainingCalendar logs={data.logs} today={today} openLog={openLog} />
-      <StrengthCard logs={data.logs} openLog={openLog} />
-      <MuscleCard logs={logs} custom={custom} />
-      <RecordsCard logs={data.logs} />
-      <BodyCard data={data} today={today} update={update} />
+    </>}
+    {section==='calendar'&&<TrainingCalendar logs={data.logs} today={today} openLog={openLog}/>}
+    {section==='strength'&&<StrengthCard logs={data.logs} openLog={openLog}/>}
+    {section==='muscles'&&<><section className="card analyticsCard"><span>Last {period} days</span>{range}</section><MuscleCard logs={logs} custom={custom}/></>}
+    {section==='insights'&&<CoachInsights logs={data.logs} today={today}/>}
+    {section==='records'&&<RecordsCard logs={data.logs}/>}
+    {section==='measurements'&&<BodyCard data={data} today={today} update={update}/>}
+    {section==='achievements'&&
       <section className="card analyticsCard analyticsLifetime">
         <h2><Medal /> Lifetime achievements</h2>
         {Object.entries({
@@ -291,7 +324,6 @@ export function AnalyticsScreen({ data, today, update, openLog }: Props) {
           'Habits completed': Object.values(data.checks).flat().length,
         }).map(([label, value]) => <div className="analyticsRecordRow" key={label}><span>{label}</span><strong>{value}</strong></div>)}
         <p className="analyticsHint">Earn 100 XP per saved workout and 10 XP per daily habit check. Each 500 XP adds a level.</p>
-      </section>
-    </div>
+      </section>}
   </div>
 }

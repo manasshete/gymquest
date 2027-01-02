@@ -32,7 +32,8 @@ with sync_playwright() as p:
         expect(guide.locator('video')).to_have_count(0)
         dialog.get_by_role('button',name='Close',exact=True).click()
         # Library path and direct calisthenics stage also expose the player.
-        page.get_by_role('button',name='Browse exercises',exact=True).click()
+        page.get_by_role('link',name='Workout tools',exact=True).click()
+        page.get_by_role('link',name='Browse exercises',exact=True).click()
         picker=page.locator('.exercisePicker')
         picker.get_by_label('Search exercises').fill('Pull-up')
         library_guide=picker.locator('details.exerciseGuide').filter(has_text='Pull-up').first

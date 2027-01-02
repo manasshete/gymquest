@@ -102,7 +102,7 @@ export function ChallengePanel({ challenges, checkIn, close }: {
       {error && <p role="alert">{error}</p>}
       {offline && <p role="status">Reconnecting to challenges…</p>}
       {!list && !offline && <p role="status">Loading friends…</p>}
-      {list?.length === 0 && <a className="secondary" href="#friends" onClick={close}>Add a friend to compete</a>}
+      {list?.length === 0 && <a className="secondary" href="#friends/add" onClick={close}>Add a friend to compete</a>}
       {ordered.map(({ room, name, state, end, zone, mine, theirs }) => (
         <section key={room} className="challengeCard">
           <h3>{name}</h3>

@@ -92,6 +92,7 @@ def exercise(page, width, mode, scale):
     page.get_by_role("link", name="Pull-up Level 1").tap()
     button("Open practice").tap()
     button("Begin Workout").tap()
+    page.get_by_text("Assistance / exercise note",exact=True).click()
     page.get_by_label("Assistance, resistance or exercise note").fill("Feet supported")
     page.get_by_label("Foot-assisted pull-up set 1 Reps").fill("3")
     button("Foot-assisted pull-up set 1").tap()

@@ -48,6 +48,7 @@ export function ExercisePicker({ add, close, room=0, guide, logs = [], customExe
   saveCustom?: (exercises: LibraryExercise[]) => void
 }) {
   const [query,setQuery] = useState('')
+  const [visible,setVisible] = useState(20)
   const [equipment,setEquipment] = useState('')
   const [muscle,setMuscle] = useState('')
   const [selected,setSelected] = useState<Exercise[]>([])
@@ -78,20 +79,20 @@ export function ExercisePicker({ add, close, room=0, guide, logs = [], customExe
         <button type="button" className="textBtn" onClick={close}>Close</button>
       </div>
       <label>Search exercises
-        <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Exercise, muscle or equipment" />
+        <input type="search" value={query} onChange={event=>{setQuery(event.target.value);setVisible(20)}} placeholder="Exercise, muscle or equipment" />
       </label>
       <div className="routineFilter">
-        <label>Equipment<select aria-label="Filter by equipment" value={equipment} onChange={event=>setEquipment(event.target.value)}>
+        <label>Equipment<select aria-label="Filter by equipment" value={equipment} onChange={event=>{setEquipment(event.target.value);setVisible(20)}}>
           <option value="">All equipment</option>{equipmentGroups.map(item=><option key={item}>{item}</option>)}
         </select></label>
-        <label>Muscle group<select aria-label="Filter by muscle group" value={muscle} onChange={event=>setMuscle(event.target.value)}>
+        <label>Muscle group<select aria-label="Filter by muscle group" value={muscle} onChange={event=>{setMuscle(event.target.value);setVisible(20)}}>
           <option value="">All muscles</option>{muscleGroups.map(item=><option key={item}>{item}</option>)}
         </select></label>
       </div>
       <small role="status">{matches.length} matching exercise{matches.length===1?'':'s'}{!browseOnly&&' · '+selected.length+' selected'}</small>
       <div className={"exerciseResults"+(browseOnly?" browseLibrary":"")}>
         {!matches.length&&<p>No matching exercises.</p>}
-        {matches.map(item=>{
+        {matches.slice(0,visible).map(item=>{
           const key=exerciseKey(item.name), checked=selected.some(e=>exerciseKey(e.name)===key)
           return <div className="exerciseResult" key={key}>
             {!browseOnly&&<button type="button" className="secondary" aria-pressed={checked}
@@ -114,6 +115,7 @@ export function ExercisePicker({ add, close, room=0, guide, logs = [], customExe
           </div>
         })}
       </div>
+      {matches.length>visible&&<button type="button" className="secondary" onClick={()=>setVisible(n=>n+20)}>Show more exercises ({matches.length-visible} remaining)</button>}
       <button type="button" className="textBtn" aria-expanded={custom} onClick={()=>{setCustom(!custom);setError('')}}>Create custom exercise</button>
       {custom&&<div className="customExerciseFields">
         <label>Exercise name<input maxLength={40} value={name} onChange={event=>setName(event.target.value)}
