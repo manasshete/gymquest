@@ -2,7 +2,7 @@
 
 GymQuest helps you plan training days, log sets and build daily habits on your phone or computer.
 
-[Open the web app](https://gymquest-woad.vercel.app/) · [Download the Android APK](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) · [View releases](https://github.com/manasshete/gymquest/releases)
+[Download page and app preview](https://gymquest-woad.vercel.app/download/) · [Open the web app](https://gymquest-woad.vercel.app/) · [Download the Android APK](https://github.com/manasshete/gymquest/releases/latest/download/GymQuest.apk) · [View releases](https://github.com/manasshete/gymquest/releases)
 
 ## Screenshots
 
