@@ -1,6 +1,6 @@
 import { formatDistance, formatWeight, kgToDisplay, kmToDisplay, roundedDisplay, normalizePreferences, type Preferences } from './preferences.ts'
 import type { Active, Exercise, Log, SetKind, SetRecord, TrackingKind } from './model.ts'
-import { elapsedMs, toggle } from './model.ts'
+import { elapsedMs, toggle, previousExercise } from './model.ts'
 
 export const SET_TYPES: { kind: SetKind; label: string }[] = [
   { kind: 'normal', label: 'Working' }, { kind: 'warmup', label: 'Warm-up' },
@@ -127,6 +127,79 @@ export function completedSet(active: Active, id: string, now: number): Active {
   }
   return next
 }
+/** A repeat is an explicit confirmation of actual metrics, never a logged
+ * routine target. Only ordinary strength sets are repeatable: do not copy
+ * timers, effort, warm-ups, failures or drop sets into a working set. */
+export type QuickStrengthSet = {
+  id: string
+  metrics: Pick<SetRecord, 'kg' | 'reps'>
+  source: 'entered' | 'last-set' | 'last-session'
+}
+
+function strengthMetrics(record: SetRecord | undefined) {
+  if (!record || !Number.isInteger(record.reps) || record.reps! < 1 || record.reps! > 999 ||
+    (record.kg != null && (!Number.isFinite(record.kg) || record.kg < 0 || record.kg > 999))) return
+  return record.kg == null ? { reps: record.reps! } : { kg: record.kg, reps: record.reps! }
+}
+
+export function quickStrengthSet(active: Active, exerciseIndex: number, logs: Log[]): QuickStrengthSet | undefined {
+  const move = active.workout.moves[exerciseIndex]
+  if (!move || trackingKind(move) !== 'strength') return
+  const setIndex = Array.from({length: move.sets}, (_, index) => index)
+    .find(index => !active.done.includes(exerciseIndex + '-' + index))
+  if (setIndex == null) return
+  const id = exerciseIndex + '-' + setIndex
+  const entered = active.sets?.[id]
+  // A present draft (even if cleared) always takes precedence over suggestions.
+  if (entered) {
+    const metrics = strengthMetrics(entered)
+    return metrics ? { id, metrics, source: 'entered' } : undefined
+  }
+  for (let j = setIndex - 1; j >= 0; j--) {
+    const previousId = exerciseIndex + '-' + j
+    if (!active.done.includes(previousId)) continue
+    const record = active.sets?.[previousId]
+    if (record?.type && record.type !== 'normal') continue
+    const metrics = strengthMetrics(record)
+    if (metrics) return { id, metrics, source: 'last-set' }
+    // Don't reach past a manually logged working set with unknown metrics.
+    break
+  }
+  const previous = previousExercise(logs, move.name)
+  if (!previous) return
+  if (trackingKind(previous.log.workout.moves[previous.index]) !== 'strength') return
+  const previousId = previous.index + '-' + setIndex
+  const record = previous.log.done.includes(previousId) ? previous.log.sets?.[previousId] : undefined
+  if (record?.type && record.type !== 'normal') return
+  const metrics = strengthMetrics(record)
+  if (metrics) return { id, metrics, source: 'last-session' }
+}
+
+/** Atomically write the explicitly confirmed metrics and start the existing
+ * rest/superset state machine. Recompute the candidate before accepting it. */
+export function logQuickStrengthSet(active: Active, candidate: QuickStrengthSet, logs: Log[], now: number): Active {
+  const exerciseIndex = Number(candidate.id.split('-')[0])
+  const current = quickStrengthSet(active, exerciseIndex, logs)
+  if (!current || current.id !== candidate.id || current.source !== candidate.source ||
+    current.metrics.kg !== candidate.metrics.kg || current.metrics.reps !== candidate.metrics.reps) return active
+  const withMetrics = { ...active, sets: { ...active.sets, [current.id]: {
+    ...active.sets?.[current.id], ...current.metrics,
+  } } }
+  return completedSet(withMetrics, current.id, now)
+}
+
+export type QuickSetUndo = { id: string; prior?: SetRecord; recorded: SetRecord; restBefore?: number; restAfter?: number }
+export function undoQuickStrengthSet(active: Active, undo: QuickSetUndo): Active {
+  const current = active.sets?.[undo.id]
+  if (!active.done.includes(undo.id) || !current ||
+    JSON.stringify(current) !== JSON.stringify(undo.recorded)) return active
+  const sets = { ...active.sets }
+  if (undo.prior) sets[undo.id] = undo.prior
+  else delete sets[undo.id]
+  return { ...active, done: active.done.filter(id => id !== undo.id), sets,
+    restUntil: active.restUntil === undo.restAfter ? undo.restBefore : active.restUntil }
+}
+
 export function sessionLog(active: Active, day: string, id: string, now = Date.now()): Log {
   return {
     id, day, workout: active.workout, done: active.done,
