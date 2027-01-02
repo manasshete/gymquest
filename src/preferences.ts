@@ -10,12 +10,14 @@ export type Preferences = {
   weightUnit: WeightUnit
   distanceUnit: DistanceUnit
   restSeconds: RestSeconds
+  haptics: boolean
 }
 export const DEFAULT_PREFERENCES: Readonly<Preferences> = Object.freeze({
   appearance: 'system',
   weightUnit: 'kg',
   distanceUnit: 'km',
   restSeconds: 90,
+  haptics: true,
 })
 
 /** Old snapshots have no preferences; partial and malformed data are normalized
@@ -23,12 +25,13 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = Object.freeze({
 export function normalizePreferences(value?: unknown): Preferences {
   const source = typeof value === 'object' && value !== null && !Array.isArray(value)
     ? value as Record<string, unknown> : {}
-  const { appearance, weightUnit, distanceUnit, restSeconds } = source
+  const { appearance, weightUnit, distanceUnit, restSeconds, haptics } = source
   return {
     appearance: appearance === 'light' || appearance === 'dark' || appearance === 'system'
       ? appearance : DEFAULT_PREFERENCES.appearance,
     weightUnit: weightUnit === 'lb' || weightUnit === 'kg' ? weightUnit : DEFAULT_PREFERENCES.weightUnit,
     distanceUnit: distanceUnit === 'mi' || distanceUnit === 'km' ? distanceUnit : DEFAULT_PREFERENCES.distanceUnit,
+    haptics: typeof haptics==='boolean' ? haptics : DEFAULT_PREFERENCES.haptics,
     restSeconds: REST_OPTIONS.includes(restSeconds as RestSeconds)
       ? restSeconds as RestSeconds : DEFAULT_PREFERENCES.restSeconds,
   }

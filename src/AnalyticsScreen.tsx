@@ -5,7 +5,7 @@ import { dateOf, showDate, stats, shift, dateKey } from './model'
 import type { ProgressData } from './progress'
 import type { LibraryExercise } from './routineLibrary'
 import {
-  completedSets, exerciseKey, exerciseNames, logsInRange, metricLabels, muscleDistribution,
+  chartRange, completedSets, exerciseKey, exerciseNames, logsInRange, metricLabels, muscleDistribution,
   periodTimeline, personalRecords, strengthHistory, trainingSummary, type ChartPoint, type Metric,
 } from './analytics'
 import { measurementFields, measurementSeries, validateMeasurement, type BodyMeasurement, type MeasurementKey } from './bodyMeasurements'
@@ -33,27 +33,47 @@ const timeLabel = (seconds: number) => {
 const shortDay = (day: string) => showDate(day)
 const periodOptions = [{ label: '7D', days: 7 }, { label: '30D', days: 30 }, { label: '90D', days: 90 }, { label: '1Y', days: 365 }]
 
-function AnalyticsChart({ points, unit, caption }: { points: ChartPoint[]; unit: string; caption: string }) {
+function AnalyticsChart({ points, unit, caption, style='bar' }: { points: ChartPoint[]; unit: string; caption: string; style?:'bar'|'line' }) {
   const [picked, setPicked] = useState<number>()
   const selected = picked !== undefined && picked < points.length ? picked : points.length - 1
-  const biggest = Math.max(0, ...points.map((point) => point.value))
   const active = points[selected]
   if (!points.length) return <p className="analyticsEmpty">No recorded values for this period.</p>
-  return <figure className="analyticsChart" aria-label={caption}>
-    <figcaption className="analyticsChartValue" aria-live="polite">
-      <span>{active.detail}</span>
-      <strong>{fmt(active.value)} <small>{unit}</small></strong>
+  const range=chartRange(points,style)
+  const ratio=(value:number)=>Math.max(0,Math.min(1,(value-range.min)/(range.max-range.min)))
+  const axis=(value:number)=>new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(value)
+  const x=(i:number)=>(i+.5)/points.length*1000
+  const y=(value:number)=>6+(1-ratio(value))*188
+  return <figure className={"analyticsChart polishedChart "+(style==='line'?'lineChart':'barChart')} aria-label={caption}>
+    <figcaption className="chartSelected">
+      <div className="analyticsChartValue" aria-live="polite">
+        <span>{active.detail}</span>
+        <strong>{fmt(active.value)} <small>{unit}</small></strong>
+      </div>
+      <div className="chartPointNav"><button type="button" aria-label="Previous data point" disabled={selected===0} onClick={()=>setPicked(selected-1)}><ChevronLeft/></button><button type="button" aria-label="Next data point" disabled={selected===points.length-1} onClick={()=>setPicked(selected+1)}><ChevronRight/></button></div>
     </figcaption>
-    <div className="analyticsBars" style={{ gridTemplateColumns: 'repeat(' + points.length + ', minmax(0,1fr))' }}>
-      {points.map((point, index) => <button key={index + point.detail} type="button"
-        className="analyticsBar" aria-label={point.detail + ': ' + fmt(point.value) + ' ' + unit}
-        aria-pressed={selected === index} onClick={() => setPicked(index)}>
-        <span className="analyticsTrack"><span className="analyticsFill"
-          style={{ height: (biggest > 0 && point.value > 0 ? Math.max(3, point.value / biggest * 100) : 0) + '%' }} /></span>
-        <span className="analyticsAxis" aria-hidden>{point.label}</span>
-      </button>)}
+    <div className="chartPlot">
+      <div className="chartTicks" aria-hidden="true"><span>{axis(range.max)}</span><span>{axis((range.max+range.min)/2)}</span><span>{axis(range.min)}</span></div>
+      <div className="chartArea">
+        <div className="chartGrid" aria-hidden="true"><i/><i/><i/></div>
+        {style==='line'&&<svg className="chartLine" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          {points.length>1&&<polyline points={points.map((p,i)=>x(i)+','+y(p.value)).join(' ')} vectorEffect="non-scaling-stroke"/>}
+        </svg>}
+        <div className="analyticsBars" style={{gridTemplateColumns:'repeat('+points.length+',minmax(0,1fr))'}}>
+          {points.map((point,index)=><button key={index+point.detail} type="button"
+            className="analyticsBar" aria-label={point.detail+': '+fmt(point.value)+' '+unit} aria-pressed={selected===index}
+            onClick={()=>setPicked(index)} onKeyDown={e=>{
+              if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const next=Math.max(0,Math.min(points.length-1,index+(e.key==='ArrowLeft'?-1:1)));setPicked(next);const buttons=e.currentTarget.parentElement?.querySelectorAll('button');buttons?.[next]?.focus()}
+            }}>
+            <span className="analyticsTrack">
+              {style==='bar'?<span className="analyticsFill" style={{height:(point.value>0?Math.max(1,ratio(point.value)*100):0)+'%'}}/>:
+                <span className="chartDot" style={{top:(y(point.value)/2)+'%'}}/>}
+            </span>
+            <span className="analyticsAxis" aria-hidden>{point.label}</span>
+          </button>)}
+        </div>
+      </div>
     </div>
-    <p className="analyticsHint">Select a bar to inspect its recorded value.</p>
+    <p className="analyticsHint">{style==='line'?'Recorded measurements connected in order; axis is scaled to the displayed range.':'Select a bar or use the arrows to inspect its recorded value.'}</p>
   </figure>
 }
 
@@ -113,13 +133,6 @@ function MuscleCard({ logs, custom }: { logs: Log[]; custom?: LibraryExercise[] 
     <p className="analyticsHint">Completed sets by cataloged primary muscle. Unclassified exercises are not assigned a muscle by guesswork.</p>
     {!total ? <p className="analyticsEmpty">Complete and save a workout to see distribution.</p> : <>
       <MuscleMap values={groups.filter(g=>g.group!=='Unclassified')} unclassified={total-known} />
-      <div className="analyticsDistribution" aria-label={known + ' of ' + total + ' sets classified'}>
-        {groups.map(({ group, count }, index) => <span key={group} className={'analyticsGroup tone' + index % 6}
-          style={{ width: count / total * 100 + '%' }} title={group + ': ' + count + ' sets'} />)}
-      </div>
-      <div className="analyticsGroupList">{groups.map(({ group, count }, index) =>
-        <div key={group} className="analyticsGroupRow"><span className={'analyticsGroup tone' + index % 6} /><span>{group}</span><b>{count} sets</b><small>{fmt(count / total * 100)}%</small></div>)}</div>
-      {known !== total && <p className="analyticsHint">{total - known} completed sets are unclassified.</p>}
     </>}
   </section>
 }
@@ -138,7 +151,7 @@ function StrengthCard({ logs, openLog }: { logs: Log[]; openLog: (log: Log) => v
     .sort((a, b) => b.day.localeCompare(a.day)).slice(0, 5) : []
   return <section className="card analyticsCard">
     <h2><TrendingUp /> Strength progression</h2>
-    <p className="analyticsHint">Real completed sets only. Estimates use the Epley formula for 2–10 reps and exact weight for a single rep. Warm-up sets are excluded from load and estimated strength records. For unilateral movements, weight is per side.</p>
+
     {!current ? <p className="analyticsEmpty">Your exercise history and records will appear when you save your first workout.</p> : <>
       <label className="analyticsLabel">Exercise
         <select aria-label="Exercise" value={current.key} onChange={(event) => chooseExercise(event.target.value)}>
@@ -149,11 +162,12 @@ function StrengthCard({ logs, openLog }: { logs: Log[]; openLog: (log: Log) => v
         {([{ key: 'heaviest', label: 'Load' }, { key: 'estimated', label: 'Est. 1RM' }, { key: 'volume', label: 'Work volume' }] as const).map((item) =>
           <button type="button" key={item.key} aria-pressed={metric === item.key} onClick={() => chooseMetric(item.key)}>{item.label}</button>)}
       </div>
-      <AnalyticsChart key={current.key + metric} points={values} unit={weightUnit} caption="Recent strength progression" />
+      <AnalyticsChart key={current.key + metric} points={values} unit={weightUnit} caption="Recent strength progression" style="line" />
       <div className="analyticsRecordGrid">
         {([{ label: 'Heaviest set', value: record?.weight }, { label: 'Estimated 1RM', value: record?.oneRepMax }, { label: 'Best work volume', value: record?.volume }]).map(({ label, value }) =>
           <div key={label}><span>{label}</span><b>{value ? formatWeight(value.value,weightUnit) : '—'}</b><small>{value ? showDate(value.day) : 'Not recorded'}</small></div>)}
       </div>
+      <details className="analyticsMethod"><summary>How strength is calculated</summary><p className="analyticsHint">Completed sets only. Estimated 1RM uses the Epley formula for 2–10 reps and exact load for a single rep. Warm-up sets are excluded. Unilateral weight is per side.</p></details>
       <h3>Recent exercise history</h3>
       {recentLogs.map((log) => <button type="button" className="analyticsLog" key={log.id} onClick={() => openLog(log)}>
         <Dumbbell /><span><b>{log.workout.name}</b><small>{showDate(log.day)} · {completedSets(log).filter((set) => exerciseKey(set.exercise.name) === current.key).map((set) => {
@@ -233,7 +247,7 @@ function BodyCard({ data, today, update }: Pick<Props, 'data' | 'today' | 'updat
         {measurementFields.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
       </select></label>
       {latest && <div className="analyticsLatest"><span>Latest · {showDate(latest.day)}</span><strong>{fmt(displayMeasurement(metric,latest.value))} {measurementUnit(metric)}</strong></div>}
-      <AnalyticsChart key={metric} points={series.slice(-8).map((point) => ({ value: displayMeasurement(metric,point.value), label: shortDay(point.day), detail: point.day }))} unit={measurementUnit(metric)} caption={field.label + ' history'} />
+      <AnalyticsChart key={metric} points={series.slice(-8).map((point) => ({ value: displayMeasurement(metric,point.value), label: shortDay(point.day), detail: point.day }))} unit={measurementUnit(metric)} caption={field.label + ' history'} style="line" />
       <h3>Saved measurements</h3>
       <div className="analyticsMeasurements">{[...rows].sort((a, b) => b.day.localeCompare(a.day)).map((row: BodyMeasurement) =>
         <div className="analyticsMeasurementRow" key={row.day}>
@@ -289,8 +303,15 @@ export function AnalyticsScreen({ data, today, update, openLog, section='' }: Pr
   return <div className="analyticsScreen">
     <PageHeading title={titles[section]} back={back}/>
     {section==='activity'&&<>
+      <section className="card analyticsCard">
+        <div className="analyticsHeader"><span className="analyticsEyebrow">Last {period} days</span>{range}</div><h2><Activity /> Training activity</h2>
+        <div className="analyticsSegment" role="group" aria-label="Training metric">
+          {Object.entries(metricLabels).map(([key, label]) => <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key as Metric)}>{key==='volume'?'Work volume ('+weightUnit+')':label}</button>)}
+        </div>
+        <AnalyticsChart key={period + metric} points={metric==='volume'?timeline.map(p=>({...p,value:kgToDisplay(p.value,weightUnit)})):timeline} unit={metric === 'volume' ? weightUnit : metric} caption="Training activity chart" />
+      </section>
     <section className="card analyticsOverview">
-      <div className="analyticsHeader"><span className="analyticsEyebrow">Your training · Last {period} days</span>{range}</div>
+      <h2>Training summary · Last {period} days</h2>
       <div className="analyticsSummary">
         <div><Dumbbell /><span>Workouts</span><strong>{summary.workouts}</strong></div>
         <div><CalendarDays /><span>Training days</span><strong>{summary.days}</strong></div>
@@ -301,13 +322,6 @@ export function AnalyticsScreen({ data, today, update, openLog, section='' }: Pr
       </div>
       <p className="analyticsHint">Working volume = recorded external load × repetitions × sides, excluding warm-ups. {summary.volumeSets} working sets contain enough data to calculate it. Total recorded volume (including warm-ups): {summary.totalVolumeSets ? formatWeight(summary.totalVolume,weightUnit) : 'not recorded'}.{summary.distanceKm > 0 ? ' Distance logged: ' + formatDistance(summary.distanceKm,distanceUnit) + '.' : ''}{summary.timedSeconds > 0 ? ' Timed sets: ' + timeLabel(summary.timedSeconds) + '.' : ''}</p>
     </section>
-      <section className="card analyticsCard">
-        <h2><Activity /> Training activity</h2>
-        <div className="analyticsSegment" role="group" aria-label="Training metric">
-          {Object.entries(metricLabels).map(([key, label]) => <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key as Metric)}>{key==='volume'?'Work volume ('+weightUnit+')':label}</button>)}
-        </div>
-        <AnalyticsChart key={period + metric} points={metric==='volume'?timeline.map(p=>({...p,value:kgToDisplay(p.value,weightUnit)})):timeline} unit={metric === 'volume' ? weightUnit : metric} caption="Training activity chart" />
-      </section>
     </>}
     {section==='calendar'&&<TrainingCalendar logs={data.logs} today={today} openLog={openLog}/>}
     {section==='strength'&&<StrengthCard logs={data.logs} openLog={openLog}/>}

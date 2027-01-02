@@ -200,3 +200,13 @@ export function newPersonalRecords(log: Log, previousLogs: Log[]) {
       next && (!previous || next.value > previous.value) ? [{ name: record.name, type, ...next }] : [])
   })
 }
+
+/** Display range for real chart points. Bars keep a true zero baseline. Line
+ * charts use a labelled padded range so changes in measurements remain legible. */
+export function chartRange(points:readonly ChartPoint[], style:'bar'|'line'='bar') {
+  const values=points.map(p=>p.value).filter(v=>Number.isFinite(v)&&v>=0)
+  const high=Math.max(0,...values),low=values.length?Math.min(...values):0
+  if(style==='bar'||high===0)return {min:0,max:Math.max(1,high)}
+  const padding=Math.max((high-low)*.12,high*.03,.1)
+  return {min:Math.max(0,low-padding),max:high+padding}
+}
